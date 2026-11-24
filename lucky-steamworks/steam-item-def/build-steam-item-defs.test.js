@@ -12,9 +12,11 @@ function idRanges() {
         1006: [301000, 301999],
         1009: [400000, 499999],
         1013: [501000, 501999],
+        1034: [503000, 503999],
         1033: [500001, 500999],
         1016: [600000, 699999],
         1017: [601000, 601999],
+        1019: [603000, 603999],
         1021: [700000, 799999],
         1023: [700000, 700999],
         1024: [701000, 701999],
@@ -58,6 +60,7 @@ function linkTree(overrides = {}) {
     return {
         Id: 1001,
         Key: "TwitterFollow",
+        Group: 0,
         IsEnabled: true,
         BuildChannelMask: 14,
         RewardType: 1,
@@ -351,12 +354,15 @@ test("validates a fixed chips LinkTree bundle containing only its receipt", () =
 });
 
 test("participation gift exports configured playtime and validates the app, receipt and outfits", () => {
-    const row = linkTree({ BuildChannelMask: 10, ParticipationAppId: 5220880, RewardType: 5, RewardItemId: 0, RewardItemIds: [1002, 1003] });
+    const row = linkTree({ Group: 1, BuildChannelMask: 10, ParticipationAppId: 5220880, RewardType: 5, RewardItemId: 0, RewardItemIds: [1002, 1003] });
     const items = [gameItem({ BuildChannelMask: 10 }),
         gameItem({ Id: 1003, SteamItemDefId: 101003, BuildChannelMask: 10 })];
     const passive = receipt({ PromoRule: "", GrantedManually: false });
     const bundle = claimBundle({ PromoRule: "played:5220880/2", Bundle: "401001x1;101002x1;101003x1" });
     assert.deepEqual(buildArtifacts([passive, bundle], [row], items).errors, []);
+    for (const invalid of [{ Group: 0 }, { Group: 2 }, { ParticipationAppId: 0 }]) {
+        assert.ok(buildArtifacts([passive, bundle], [{ ...row, ...invalid }], items).errors.length);
+    }
     for (const minutes of [1, 30]) {
         const promo = `played:5220880/${minutes}`;
         const result = buildArtifacts([passive, { ...bundle, PromoRule: promo }], [row], items);
@@ -384,6 +390,21 @@ test("ordinary fixed item entries can grant several distinct items in one manual
     assert.ok(verify("401001x1;101002x1").length);
     assert.ok(verify("401001x1;101002x1;101003x2").length);
     assert.ok(verify(recipe, { ...row, RewardItemIds: [1002, 1002] }).length);
+});
+
+test("qualified gifts use their allocated receipt and bundle ranges", () => {
+    function validate(receiptId, bundleId) {
+        const row = linkTree({ Group: 1, BuildChannelMask: 10, ParticipationAppId: 4972240,
+            SteamReceiptItemDefId: receiptId, SteamClaimBundleItemDefId: bundleId });
+        const definitions = [
+            receipt({ Id: receiptId, PromoRule: "", GrantedManually: false }),
+            claimBundle({ Id: bundleId, PromoRule: "played:4972240/2", Bundle: `${receiptId}x1;101002x1` }),
+        ];
+        return buildArtifacts(definitions, [row], [gameItem()], [], [], [], [], idRanges()).errors;
+    }
+    assert.deepEqual(validate(503002, 603002), []);
+    assert.ok(validate(501013, 603002).some(error => error.includes("LinkTree 回执正式段")));
+    assert.ok(validate(503002, 601013).some(error => error.includes("LinkTree Bundle 正式段")));
 });
 
 test("rejects a LinkTree bundle with the wrong fixed item reward", () => {

@@ -111,21 +111,22 @@ public partial class DemoLinkTreeSmoke : Node
             multiJson["RewardItemId"] = 0;
             multiJson["RewardItemIds"].AsArray.Add(first.RewardItemId);
             multiJson["RewardItemIds"].AsArray.Add(extra.Id);
-            multiJson["HideWhenIneligible"] = true;
             var multi = new LinkTree(multiJson);
             var ordinaryEntry = ((IList)Field(panel, "_linkTreeRewardEntries"))[0]!;
             Set(ordinaryEntry, "Data", multi);
             Call(panel, "RefreshLinkTreeVisibleEntries");
             var ordinaryBanner = (Button)Field(ordinaryEntry, "Banner");
-            Require(!ordinaryBanner.Visible, "Unqualified ordinary entry remained visible");
+            Require(ordinaryBanner.Visible, "Ordinary multi-item banner missing");
             var state = Field(ordinaryEntry, "State").GetType();
             Set(ordinaryEntry, "State", Enum.Parse(state, "OpenedAwaitingReturn"));
             panel.OnGlobalMousePressed(Vector2I.Zero, true);
-            Require(ordinaryBanner.Visible, "Ordinary entry stayed hidden after meeting its condition");
             var previousCounts = multi.FixedRewardItemIds.ToDictionary(id => id, restored.Inventory.GetCount);
-            Require(restored.TryApplyDemoLinkTreeRewardOnce(multi) && restored.TryApplyDemoLinkTreeRewardOnce(multi)
+            ordinaryBanner.EmitSignal(Button.SignalName.Pressed);
+            Require(panel.GetNode<Control>("LinkTreeRewardsOverlay").IsVisibleInTree()
+                && restored.TryApplyDemoLinkTreeRewardOnce(multi)
                 && previousCounts.All(pair => restored.Inventory.GetCount(pair.Key) == pair.Value + 1),
                 "Ordinary Demo LinkTree did not settle every configured item exactly once");
+            Call(panel, "ConfirmLinkTreeRewards");
             var chipsJson = JSON.Parse(jsonRows.Children.First(row => row["Id"].AsInt == 2001).ToString());
             chipsJson["Id"] = 2999;
             chipsJson["RewardType"] = 2;
@@ -143,6 +144,9 @@ public partial class DemoLinkTreeSmoke : Node
                 .All(entry => ((LinkTree)Field(entry, "Data")).BuildChannelMask != EBuildChannelMask.Demo), "Demo rows leaked into standard mode");
             Require(Field(panel, "_linkTreePageState").ToString() == "Unavailable", "Standard mode gained offline rewards");
             await VerifyParticipationGifts(panel, restored, data);
+            await VerifySteamMock(DebugSteamScenario.SlowSuccess, 3001);
+            await VerifySteamMock(DebugSteamScenario.LinkTreePostClaimSyncDelay, 3002);
+            await VerifySteamMock(DebugSteamScenario.DisconnectRecoverSuccess, 3001);
             GD.Print("[DemoLinkTreeSmoke] PASS: four banners, return/claim, consumables, chips, feedback, duplicate prevention, save JSON reload, fresh ledger, channel isolation.");
             GetTree().Quit();
         }
@@ -168,17 +172,25 @@ public partial class DemoLinkTreeSmoke : Node
     private async Task VerifyParticipationGifts(SystemPanelController panel, GameData data, GameData freshSession)
     {
         var gifts = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>()
-            .Where(entry => ((LinkTree)Field(entry, "Data")).ParticipationAppId > 0).ToArray();
+            .Where(entry => ((LinkTree)Field(entry, "Data")).Group == ELinkTreeGroup.QualifiedGift).ToArray();
         Require(gifts.Length == 2, "Expected two independent participation gifts");
         var banners = gifts.Select(entry => (Button)Field(entry, "Banner")).ToArray();
         var rows = gifts.Select(entry => (LinkTree)Field(entry, "Data")).ToArray();
         var ordinaryBanners = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>()
-            .Where(entry => Field(entry, "Data") is LinkTree { ParticipationAppId: 0 } row
+            .Where(entry => Field(entry, "Data") is LinkTree { Group: ELinkTreeGroup.ExternalLink } row
                 && (row.BuildChannelMask & EBuildChannelMask.Release) != 0)
             .Select(entry => (Button)Field(entry, "Banner")).ToArray();
-        Require(ordinaryBanners.Length > 0 && ordinaryBanners.All(banner =>
-                banners[0].GetIndex() < banner.GetIndex() && banner.GetIndex() < banners[1].GetIndex()),
-            "Expected the Demo gift above and the Playtest gift below the regular banners");
+        var links = (Control)Field(panel, "_externalLinkGroup");
+        var qualified = (Control)Field(panel, "_qualifiedGiftGroup");
+        var divider = (Control)Field(panel, "_linkTreeDivider");
+        Require(rows.Select(row => row.Id).SequenceEqual([3001, 3002])
+            && ordinaryBanners.Length > 0 && ordinaryBanners.All(b => b.GetParent() == links)
+            && banners.All(b => b.GetParent() == qualified) && banners[0].GetIndex() < banners[1].GetIndex()
+            && links.GetIndex() < divider.GetIndex() && divider.GetIndex() < qualified.GetIndex()
+            && qualified.Visible && !links.Visible && !divider.Visible, "Gift group layout/order is incorrect");
+        Require(new[] { 1012, 1013 }.All(id => LubanData.Tables.TbLinkTree.Get(id) is
+            { IsEnabled: false, RewardType: ELinkTreeRewardType.None, SteamClaimBundleItemDefId: 0, SteamReceiptItemDefId: 0 }),
+            "Retired link IDs must have no reward");
         foreach (var banner in banners)
         {
             Require(banner.IsVisibleInTree() && !banner.Disabled, "Dev gift not claimable");
@@ -246,17 +258,16 @@ public partial class DemoLinkTreeSmoke : Node
             && data.Inventory.GetCount(rows[1].RewardItemId) == singleCount + 1, "Single gift feedback or count incorrect");
         Require(rows.All(row => !data.HasAppliedLinkTreeReward(row.Id)), "Session gift persisted a claim receipt");
         await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
-        Require(banners.All(b => !b.Visible), "Claimed gifts stayed visible");
+        Require(banners.All(b => !b.Visible) && !qualified.Visible && !divider.Visible, "Empty gift group stayed visible");
         Set(panel, "_gameData", freshSession);
         Call(panel, "BuildLinkTree");
         Call(panel, "RefreshLinkTreePageFromPlatformState");
         gifts = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>()
-            .Where(entry => ((LinkTree)Field(entry, "Data")).ParticipationAppId > 0).ToArray();
+            .Where(entry => ((LinkTree)Field(entry, "Data")).Group == ELinkTreeGroup.QualifiedGift).ToArray();
         banners = gifts.Select(entry => (Button)Field(entry, "Banner")).ToArray();
         Require(banners.All(b => b.Visible && !b.Disabled), "Fresh session did not restore test gifts");
 
         var query = new GiftInventory();
-        Set(panel, "_participationChannel", BuildChannel.Playtest);
         Set(panel, "_inventoryService", query);
         Set(panel, "_recoverablePlatformService", query);
         query.ConnectionStateChanged += state => Call(panel, "OnPlatformConnectionStateChanged", state);
@@ -274,6 +285,10 @@ public partial class DemoLinkTreeSmoke : Node
         Call(panel, "RefreshLinkTreePageFromPlatformState");
         RequirePageLoading();
         query.SetReady(true);
+        var retiredReceipt = new PlatformInventoryItem(119, 501012, 1);
+        query.InventoryItems = [retiredReceipt];
+        Call(panel, "OnPlatformInventorySnapshotChanged", new PlatformInventorySnapshot(
+            true, "retired Playtest-build receipt", new HashSet<int> { retiredReceipt.ItemDefId }, [retiredReceipt]));
         Require(!statusCenter.Visible && banners.All(button => button.IsVisibleInTree() && !button.Disabled
             && button.TooltipText.Contains(L10n.Tr(L10nKey.LinkTree_CheckAndClaim))), "Unclaimed gifts must allow a Steam check");
         var notice = (ConfirmOverlayController)Field(panel, "_participationNotice");
@@ -326,11 +341,11 @@ public partial class DemoLinkTreeSmoke : Node
 
         // A new account-local ledger on either shipped channel must recover past Steam receipts silently.
         Set(panel, "_gameData", data);
-        Set(panel, "_participationChannel", BuildChannel.Release);
+        Set(data, "_steamMockSimulationActive", true);
         Call(panel, "BuildLinkTree");
         Call(panel, "RefreshLinkTreePagePresentation");
         gifts = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>()
-            .Where(entry => ((LinkTree)Field(entry, "Data")).ParticipationAppId > 0).ToArray();
+            .Where(entry => ((LinkTree)Field(entry, "Data")).Group == ELinkTreeGroup.QualifiedGift).ToArray();
         banners = gifts.Select(entry => (Button)Field(entry, "Banner")).ToArray();
         Require(banners.All(b => b.Visible), "Test claims blocked Release eligibility");
         var receipt = new PlatformInventoryItem(123, rows[0].SteamReceiptItemDefId, 1);
@@ -343,6 +358,7 @@ public partial class DemoLinkTreeSmoke : Node
         try
         {
             var gift = rows[0];
+            Set(inFlight, "_steamMockSimulationActive", true);
             Call(inFlight, "LoadBlindBoxState", new SaveProfile
             {
                 PendingLinkTreeClaim = new PendingLinkTreeClaim
@@ -386,6 +402,100 @@ public partial class DemoLinkTreeSmoke : Node
             inFlight.Free();
         }
         GD.Print("[ParticipationGifts] PASS: Dev preview, Steam claim on click, empty result, transport recovery, confirmed rewards, scrollable 16-item gift, single Playtest animation and historical receipts.");
+    }
+
+    private async Task VerifySteamMock(DebugSteamScenario scenario, int giftId)
+    {
+        using var platform = GamePlatformServiceFactory.Create(new DebugLaunchSelection(DebugRuntimeEnvironment.SteamMock, scenario));
+        var mock = (IDebugSteamMockController)platform;
+        var inventory = (IPlatformInventoryService)platform;
+        var data = NewSandbox();
+        var panel = GD.Load<PackedScene>("res://Scenes/App/SystemPanel.tscn").Instantiate<SystemPanelController>();
+        try
+        {
+            Set(data, "_steamMockSimulationActive", true);
+            Set(data, "_saveDataMode", SettingsManager.SaveDataMode.LocalSave);
+            typeof(GameData).GetProperty(nameof(GameData.PlayerProgress))!.SetValue(data,
+                new PlayerProgress(AccountStorageContext.ForDevelopment("linktree-smoke")));
+            AddChild(panel);
+            panel.GameData = data;
+            panel.PlatformService = platform;
+            panel.SetSteamMockActive(true);
+            panel.Open();
+            Call(panel, "SwitchTab", 1);
+            await Frames();
+            var entries = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>().ToArray();
+            var entry = entries.Single(e => ((LinkTree)Field(e, "Data")).Id == giftId);
+            var row = (LinkTree)Field(entry, "Data");
+            var button = (Button)Field(entry, "Banner");
+            var divider = (Control)Field(panel, "_linkTreeDivider");
+            var center = (Control)Field(panel, "_linkTreeStatusCenter");
+            var scroll = (ScrollContainer)Field(panel, "_panelScroll");
+            var overlay = panel.GetNode<Control>("LinkTreeRewardsOverlay");
+            scroll.EnsureControlVisible(button);
+            Require(divider.IsVisibleInTree() && button.IsVisibleInTree() && !button.Disabled,
+                $"{scenario}: missing initial groups");
+            var visible = entries.Where(e => ((Control)Field(e, "Banner")).IsVisibleInTree()).ToArray();
+            button.EmitSignal(Button.SignalName.Pressed);
+            Require(inventory.IsPromoGrantPending && data.PendingLinkTreeClaim?.LinkTreeId == giftId
+                && mock.Snapshot.Phase == DebugSteamPhase.PromoGrantWaiting && !center.Visible
+                && visible.All(e => ((Button)Field(e, "Banner")).Disabled && ((Control)Field(e, "BannerImage")).Modulate.R < 1f)
+                && visible.Where(e => ((Control)Field(e, "LoadingIndicator")).IsVisibleInTree()).SequenceEqual([entry]),
+                $"{scenario}: missing shared dimming, single spinner or pending Steam transaction");
+
+            void CheckFullPage()
+            {
+                Require(center.IsVisibleInTree() && !divider.IsVisibleInTree() && !overlay.Visible
+                    && entries.All(e => !((Control)Field(e, "Banner")).IsVisibleInTree()), $"{scenario}: page loading leaked content");
+            }
+            if (scenario == DebugSteamScenario.DisconnectRecoverSuccess)
+            {
+                mock.AdvancePhase();
+                Require(mock.Snapshot.Phase == DebugSteamPhase.Unavailable && data.PendingLinkTreeClaim != null,
+                    "Disconnect discarded the pending claim");
+                CheckFullPage();
+                mock.AdvancePhase();
+                CheckFullPage();
+                mock.AdvancePhase();
+            }
+            else
+            {
+                await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
+                platform.RunCallbacks();
+                if (scenario == DebugSteamScenario.LinkTreePostClaimSyncDelay)
+                    CheckFullPage();
+                else
+                    Require(inventory.IsPromoGrantPending && !overlay.Visible, "Slow request completed early");
+                await ToSignal(GetTree().CreateTimer(3.15), SceneTreeTimer.SignalName.Timeout);
+                platform.RunCallbacks();
+            }
+            await Frames();
+            Require(!center.Visible && data.HasAppliedLinkTreeReward(giftId) && data.PendingLinkTreeClaim == null
+                && !data.HasSessionParticipationGift(giftId)
+                && inventory.InventoryItems.Any(item => item.ItemDefId == row.SteamReceiptItemDefId)
+                && row.FixedRewardItemIds.All(id => inventory.InventoryItems.Any(item =>
+                    item.ItemDefId == LubanData.Tables.TbItem.Get(id).SteamItemDefId)), $"{scenario}: incomplete Steam grant");
+            if (giftId == 3001)
+            {
+                Require(overlay.IsVisibleInTree(), $"{scenario}: multi-item dialog missing");
+                Call(panel, "ConfirmLinkTreeRewards");
+            }
+            else
+            {
+                Require(((Control)Field(entry, "RewardVisualRoot")).IsVisibleInTree()
+                    && scroll.GetGlobalRect().HasPoint(button.GetGlobalRect().GetCenter()),
+                    $"Single reward visibility={button.IsVisibleInTree()}, playing={Field(entry, "RewardFeedbackPlaying")}, " +
+                    $"button={button.GetGlobalRect()}, viewport={scroll.GetGlobalRect()}, scroll={scroll.ScrollVertical}/{scroll.GetVScrollBar().MaxValue}");
+                await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
+            }
+            Require(!button.Visible && divider.Visible, $"{scenario}: claiming one hid the other gift or divider");
+            GD.Print($"[LinkTreeMock] PASS {scenario} {giftId}");
+        }
+        finally
+        {
+            panel.Free();
+            data.Free();
+        }
     }
 
     private sealed class GiftInventory : IPlatformInventoryService, IRecoverablePlatformService

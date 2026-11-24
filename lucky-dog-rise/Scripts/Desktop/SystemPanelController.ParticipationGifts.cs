@@ -5,12 +5,19 @@ namespace LuckyDogRise;
 
 public partial class SystemPanelController
 {
-    private readonly BuildChannel _participationChannel = BuildInfo.Channel;
     private ConfirmOverlayController _participationNotice;
     private LinkTreeRewardEntry _participationTrialEntry;
 
-    private bool UsesSessionParticipationGift(LinkTreeRewardEntry entry) =>
-        entry.Data.ParticipationAppId > 0 && _participationChannel == BuildChannel.Dev;
+    private bool UsesSessionParticipationGift(LinkTreeRewardEntry entry)
+    {
+#if DEBUG
+        return entry.IsQualifiedGift && BuildInfo.Channel == BuildChannel.Dev
+            && _platformService is not IDebugSteamMockController { IsMockActive: true }
+            && _gameData?.IsSteamMockSimulationActive != true;
+#else
+        return false;
+#endif
+    }
 
     private bool HasClaimedParticipationGift(LinkTreeRewardEntry entry) =>
         UsesSessionParticipationGift(entry)
@@ -23,23 +30,14 @@ public partial class SystemPanelController
         entry.RewardFeedbackPending || entry.RewardFeedbackPlaying || entry.ClaimPending
         || !HasClaimedParticipationGift(entry);
 
-    private bool MeetsLinkTreeVisibilityCondition(LinkTreeRewardEntry entry) =>
-        !entry.Data.HideWhenIneligible || entry.ClaimPending || entry.RewardFeedbackPending || entry.RewardFeedbackPlaying
-        || UsesSessionParticipationGift(entry) || entry.State is LinkTreeRewardState.ReadyToClaim or LinkTreeRewardState.Claimed;
-
-    private bool CanRequestParticipationGift(LinkTreeRewardEntry entry) =>
-        _gameData != null && !HasClaimedParticipationGift(entry) && !entry.ClaimPending
+    private bool CanRequestParticipationGift(LinkTreeRewardEntry entry, bool claimed) =>
+        _gameData != null && !claimed && !entry.ClaimPending
         && (UsesSessionParticipationGift(entry)
-            || (_inventoryService?.IsInventoryReady == true && !IsSharedInventoryWritePending()));
+            || _inventoryService?.IsInventoryReady == true);
 
-    private void RefreshParticipationGift(LinkTreeRewardEntry entry)
+    private void RefreshParticipationCaption(LinkTreeRewardEntry entry)
     {
         var preview = UsesSessionParticipationGift(entry);
-        entry.Banner.Disabled = !CanRequestParticipationGift(entry);
-        entry.BannerImage.Modulate = entry.ClaimPending ? LinkTreeBusyImageModulate : Colors.White;
-        entry.LoadingIndicator.SetLoading(entry.ClaimPending);
-        entry.GiftBadge.Visible = !HasClaimedParticipationGift(entry) && !entry.ClaimPending;
-        entry.GiftBadge.Modulate = preview ? LinkTreeGiftReadyColor : LinkTreeGiftLockedColor;
         entry.ParticipationTitle.Text = ResolveLinkTreeTooltip(entry.Data);
         entry.ParticipationSubtitle.Text = L10n.Tr(L10nKey.LinkTree_GiftThanks);
         var action = preview ? L10nKey.BlindBox_TapToClaim : L10nKey.LinkTree_CheckAndClaim;
@@ -50,7 +48,7 @@ public partial class SystemPanelController
 
     private void OnParticipationGiftPressed(LinkTreeRewardEntry entry)
     {
-        if (!CanRequestParticipationGift(entry))
+        if (IsSharedInventoryWritePending() || !CanRequestParticipationGift(entry, HasClaimedParticipationGift(entry)))
             return;
         if (UsesSessionParticipationGift(entry))
         {
@@ -66,7 +64,7 @@ public partial class SystemPanelController
 
     private void ShowParticipationClaimNotice(LinkTreeRewardEntry entry, bool noGrantConfirmed)
     {
-        if (entry.Data.ParticipationAppId <= 0 || _closingPanel || !entry.Banner.IsVisibleInTree())
+        if (!entry.IsQualifiedGift || _closingPanel || !entry.Banner.IsVisibleInTree())
             return;
         var title = ResolveLinkTreeTooltip(entry.Data);
         if (noGrantConfirmed && !string.IsNullOrWhiteSpace(entry.Data.PreClaimUrl))

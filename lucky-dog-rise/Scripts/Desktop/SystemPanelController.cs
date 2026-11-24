@@ -57,6 +57,7 @@ public partial class SystemPanelController : CanvasLayer
     [Export] private Button _exportDiagnosticsButton = null!;
     [Export] private Label _exportDiagnosticsStatusLabel = null!;
     [Export] private PackedScene _linkTreeBannerScene = null!;
+    [Export] private float _qualifiedGiftBannerHeight = 104f;
 
     public bool IsOpen => _panel.Visible;
     public Rect2 PanelRect => new(_panel.Position, PanelSize);
@@ -146,6 +147,9 @@ public partial class SystemPanelController : CanvasLayer
     private VBoxContainer _settingsContent = null!;
     private VBoxContainer _wardrobeContent = null!;
     private VBoxContainer _linkTreeContent = null!;
+    private VBoxContainer _externalLinkGroup = null!;
+    private VBoxContainer _qualifiedGiftGroup = null!;
+    private HSeparator _linkTreeDivider = null!;
     private CollectionEventPageController _collectionEventContent = null!;
     private CollectionCelebrationConfettiController _collectionCelebrationConfetti = null!;
     private Tween _collectionEventRewardScrollTween;
@@ -444,6 +448,10 @@ public partial class SystemPanelController : CanvasLayer
         _settingsContent = GetNode<VBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/SettingsContent");
         _wardrobeContent = GetNode<VBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/WardrobeContent");
         _linkTreeContent = GetNode<VBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/LinkTreeContent");
+        _externalLinkGroup = AddLinkTreeGroup("ExternalLinks");
+        _linkTreeDivider = new HSeparator { Name = "GroupDivider", Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _linkTreeContent.AddChild(_linkTreeDivider);
+        _qualifiedGiftGroup = AddLinkTreeGroup("QualifiedGifts");
         _collectionEventContent = GetNode<CollectionEventPageController>("Panel/RootVBox/Scroll/ContentVBox/CollectionEventContent");
         _collectionCelebrationConfetti = GetNode<CollectionCelebrationConfettiController>("CollectionCelebrationConfetti");
         _wishlistCallToActionOverlay = GetNode<WishlistCallToActionOverlayController>("WishlistCallToActionOverlay");
@@ -1666,9 +1674,11 @@ public partial class SystemPanelController : CanvasLayer
         public ItemCellController RewardCell = null!;
         public Label RewardAmountLabel = null!;
         public Label DebugIdLabel = null!;
+        public VBoxContainer ParticipationCaption;
         public Label ParticipationTitle;
         public Label ParticipationSubtitle;
         public LinkTree Data = null!;
+        public bool IsQualifiedGift => Data.Group == ELinkTreeGroup.QualifiedGift;
         public LinkTreeRewardState State;
         public bool SelectedForDisplay;
         public bool ClaimPending;
@@ -1677,16 +1687,22 @@ public partial class SystemPanelController : CanvasLayer
         public Tween RewardFeedbackTween = null!;
     }
 
+    private VBoxContainer AddLinkTreeGroup(string name)
+    {
+        var group = new VBoxContainer { Name = name, Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        group.AddThemeConstantOverride("separation", _linkTreeContent.GetThemeConstant("separation"));
+        _linkTreeContent.AddChild(group);
+        return group;
+    }
+
     private void BuildLinkTree()
     {
         SuspendLinkTreeRewards();
         foreach (var entry in _linkTreeRewardEntries)
-            entry.RewardFeedbackTween?.Kill();
-
-        foreach (var child in _linkTreeContent.GetChildren())
         {
-            if (child.Name != "LinkTreeTopGap" && child.Name != "LinkTreeStatusCenter")
-                child.QueueFree();
+            entry.RewardFeedbackTween?.Kill();
+            entry.Banner.GetParent().RemoveChild(entry.Banner);
+            entry.Banner.QueueFree();
         }
 
         _linkTreeRewardEntries.Clear();
@@ -1715,7 +1731,10 @@ public partial class SystemPanelController : CanvasLayer
         banner.TooltipText = ResolveLinkTreeTooltip(data);
         ApplyLinkTreeTexture(banner.GetNode<TextureRect>("BannerImage"), data.BannerTexturePath);
         ApplyLinkTreeTexture(banner.GetNode<TextureRect>("GiftBadge"), data.BadgeTexturePath);
-        _linkTreeContent.AddChild(banner);
+        var isGift = data.Group == ELinkTreeGroup.QualifiedGift;
+        if (isGift)
+            banner.CustomMinimumSize = new Vector2(banner.CustomMinimumSize.X, _qualifiedGiftBannerHeight);
+        (isGift ? _qualifiedGiftGroup : _externalLinkGroup).AddChild(banner);
 
         var entry = new LinkTreeRewardEntry
         {
@@ -1732,9 +1751,10 @@ public partial class SystemPanelController : CanvasLayer
             State = LinkTreeRewardState.Unopened,
         };
         entry.DebugIdLabel.Text = data.Id.ToString();
-        if (data.ParticipationAppId > 0)
+        if (isGift)
         {
-            var caption = banner.GetNode<VBoxContainer>("ParticipationCaption");
+            var caption = entry.BannerImage.GetNode<VBoxContainer>("ParticipationCaption");
+            entry.ParticipationCaption = caption;
             caption.Visible = true;
             entry.ParticipationTitle = caption.GetNode<Label>("Title");
             entry.ParticipationSubtitle = caption.GetNode<Label>("Subtitle");
@@ -1752,7 +1772,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         if (_displayedLinkTreeReward != null)
             return;
-        if (entry.Data.ParticipationAppId > 0)
+        if (entry.IsQualifiedGift)
         {
             OnParticipationGiftPressed(entry);
             return;
@@ -1796,18 +1816,14 @@ public partial class SystemPanelController : CanvasLayer
 
     private void MarkOpenedLinkTreeRewardsReadyToClaim()
     {
-        bool visibilityChanged = false;
         foreach (var entry in _linkTreeRewardEntries)
         {
             if (entry.State != LinkTreeRewardState.OpenedAwaitingReturn)
                 continue;
 
             entry.State = LinkTreeRewardState.ReadyToClaim;
-            visibilityChanged |= entry.Data.HideWhenIneligible;
             RefreshLinkTreeRewardEntry(entry);
         }
-        if (visibilityChanged)
-            RefreshLinkTreeVisibleEntries();
     }
 
     private static bool IsLinkTreeOpenCheckPassed(ELinkTreeOpenCheckType checkType, Error shellOpenResult)
@@ -1934,11 +1950,13 @@ public partial class SystemPanelController : CanvasLayer
         {
             RefreshLinkTreeRewardEntry(entry);
             entry.Banner.Visible = (ready || (allowOfflinePreview && UsesSessionParticipationGift(entry)))
-                && entry.SelectedForDisplay && MeetsLinkTreeVisibilityCondition(entry)
-                && (entry.Data.ParticipationAppId == 0 || CanShowParticipationGift(entry));
+                && entry.SelectedForDisplay && (!entry.IsQualifiedGift || CanShowParticipationGift(entry));
         }
 
-        _linkTreeStatusCenter.Visible = !ready && !_linkTreeRewardEntries.Any(entry => entry.Banner.Visible);
+        _externalLinkGroup.Visible = _linkTreeRewardEntries.Any(entry => !entry.IsQualifiedGift && entry.Banner.Visible);
+        _qualifiedGiftGroup.Visible = _linkTreeRewardEntries.Any(entry => entry.IsQualifiedGift && entry.Banner.Visible);
+        _linkTreeDivider.Visible = _externalLinkGroup.Visible && _qualifiedGiftGroup.Visible;
+        _linkTreeStatusCenter.Visible = !ready && !_qualifiedGiftGroup.Visible;
         TryPlayPendingLinkTreeRewardFeedbacks();
     }
 
@@ -2005,9 +2023,6 @@ public partial class SystemPanelController : CanvasLayer
 
     private void RefreshLinkTreeVisibleEntries()
     {
-        if (_linkTreeRewardEntries.Count == 0)
-            return;
-
         var configuredCount = BuildCapabilities.LocalLinkTreeRewards
             ? _linkTreeRewardEntries.Count
             : LubanData.Tables.TbGameDevelopConfig.DataList.FirstOrDefault()?.LinkTreeVisibleBannerCount ?? 0;
@@ -2016,7 +2031,7 @@ public partial class SystemPanelController : CanvasLayer
             GD.PushWarning("[LinkTree] LinkTreeVisibleBannerCount must be positive; showing all enabled banners.");
 
         var selected = new HashSet<LinkTreeRewardEntry>();
-        var ordinary = _linkTreeRewardEntries.Where(entry => entry.Data.ParticipationAppId == 0 && MeetsLinkTreeVisibilityCondition(entry)).ToList();
+        var ordinary = _linkTreeRewardEntries.Where(entry => !entry.IsQualifiedGift).ToList();
         foreach (var entry in ordinary.Where(entry => entry.Data.IsPinned))
             selected.Add(entry);
 
@@ -2042,7 +2057,7 @@ public partial class SystemPanelController : CanvasLayer
             visibleCount);
 
         foreach (var entry in _linkTreeRewardEntries)
-            entry.SelectedForDisplay = entry.Data.ParticipationAppId > 0 || selected.Contains(entry);
+            entry.SelectedForDisplay = entry.IsQualifiedGift || selected.Contains(entry);
 
         RefreshLinkTreePagePresentation();
     }
@@ -2168,7 +2183,7 @@ public partial class SystemPanelController : CanvasLayer
             }
             else if (_inventoryService?.IsPromoGrantPending != true)
             {
-                if (pendingEntry.Data.ParticipationAppId > 0 && !receiptOwned)
+                if (pendingEntry.IsQualifiedGift && !receiptOwned)
                 {
                     pendingEntry.ClaimPending = false;
                     _gameData.ClearPendingLinkTreeClaim();
@@ -2186,7 +2201,7 @@ public partial class SystemPanelController : CanvasLayer
                 continue;
 
             // An old participation receipt remains valid if outfits left the inventory later.
-            if (entry.Data.ParticipationAppId == 0 && !IsLinkTreeRewardConfirmedBySnapshot(entry.Data, snapshot))
+            if (!entry.IsQualifiedGift && !IsLinkTreeRewardConfirmedBySnapshot(entry.Data, snapshot))
                 continue;
 
             CompleteSteamLinkTreeClaim(entry, recovered: true, snapshot.Items);
@@ -2228,7 +2243,7 @@ public partial class SystemPanelController : CanvasLayer
         if (_gameData?.PendingLinkTreeClaim is not { } pending || pending.LinkTreeId != entry.Data.Id
             || pending.SteamClaimBundleItemDefId != result.PromoItemDefId || pending.SteamReceiptItemDefId != result.ReceiptItemDefId)
             return;
-        if (entry.Data.ParticipationAppId > 0 && !result.Succeeded)
+        if (entry.IsQualifiedGift && !result.Succeeded)
         {
             // A transport failure can arrive after Steam has granted the bundle.
             // Keep the transaction until a full inventory can resolve the receipt.
@@ -2311,7 +2326,7 @@ public partial class SystemPanelController : CanvasLayer
             }
         }
 
-        var showFeedback = entry.Data.ParticipationAppId == 0 || !recovered
+        var showFeedback = !entry.IsQualifiedGift || !recovered
             || _gameData?.PendingLinkTreeClaim?.LinkTreeId == entry.Data.Id;
         if (!TryGrantLinkTreeReward(entry.Data))
         {
@@ -2526,19 +2541,16 @@ public partial class SystemPanelController : CanvasLayer
 
     private void RefreshLinkTreeRewardEntry(LinkTreeRewardEntry entry)
     {
-        if (entry.Data.ParticipationAppId > 0)
-        {
-            RefreshParticipationGift(entry);
-            return;
-        }
+        var claimed = entry.IsQualifiedGift ? HasClaimedParticipationGift(entry) : entry.State == LinkTreeRewardState.Claimed;
         var showLoading = entry.ClaimPending && entry.State != LinkTreeRewardState.Claimed;
         var inventoryWritePending = !BuildCapabilities.LocalLinkTreeRewards && IsSharedInventoryWritePending();
-        entry.Banner.Disabled = inventoryWritePending;
+        entry.Banner.Disabled = inventoryWritePending || (entry.IsQualifiedGift && !CanRequestParticipationGift(entry, claimed));
         entry.BannerImage.Modulate = inventoryWritePending ? LinkTreeBusyImageModulate : Colors.White;
         entry.LoadingIndicator.SetLoading(showLoading);
-        entry.GiftBadge.Visible = entry.State != LinkTreeRewardState.Claimed && !showLoading;
+        entry.GiftBadge.Visible = !claimed && !showLoading;
         var giftBadgeColor = entry.State switch
         {
+            _ when UsesSessionParticipationGift(entry) => LinkTreeGiftReadyColor,
             LinkTreeRewardState.Unopened => LinkTreeGiftLockedColor,
             LinkTreeRewardState.OpenedAwaitingReturn => LinkTreeGiftLockedColor,
             LinkTreeRewardState.ReadyToClaim => LinkTreeGiftReadyColor,
@@ -2551,6 +2563,11 @@ public partial class SystemPanelController : CanvasLayer
                 giftBadgeColor.B * LinkTreeBusyImageModulate.B,
                 giftBadgeColor.A)
             : giftBadgeColor;
+        if (entry.IsQualifiedGift)
+        {
+            entry.ParticipationCaption.OffsetLeft = showLoading || entry.RewardFeedbackPlaying ? 106 : 14;
+            RefreshParticipationCaption(entry);
+        }
     }
 
     private static void SetupLinkTreeRewardPreview(LinkTreeRewardEntry entry)
@@ -2598,6 +2615,14 @@ public partial class SystemPanelController : CanvasLayer
         }
 
         entry.RewardVisualRoot.Visible = true;
+        if (entry.IsQualifiedGift)
+            RefreshLinkTreeRewardEntry(entry);
+        // Restoring the groups after a full-page inventory wait can reset the scroll position.
+        GetTree().Connect(SceneTree.SignalName.ProcessFrame, Callable.From(() =>
+        {
+            if (IsInstanceValid(entry.Banner) && entry.RewardFeedbackPlaying && entry.Banner.IsVisibleInTree())
+                _panelScroll.EnsureControlVisible(entry.Banner);
+        }), (uint)ConnectFlags.OneShot);
         entry.RewardVisualRoot.Scale = LinkTreeRewardFeedbackStartScale;
         entry.RewardVisualRoot.Modulate = new Color(1f, 1f, 1f, 0f);
 
@@ -2649,7 +2674,7 @@ public partial class SystemPanelController : CanvasLayer
     private void QueueLinkTreeRewardFeedback(LinkTreeRewardEntry entry)
     {
         entry.RewardFeedbackPending = true;
-        if (entry.Data.ParticipationAppId > 0)
+        if (entry.IsQualifiedGift)
             RefreshLinkTreePagePresentation();
         TryPlayPendingLinkTreeRewardFeedback(entry);
     }
@@ -3855,8 +3880,8 @@ public partial class SystemPanelController : CanvasLayer
             button.TooltipText = GetWardrobeTabTooltip(tab);
         foreach (var entry in _linkTreeRewardEntries)
         {
-            if (entry.Data.ParticipationAppId > 0)
-                RefreshParticipationGift(entry);
+            if (entry.IsQualifiedGift)
+                RefreshParticipationCaption(entry);
             else
                 entry.Banner.TooltipText = ResolveLinkTreeTooltip(entry.Data);
         }

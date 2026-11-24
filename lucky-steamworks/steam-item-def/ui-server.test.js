@@ -23,10 +23,13 @@ test("loads the real SteamItemDef and LinkTree preview", () => {
     assert.ok(playtest.itemDefIds.includes(410001));
     assert.ok(!release.itemDefIds.includes(410001));
     assert.ok(release.itemDefIds.includes(501002));
-    for (const id of [501012, 501013, 601012, 601013]) {
+    for (const id of [503001, 503002, 603001, 603002]) {
         assert.ok(playtest.itemDefIds.includes(id) && release.itemDefIds.includes(id));
     }
-    assert.equal(preview.rows.find(row => row.id === 601012).linkTrees[0].rewardItemIds.length, 16);
+    for (const id of [501012, 501013, 601012, 601013]) {
+        assert.ok(!playtest.itemDefIds.includes(id) && !release.itemDefIds.includes(id));
+    }
+    assert.equal(preview.rows.find(row => row.id === 603001).linkTrees[0].rewardItemIds.length, 16);
     assert.equal(preview.rows.find(row => row.id === 410001).linkTrees.length, 1);
     assert.equal(preview.sources.item.exists, true);
     assert.equal(preview.sources.blindBox.exists, true);

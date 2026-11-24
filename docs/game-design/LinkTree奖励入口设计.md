@@ -23,13 +23,15 @@ LinkTree 页用于在系统功能面板中展示外部链接入口，并承接�
 
 游戏前期 LinkTree 入口数量较少，默认全部开放展示，不使用本地开始时间或结束时间字段控制可见性。
 
-LinkTree 页面按照 `GameDevelopConfig.LinkTreeVisibleBannerCount` 控制最佳展示数量。玩家每次进入页面时重新选择展示条目，置顶条目优先，其次是尚未领取的普通条目；已领取的普通条目只用于补足空位。玩家在当前页面完成领奖后，展示列表不立即变化，下次进入页面时才可能由其他条目顶替。
+LinkTree 按固定顺序展示外部链接组及限定资格礼包组。每组按 `SortOrder` 升序排列，同值按入口 ID 排列。每组可独立调整 Banner 高度。仅当两组都有可见内容时显示中间的分割线。库存重新验证时整页显示同步状态，两个组和分割线一起收起。
+
+外部链接组按照 `GameDevelopConfig.LinkTreeVisibleBannerCount` 控制最佳展示数量。玩家每次进入页面时重新选择展示条目，置顶条目优先，其次是尚未领取的普通条目；已领取的普通条目只用于补足空位。限定资格礼包组展示所有尚未领取的礼包，奖励反馈结束后收起对应入口。
 
 当有效条目总数少于最佳展示数量时，所有条目都会显示。当置顶条目数量超过最佳展示数量时，所有置顶条目仍然显示，同时输出配置警告。
 
 ## 交互流程
 
-LinkTree 奖励入口采用四段状态：
+外部链接组的奖励入口采用四段状态。限定资格礼包可直接点击，请求交给 Steam 判断并发放，两组共用请求期间的压暗、库存同步页面和领奖反馈。
 
 ```mermaid
 stateDiagram-v2
@@ -231,7 +233,7 @@ Steam Inventory 不可用或库存状态需要重新验证时，LinkTree 显示�
 
 ## 枚举
 
-`HideWhenIneligible` 表示“未满足领取条件时隐藏本条”。需要玩家先通过本入口完成外部操作的活动应留空或填否，以便玩家能看到并完成第一步。Demo 和 Playtest 参与礼物均填否。Playtest 的排序放在常用入口之后，便于参加过测试的玩家找到礼包。
+`Group` 填 `ExternalLink`（外部链接）或 `QualifiedGift`（限定资格礼包）。两组共用库存同步、禁点、压暗、转圈和奖励反馈。`RewardType=FixedItemList` 时两组均读取 `RewardItemIds`。`ParticipationAppId` 用于限定资格礼包的 Steam 游玩条件，外部链接填 0。礼包在玩家点击后核验资格。
 
 `ELinkTreeOpenCheckType`：
 

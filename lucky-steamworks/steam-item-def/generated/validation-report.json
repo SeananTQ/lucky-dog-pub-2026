@@ -10,7 +10,7 @@
     "gameDevelopConfig": "lucky-dog-rise/Data/Json/tbgamedevelopconfig.json",
     "steamItemDefIdRange": "lucky-dog-rise/Data/Json/tbsteamitemdefidrange.json"
   },
-  "sourceItemDefCount": 79,
+  "sourceItemDefCount": 83,
   "sourceGameItemCount": 146,
   "sourceBlindBoxCount": 8,
   "sourceBlindBoxScheduleCount": 29,
@@ -43,6 +43,10 @@
     "LinkTreeXiaohongshuProfileClaimPlaytest1：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeTwitterFollowRewardBundle：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeXiaohongshuProfileRewardBundle：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
-    "LinkTreeXiaohongshuProfileRewardBundle_Playtest：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。"
+    "LinkTreeXiaohongshuProfileRewardBundle_Playtest：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "DemoParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "DemoParticipationGiftRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "PlaytestParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "PlaytestParticipationGiftRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。"
   ]
 }

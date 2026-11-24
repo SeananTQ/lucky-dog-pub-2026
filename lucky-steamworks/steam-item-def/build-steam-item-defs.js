@@ -87,6 +87,8 @@ const BUILD_CHANNEL_MASKS = Object.freeze({
     all: 2 | 4 | 8 | 16,
 });
 
+const LINK_TREE_GROUPS = Object.freeze({ externalLink: 0, qualifiedGift: 1 });
+
 const ITEM_TYPE_NAMES = Object.freeze({
     1: "item",
     2: "bundle",
@@ -119,9 +121,11 @@ const ID_RANGE_ROWS = Object.freeze({
     blindBoxGenerator: 1006,
     playtestOnly: 1009,
     linkTreeReceipt: 1013,
+    qualifiedGiftReceipt: 1034,
     newbieProgressReceipt: 1033,
     claimBundle: 1016,
     linkTreeBundle: 1017,
+    qualifiedGiftBundle: 1019,
     playtimeGenerator: 1021,
     newbiePlaytimeGenerator: 1023,
     recurringPlaytimeGenerator: 1024,
@@ -318,6 +322,7 @@ function validateIdPlanning(
             ? idInRange(plan, ID_RANGE_ROWS.blindBoxCost, definition.Id)
                 || idInRange(plan, ID_RANGE_ROWS.newbieProgressReceipt, definition.Id)
                 || idInRange(plan, ID_RANGE_ROWS.linkTreeReceipt, definition.Id)
+                || idInRange(plan, ID_RANGE_ROWS.qualifiedGiftReceipt, definition.Id)
             : definition.Type === 2
                 ? idInRange(plan, ID_RANGE_ROWS.claimBundle, definition.Id)
                 : definition.Type === 3
@@ -332,12 +337,15 @@ function validateIdPlanning(
 
     for (const entry of linkTreeRecords.filter(record => record.IsEnabled === true)) {
         if (entry.BuildChannelMask === BUILD_CHANNEL_MASKS.demo) continue;
+        const qualifiedGift = entry.Group === LINK_TREE_GROUPS.qualifiedGift;
+        const receiptRange = qualifiedGift ? ID_RANGE_ROWS.qualifiedGiftReceipt : ID_RANGE_ROWS.linkTreeReceipt;
+        const bundleRange = qualifiedGift ? ID_RANGE_ROWS.qualifiedGiftBundle : ID_RANGE_ROWS.linkTreeBundle;
         if (!idInRange(plan, ID_RANGE_ROWS.playtestOnly, entry.SteamReceiptItemDefId)
-            && !idInRange(plan, ID_RANGE_ROWS.linkTreeReceipt, entry.SteamReceiptItemDefId)) {
+            && !idInRange(plan, receiptRange, entry.SteamReceiptItemDefId)) {
             errors.push(`LinkTree ${entry.Id}：永久回执 ${entry.SteamReceiptItemDefId} 不在 LinkTree 回执正式段内。`);
         }
         if (!idInRange(plan, ID_RANGE_ROWS.playtestOnly, entry.SteamClaimBundleItemDefId)
-            && !idInRange(plan, ID_RANGE_ROWS.linkTreeBundle, entry.SteamClaimBundleItemDefId)) {
+            && !idInRange(plan, bundleRange, entry.SteamClaimBundleItemDefId)) {
             errors.push(`LinkTree ${entry.Id}：领奖 Bundle ${entry.SteamClaimBundleItemDefId} 不在 LinkTree Bundle 正式段内。`);
         }
     }
@@ -527,7 +535,7 @@ function validateAndBuildItemDefs(records) {
         if (grantedManually && !promo) {
             errors.push(`${label}：GrantedManually=true 时 PromoRule 不能为空。`);
         }
-        if ([2, 3, 4].includes(record.Type) && !bundle) {
+        if ([2, 3, 4].includes(record.Type) && !bundle && (isEnabled || record.Type !== 2)) {
             errors.push(`${label}：${typeName || "复杂物品"} 必须填写 Bundle。`);
         }
         if (bundle === AUTO_BUNDLE_MARKER && record.Type !== 3) {
@@ -695,6 +703,16 @@ function validateLinkTree(records, itemDefs, itemRecords) {
         const claimBundleItemDefId = record.SteamClaimBundleItemDefId ?? 0;
         const isEnabled = record.IsEnabled === true;
         const buildChannelMask = record.BuildChannelMask;
+        const participationApp = record.ParticipationAppId ?? 0;
+        const isParticipation = record.Group === LINK_TREE_GROUPS.qualifiedGift;
+        if (!Object.values(LINK_TREE_GROUPS).includes(record.Group)) {
+            errors.push(`${key}：Group 必须是已定义的 LinkTree 分组。`);
+        }
+        if (!Number.isSafeInteger(participationApp) || participationApp < 0
+            || (!isParticipation && participationApp !== 0)
+            || (isEnabled && isParticipation && (participationApp === 0 || buildChannelMask === BUILD_CHANNEL_MASKS.demo))) {
+            errors.push(`${key}：ParticipationAppId 仅供限定资格礼包使用，已启用的参与礼包必须配置有效 AppID 并使用 Steam 渠道。`);
+        }
 
         if (!Number.isInteger(buildChannelMask)
             || buildChannelMask < 0
@@ -777,10 +795,7 @@ function validateLinkTree(records, itemDefs, itemRecords) {
         if (receipt.Type !== 1) {
             errors.push(`${key}：永久回执 ${receiptItemDefId} 必须是 Type=Item。`);
         }
-        const participationApp = record.ParticipationAppId ?? 0;
-        const isParticipation = participationApp > 0;
-        if (!Number.isSafeInteger(participationApp) || participationApp < 0
-            || (isParticipation && !isFixedReward)) {
+        if (isParticipation && !isFixedReward) {
             errors.push(`${key}：参与礼物必须配置有效的 AppID 和固定装扮。`);
         }
         const receiptRule = isParticipation ? "" : "manual";
