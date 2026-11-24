@@ -37,7 +37,7 @@ public sealed partial class LinkTree : Luban.BeanBase
         { if(!_buf["SteamReceiptItemDefId"].IsNumber) { throw new SerializationException(); }  SteamReceiptItemDefId = _buf["SteamReceiptItemDefId"]; }
         { if(!_buf["SteamClaimBundleItemDefId"].IsNumber) { throw new SerializationException(); }  SteamClaimBundleItemDefId = _buf["SteamClaimBundleItemDefId"]; }
         { if(!_buf["ParticipationAppId"].IsNumber) { throw new SerializationException(); }  ParticipationAppId = _buf["ParticipationAppId"]; }
-        { if(!_buf["HideWhenIneligible"].IsBoolean) { throw new SerializationException(); }  HideWhenIneligible = _buf["HideWhenIneligible"]; }
+        { if(!_buf["Group"].IsNumber) { throw new SerializationException(); }  Group = (ELinkTreeGroup)_buf["Group"].AsInt; }
         { var __json0 = _buf["RewardItemIds"]; if(!__json0.IsArray) { throw new SerializationException(); } RewardItemIds = new System.Collections.Generic.List<int>(__json0.Count); foreach(JSONNode __e0 in __json0.Children) { int __v0;  { if(!__e0.IsNumber) { throw new SerializationException(); }  __v0 = __e0; }  RewardItemIds.Add(__v0); }   }
     }
 
@@ -123,13 +123,13 @@ public sealed partial class LinkTree : Luban.BeanBase
     /// </summary>
     public readonly int SteamClaimBundleItemDefId;
     /// <summary>
-    /// 参与礼物依据此 Steam 应用的游玩资格；普通活动留空。
+    /// 限定资格礼包的 Steam 游玩条件使用此 AppID。外部链接填 0。
     /// </summary>
     public readonly int ParticipationAppId;
     /// <summary>
-    /// 勾选后，领取条件未满足或尚未核实的入口隐藏。当前尚无入口启用此字段，启用时请充分测试。
+    /// 外部链接组排在限定资格礼包组之前。各组分别按 SortOrder 从小到大排列。
     /// </summary>
-    public readonly bool HideWhenIneligible;
+    public readonly ELinkTreeGroup Group;
     /// <summary>
     /// 固定物品组的完整 Item ID 列表，按展示顺序用半角分号分隔，每种发一件。
     /// </summary>
@@ -165,7 +165,7 @@ public sealed partial class LinkTree : Luban.BeanBase
         + "SteamReceiptItemDefId:" + SteamReceiptItemDefId + ","
         + "SteamClaimBundleItemDefId:" + SteamClaimBundleItemDefId + ","
         + "ParticipationAppId:" + ParticipationAppId + ","
-        + "HideWhenIneligible:" + HideWhenIneligible + ","
+        + "Group:" + Group + ","
         + "RewardItemIds:" + Luban.StringUtil.CollectionToString(RewardItemIds) + ","
         + "}";
     }

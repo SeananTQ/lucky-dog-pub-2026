@@ -93,7 +93,7 @@
     "EndItemDefId": 599999,
     "Description": "永久回执总段。回执保留在玩家库存中，不参与消耗。",
     "Purpose": "避免重复领奖，并证明玩家参加过特定入口或活动",
-    "Example": "501xxx LinkTree、502xxx 补偿中心"
+    "Example": "501xxx 外部链接、502xxx 补偿、503xxx 限定资格礼包"
   },
   {
     "Id": 1033,
@@ -107,9 +107,9 @@
     "Id": 1013,
     "StartItemDefId": 501000,
     "EndItemDefId": 501999,
-    "Description": "LinkTree 永久回执子段。新入口优先与 LinkTree ID 的末三位对齐，方便按入口找回执，允许留空号。已发布编号保留。",
+    "Description": "LinkTree 外部链接回执。优先与入口末三位对齐。",
     "Purpose": "记录每个 LinkTree Banner 是否已经领取",
-    "Example": "入口 1012 → 回执 501012；入口 1013 → 回执 501013。"
+    "Example": "501002 对应 Steam 社区入口；旧内测 501012、501013 保留为墓碑。"
   },
   {
     "Id": 1014,
@@ -120,8 +120,16 @@
     "Example": "一个补偿活动对应一个独立回执"
   },
   {
-    "Id": 1015,
+    "Id": 1034,
     "StartItemDefId": 503000,
+    "EndItemDefId": 503999,
+    "Description": "限定资格礼包永久回执。优先与领取入口及礼包末三位对齐，方便人工核对。",
+    "Purpose": "记录参与试玩、新手等限定资格礼包的领取状态。",
+    "Example": "3001 → 503001（Demo）；3002 → 503002（Playtest）。"
+  },
+  {
+    "Id": 1015,
+    "StartItemDefId": 504000,
     "EndItemDefId": 599999,
     "Description": "永久回执后续功能预留段。",
     "Purpose": "尚未分配的永久资格与活动记录",
@@ -133,15 +141,15 @@
     "EndItemDefId": 699999,
     "Description": "Promo/Claim Bundle 总段。当前 LinkTree 和补偿领取 Bundle 通常与永久回执一一对应，但关联关系始终由表字段和 Bundle 配方决定，不依赖数字相同。",
     "Purpose": "发放固定奖励，或发放包含永久回执的一揽子奖励",
-    "Example": "601xxx LinkTree、602xxx 补偿、603xxx 新手礼包"
+    "Example": "601xxx 外部链接、602xxx 补偿、603xxx 限定资格礼包"
   },
   {
     "Id": 1017,
     "StartItemDefId": 601000,
     "EndItemDefId": 601999,
-    "Description": "LinkTree 领取 Bundle 子段。新入口优先与入口和回执的末三位对齐，方便配套查找，允许留空号。关联以表中实际引用为准。",
+    "Description": "LinkTree 外部链接领取 Bundle 子段。按表中回执与奖励配方发放。",
     "Purpose": "发放 LinkTree 永久回执及其固定奖励",
-    "Example": "入口 1012 → 601012，内含回执 501012 及配置的奖励。"
+    "Example": "601002 发放 Steam 社区入口奖励；601012、601013 保留为墓碑。"
   },
   {
     "Id": 1018,
@@ -155,9 +163,9 @@
     "Id": 1019,
     "StartItemDefId": 603000,
     "EndItemDefId": 603999,
-    "Description": "新手礼包 Bundle 子段。",
-    "Purpose": "发放新玩家的一次性固定礼包",
-    "Example": "新玩家一次性固定物品礼包"
+    "Description": "限定资格礼包 Bundle 子段。与领取入口及回执末三位对齐，可留空号。",
+    "Purpose": "发放试玩参与礼物，亦供未来的新手等限定资格礼包使用。",
+    "Example": "3001 → 603001（含回执 503001）；3002 → 603002（含回执 503002）。"
   },
   {
     "Id": 1020,

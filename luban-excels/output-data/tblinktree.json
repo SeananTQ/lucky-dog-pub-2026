@@ -20,7 +20,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -44,7 +44,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -68,7 +68,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -92,7 +92,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -116,7 +116,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -140,7 +140,7 @@
     "SteamReceiptItemDefId": 501002,
     "SteamClaimBundleItemDefId": 601002,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -164,7 +164,7 @@
     "SteamReceiptItemDefId": 501003,
     "SteamClaimBundleItemDefId": 601003,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -188,7 +188,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -212,7 +212,7 @@
     "SteamReceiptItemDefId": 501005,
     "SteamClaimBundleItemDefId": 601005,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -236,7 +236,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -260,7 +260,7 @@
     "SteamReceiptItemDefId": 501007,
     "SteamClaimBundleItemDefId": 601007,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -284,7 +284,7 @@
     "SteamReceiptItemDefId": 410001,
     "SteamClaimBundleItemDefId": 410101,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -308,7 +308,7 @@
     "SteamReceiptItemDefId": 410002,
     "SteamClaimBundleItemDefId": 410102,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -332,7 +332,7 @@
     "SteamReceiptItemDefId": 410003,
     "SteamClaimBundleItemDefId": 410103,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -356,7 +356,7 @@
     "SteamReceiptItemDefId": 410004,
     "SteamClaimBundleItemDefId": 410104,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -380,7 +380,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -404,7 +404,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -428,7 +428,7 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
@@ -452,11 +452,59 @@
     "SteamReceiptItemDefId": 0,
     "SteamClaimBundleItemDefId": 0,
     "ParticipationAppId": 0,
-    "HideWhenIneligible": false,
+    "Group": 0,
     "RewardItemIds": []
   },
   {
     "Id": 1012,
+    "Key": "DemoParticipationGiftRetired",
+    "SortOrder": 1,
+    "IsPinned": false,
+    "IsEnabled": false,
+    "BuildChannelMask": 10,
+    "TooltipKey": "LinkTree_DemoGift",
+    "BannerTexturePath": "UI/LinkTree/Banner_DemoGift.png",
+    "BadgeTexturePath": "UI/LinkTree/Icon_Gift.svg",
+    "PreClaimUrl": "",
+    "PostClaimUrl": "",
+    "OpenCheckType": 0,
+    "RewardType": 0,
+    "RewardItemId": 0,
+    "RewardChips": 0,
+    "SequentialPackId": 0,
+    "RewardBlindBoxId": 0,
+    "SteamReceiptItemDefId": 0,
+    "SteamClaimBundleItemDefId": 0,
+    "ParticipationAppId": 0,
+    "Group": 1,
+    "RewardItemIds": []
+  },
+  {
+    "Id": 1013,
+    "Key": "PlaytestParticipationGiftRetired",
+    "SortOrder": 140,
+    "IsPinned": false,
+    "IsEnabled": false,
+    "BuildChannelMask": 10,
+    "TooltipKey": "LinkTree_PlaytestGift",
+    "BannerTexturePath": "UI/LinkTree/Banner_PlaytestGift.png",
+    "BadgeTexturePath": "UI/LinkTree/Icon_Gift.svg",
+    "PreClaimUrl": "",
+    "PostClaimUrl": "",
+    "OpenCheckType": 0,
+    "RewardType": 0,
+    "RewardItemId": 0,
+    "RewardChips": 0,
+    "SequentialPackId": 0,
+    "RewardBlindBoxId": 0,
+    "SteamReceiptItemDefId": 0,
+    "SteamClaimBundleItemDefId": 0,
+    "ParticipationAppId": 0,
+    "Group": 1,
+    "RewardItemIds": []
+  },
+  {
+    "Id": 3001,
     "Key": "DemoParticipationGift",
     "SortOrder": 1,
     "IsPinned": false,
@@ -473,10 +521,10 @@
     "RewardChips": 0,
     "SequentialPackId": 0,
     "RewardBlindBoxId": 0,
-    "SteamReceiptItemDefId": 501012,
-    "SteamClaimBundleItemDefId": 601012,
+    "SteamReceiptItemDefId": 503001,
+    "SteamClaimBundleItemDefId": 603001,
     "ParticipationAppId": 5220880,
-    "HideWhenIneligible": false,
+    "Group": 1,
     "RewardItemIds": [
       2034,
       1008,
@@ -497,9 +545,9 @@
     ]
   },
   {
-    "Id": 1013,
+    "Id": 3002,
     "Key": "PlaytestParticipationGift",
-    "SortOrder": 140,
+    "SortOrder": 2,
     "IsPinned": false,
     "IsEnabled": true,
     "BuildChannelMask": 10,
@@ -514,10 +562,10 @@
     "RewardChips": 0,
     "SequentialPackId": 0,
     "RewardBlindBoxId": 0,
-    "SteamReceiptItemDefId": 501013,
-    "SteamClaimBundleItemDefId": 601013,
+    "SteamReceiptItemDefId": 503002,
+    "SteamClaimBundleItemDefId": 603002,
     "ParticipationAppId": 4972240,
-    "HideWhenIneligible": false,
+    "Group": 1,
     "RewardItemIds": []
   }
 ]
