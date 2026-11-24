@@ -61,6 +61,7 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
     private bool _pendingGeneratorWasActivation;
     private bool _awaitingLinkTreePostClaimSyncRequest;
     private bool _linkTreePostClaimSyncPending;
+    private bool HasPendingMockOperation => _playtimeDropPending || _promoGrantPending || _linkTreePostClaimSyncPending;
 
     public DebugSteamMockPlatformService(
         IGamePlatformService inner,
@@ -182,10 +183,11 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
         _playtimeDropRule?.DropIntervalSeconds ?? 0.0,
         _dropWindowGrantTimes.Count,
         _playtimeDropRule?.DropMaxPerWindow ?? 0,
-        _playtimeDropPending || _promoGrantPending,
+        HasPendingMockOperation,
         _playtimeDropPending
             ? _pendingGeneratorWasActivation ? "Generator 预热" : "盲盒奖励准备"
-            : _promoGrantPending ? "LinkTree 领奖" : "无",
+            : _promoGrantPending ? "LinkTree 领奖"
+            : _linkTreePostClaimSyncPending ? "LinkTree 库存复查" : "无",
         _lastEvent,
         _events.ToArray());
 
@@ -198,14 +200,13 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
 #endif
         _inner.RunCallbacks();
         UpdateSimulationClock();
-        if (!IsMockActive
-            || (!_playtimeDropPending && !_promoGrantPending && !_linkTreePostClaimSyncPending))
+        if (!IsMockActive || !HasPendingMockOperation)
             return;
 
         var elapsed = NowSeconds() - _phaseStartedAt;
         switch (_scenario)
         {
-            case DebugSteamScenario.NormalSuccess
+            case DebugSteamScenario.NormalSuccess or DebugSteamScenario.LinkTreeNoGrant
                 when _phase is DebugSteamPhase.PlaytimeDropWaiting or DebugSteamPhase.PromoGrantWaiting
                      && elapsed >= 0.1:
                 CompleteNormalPendingOperation();
@@ -264,7 +265,7 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
 
     public bool TrySelectScenario(DebugSteamScenario scenario, out string message)
     {
-        if (_playtimeDropPending || _promoGrantPending
+        if (HasPendingMockOperation
             || (!IsMockActive
                 && (_innerInventory?.IsPromoGrantPending == true
                     || _innerInventory?.IsPlaytimeDropPending == true)))
@@ -289,7 +290,7 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
             message = "当前进程从 Steam 模拟环境启动，不能切换到真实 Steam。";
             return false;
         }
-        if (_playtimeDropPending || _promoGrantPending)
+        if (HasPendingMockOperation)
         {
             message = "当前模拟 Steam 事务仍在处理中，不能恢复真实 Steam。";
             return false;
@@ -402,12 +403,12 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
 
     public void AdvancePhase()
     {
-        if (!IsMockActive || (!_playtimeDropPending && !_promoGrantPending))
+        if (!IsMockActive || !HasPendingMockOperation)
             return;
         switch (_phase)
         {
             case DebugSteamPhase.PlaytimeDropWaiting or DebugSteamPhase.PromoGrantWaiting
-                when _scenario == DebugSteamScenario.NormalSuccess:
+                when _scenario is DebugSteamScenario.NormalSuccess or DebugSteamScenario.LinkTreeNoGrant:
                 CompleteNormalPendingOperation();
                 break;
             case DebugSteamPhase.PlaytimeDropWaiting or DebugSteamPhase.PromoGrantWaiting
@@ -666,6 +667,12 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
             CompletePlaytimeDropSuccess("正常响应完成。", enforcePlaytimeRule: true);
             return;
         }
+        if (_scenario == DebugSteamScenario.LinkTreeNoGrant && _promoGrantPending
+            && !IsNewcomerCompletionReceiptGrant(_pendingPromoItemDefId, _pendingReceiptItemDefId))
+        {
+            CompletePromoGrantWithoutItems();
+            return;
+        }
         CompletePendingOperationSuccess("正常响应成功返回。", enforcePlaytimeRule: false);
     }
 
@@ -781,6 +788,17 @@ public sealed class DebugSteamMockPlatformService : IGamePlatformService, IPlatf
         {
             _dropWindowGrantTimes.Dequeue();
         }
+    }
+
+    private void CompletePromoGrantWithoutItems()
+    {
+        const string message = "LinkTree 请求正常回应：本次未发放奖品或领取回执。";
+        var result = new PlatformPromoItemGrantResult(
+            _pendingPromoItemDefId, _pendingReceiptItemDefId, true, false, message, []);
+        _promoGrantPending = false;
+        SetPhase(DebugSteamPhase.Completed, PlatformConnectionState.Ready, message);
+        PromoItemGrantCompleted(result);
+        PublishInventorySnapshot("LinkTree 空结果后的完整模拟库存，库存未改变。", true);
     }
 
     private void CompletePromoGrantSuccess(string message)

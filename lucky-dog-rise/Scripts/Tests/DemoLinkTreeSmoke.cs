@@ -33,6 +33,21 @@ public partial class DemoLinkTreeSmoke : Node
         return data;
     }
 
+    // Same engine-side capture path as RoomLab: no desktop capture or real mouse input.
+    // Run with rendering enabled and -- --linktree-capture. Headless runs remain logic-only.
+    private async Task Capture(string name)
+    {
+        if (!OS.GetCmdlineUserArgs().Contains("--linktree-capture")) return;
+        Require(DisplayServer.GetName() != "headless", "LinkTree screenshots require rendering");
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        var folder = ProjectSettings.GlobalizePath("res://../.local-build/linktree-capture");
+        System.IO.Directory.CreateDirectory(folder);
+        using var image = GetViewport().GetTexture().GetImage();
+        Require(image.SavePng(System.IO.Path.Combine(folder, name + ".png")) == Error.Ok,
+            $"Could not save LinkTree screenshot: {name}");
+        GD.Print($"[LinkTreeCapture] {name}");
+    }
+
     public override async void _Ready()
     {
         GameData data = null;
@@ -41,6 +56,8 @@ public partial class DemoLinkTreeSmoke : Node
         var previousChannel = BuildInfo.SelectedDebugGameplayChannel;
         try
         {
+            if (OS.GetCmdlineUserArgs().Contains("--linktree-capture"))
+                L10n.SetLocale("zh_CN", save: false);
             BuildInfo.ConfigureDebugGameplayChannel(DebugGameplayChannel.Demo);
             data = NewSandbox();
             panel = GD.Load<PackedScene>("res://Scenes/App/SystemPanel.tscn").Instantiate<SystemPanelController>();
@@ -147,6 +164,9 @@ public partial class DemoLinkTreeSmoke : Node
             await VerifySteamMock(DebugSteamScenario.SlowSuccess, 3001);
             await VerifySteamMock(DebugSteamScenario.LinkTreePostClaimSyncDelay, 3002);
             await VerifySteamMock(DebugSteamScenario.DisconnectRecoverSuccess, 3001);
+            await VerifySteamMock(DebugSteamScenario.LinkTreeNoGrant, 3001);
+            await VerifySteamMock(DebugSteamScenario.LinkTreeNoGrant, 3002);
+            VerifyNoGrantOtherOperations();
             GD.Print("[DemoLinkTreeSmoke] PASS: four banners, return/claim, consumables, chips, feedback, duplicate prevention, save JSON reload, fresh ledger, channel isolation.");
             GetTree().Quit();
         }
@@ -216,6 +236,7 @@ public partial class DemoLinkTreeSmoke : Node
         Require(cells.Select(cell => cell.ItemId).SequenceEqual(rows[0].FixedRewardItemIds)
             && cells.All(cell => cell.GetNode<TextureRect>("Content/IconRect").Texture != null),
             "Reward grid has missing, duplicate, or misordered icons");
+        await Capture("preview-demo-rewards-top");
         var bar = scroll.GetVScrollBar();
         Require(bar.Page > 0 && bar.MaxValue > bar.Page, "All rows must be accessible via a vertical scrollbar");
         var pointer = scroll.GetGlobalRect().GetCenter();
@@ -231,12 +252,14 @@ public partial class DemoLinkTreeSmoke : Node
         await Frames();
         Require(scroll.ScrollVertical > 0 && scroll.GetGlobalRect().HasPoint(cells[^1].GetGlobalRect().GetCenter()),
             "Last reward cannot be scrolled into view");
+        await Capture("preview-demo-rewards-bottom");
         panel.CloseImmediate();
         Require(!modal.Visible, "Closing the panel left a modal behind");
         panel.Open();
         await Frames();
         Require(modal.Visible && scroll.ScrollVertical == 0, "Reward summary lost on reopen");
         Require(modal.HasFocus() && !confirm.HasFocus(), "Reopening the dialog preselected the confirm button");
+        await Capture("preview-demo-rewards-reopened");
         void PressKey(Key key)
         {
             viewport.PushInput(new InputEventKey { Keycode = key, Pressed = true }, true);
@@ -306,6 +329,8 @@ public partial class DemoLinkTreeSmoke : Node
         Require(notice.Visible && Field(panel, "_participationTrialEntry") == gifts[0] && !modal.Visible
             && freshSession.PendingLinkTreeClaim == null && !freshSession.HasAppliedLinkTreeReward(rows[0].Id),
             "Empty result should offer Demo and leave the gift available");
+        await Frames();
+        await Capture("stub-demo-no-grant-notice");
         Call(panel, "SuspendLinkTreeRewards");
         banners[0].EmitSignal(Button.SignalName.Pressed);
         Call(panel, "OnPlatformPromoItemGrantCompleted", new PlatformPromoItemGrantResult(
@@ -313,6 +338,8 @@ public partial class DemoLinkTreeSmoke : Node
         Require(notice.Visible && Field(panel, "_participationTrialEntry") == null && query.Requests.Count == 2
             && freshSession.PendingLinkTreeClaim?.LinkTreeId == rows[0].Id,
             "Network failure lost the unresolved claim or suggested that Steam denied eligibility");
+        await Frames();
+        await Capture("stub-demo-request-failed-notice");
         Call(panel, "SuspendLinkTreeRewards");
         banners[0].EmitSignal(Button.SignalName.Pressed);
         Require(query.Requests.Count == 2, "Retried an unresolved Steam claim before inventory reconciliation");
@@ -411,16 +438,33 @@ public partial class DemoLinkTreeSmoke : Node
         var inventory = (IPlatformInventoryService)platform;
         var data = NewSandbox();
         var panel = GD.Load<PackedScene>("res://Scenes/App/SystemPanel.tscn").Instantiate<SystemPanelController>();
+        var mockPanel = GD.Load<PackedScene>("res://Scenes/Dev/Debug/SteamMockPanel.tscn").Instantiate<SteamMockPanelController>();
         try
         {
-            Set(data, "_steamMockSimulationActive", true);
             Set(data, "_saveDataMode", SettingsManager.SaveDataMode.LocalSave);
             typeof(GameData).GetProperty(nameof(GameData.PlayerProgress))!.SetValue(data,
                 new PlayerProgress(AccountStorageContext.ForDevelopment("linktree-smoke")));
+            // Keep test progress read-only without emitting the production account-conflict error.
+            Set(data.PlayerProgress, "_writesFrozen", true);
+            data.Inventory.LoadState(LubanData.Tables.TbItem.DataList
+                    .Where(item => item.AcquisitionType == EAcquisitionType.Initial)
+                    .ToDictionary(item => item.Id, _ => 1),
+                new Dictionary<string, int>(), [], emitChanged: false);
+            Set(data, "_blindBoxLocalTestMode", false);
+            Set(data, "_platformInventoryService", inventory);
+            Require(data.SetSteamMockSimulationActive(true), "Could not initialize the repeatable Mock sandbox");
             AddChild(panel);
             panel.GameData = data;
             panel.PlatformService = platform;
             panel.SetSteamMockActive(true);
+            AddChild(mockPanel);
+            mockPanel.Bind(platform, data);
+            mockPanel.SimulationReset += panel.ResetSteamMockLinkTreeState;
+            var advance = (Button)Field(mockPanel, "_advanceButton");
+            var scenarios = (OptionButton)Field(mockPanel, "_scenarioOption");
+            Require(Enumerable.Range(0, scenarios.ItemCount)
+                .Any(i => scenarios.GetItemId(i) == (int)DebugSteamScenario.LinkTreeNoGrant),
+                "Top Mock panel is missing the no-grant option");
             panel.Open();
             Call(panel, "SwitchTab", 1);
             await Frames();
@@ -432,9 +476,14 @@ public partial class DemoLinkTreeSmoke : Node
             var center = (Control)Field(panel, "_linkTreeStatusCenter");
             var scroll = (ScrollContainer)Field(panel, "_panelScroll");
             var overlay = panel.GetNode<Control>("LinkTreeRewardsOverlay");
+            var initialCounts = row.FixedRewardItemIds.ToDictionary(id => id, data.Inventory.GetCount);
+            var promoResults = new List<PlatformPromoItemGrantResult>();
+            inventory.PromoItemGrantCompleted += promoResults.Add;
             scroll.EnsureControlVisible(button);
+            await Frames();
             Require(divider.IsVisibleInTree() && button.IsVisibleInTree() && !button.Disabled,
                 $"{scenario}: missing initial groups");
+            await Capture($"mock-{scenario}-{giftId}-ready");
             var visible = entries.Where(e => ((Control)Field(e, "Banner")).IsVisibleInTree()).ToArray();
             button.EmitSignal(Button.SignalName.Pressed);
             Require(inventory.IsPromoGrantPending && data.PendingLinkTreeClaim?.LinkTreeId == giftId
@@ -442,6 +491,61 @@ public partial class DemoLinkTreeSmoke : Node
                 && visible.All(e => ((Button)Field(e, "Banner")).Disabled && ((Control)Field(e, "BannerImage")).Modulate.R < 1f)
                 && visible.Where(e => ((Control)Field(e, "LoadingIndicator")).IsVisibleInTree()).SequenceEqual([entry]),
                 $"{scenario}: missing shared dimming, single spinner or pending Steam transaction");
+            await Capture($"mock-{scenario}-{giftId}-request");
+
+            if (scenario == DebugSteamScenario.LinkTreeNoGrant)
+            {
+                var notice = (ConfirmOverlayController)Field(panel, "_participationNotice");
+                for (var attempt = 0; attempt < 2; attempt++)
+                {
+                    if (attempt == 0)
+                    {
+                        await ToSignal(GetTree().CreateTimer(0.15), SceneTreeTimer.SignalName.Timeout);
+                        platform.RunCallbacks();
+                    }
+                    else
+                    {
+                        button.EmitSignal(Button.SignalName.Pressed);
+                        Require(!advance.Disabled, "Cannot manually finish the no-grant request");
+                        advance.EmitSignal(Button.SignalName.Pressed);
+                    }
+                    await Frames();
+                    Require(promoResults.Count == attempt + 1 && promoResults[^1] is
+                        { Succeeded: true, ReceiptOwned: false, ChangedItems.Count: 0 }
+                        && inventory.IsInventoryReady && !mock.Snapshot.HasPendingTransaction
+                        && inventory.InventoryItems.Count == 0 && data.PendingLinkTreeClaim == null
+                        && !data.HasAppliedLinkTreeReward(giftId) && !data.HasSessionParticipationGift(giftId)
+                        && initialCounts.All(pair => data.Inventory.GetCount(pair.Key) == pair.Value)
+                        && notice.IsVisibleInTree() && !overlay.Visible && !center.Visible
+                        && button.IsVisibleInTree() && !button.Disabled
+                        && !(bool)Field(entry, "RewardFeedbackPlaying"),
+                        $"No-grant {giftId}: request was not settled cleanly without awarding anything");
+                    var isDemo = !string.IsNullOrWhiteSpace(row.PreClaimUrl);
+                    Require(((Label)Field(notice, "_messageLabel")).Text == L10n.Tr(isDemo
+                            ? L10nKey.LinkTree_DemoNotGranted : L10nKey.LinkTree_ParticipationRequired)
+                        && (Field(panel, "_participationTrialEntry") == entry) == isDemo,
+                        $"No-grant {giftId}: wrong participation notice");
+                    await Capture($"mock-{scenario}-{giftId}-notice-{attempt + 1}");
+                    ((Button)Field(notice, isDemo ? "_cancelButton" : "_confirmButton"))
+                        .EmitSignal(Button.SignalName.Pressed);
+                    Require(!notice.Visible, "No-grant notice did not close");
+                }
+                // A real scenario selection resets both the sandbox and its claim UI.
+                var successIndex = Enumerable.Range(0, scenarios.ItemCount)
+                    .Single(i => scenarios.GetItemId(i) == (int)DebugSteamScenario.NormalSuccess);
+                Require(!scenarios.Disabled, "No-grant result left scenario selection locked");
+                scenarios.Select(successIndex);
+                scenarios.EmitSignal(OptionButton.SignalName.ItemSelected, (long)successIndex);
+                button.EmitSignal(Button.SignalName.Pressed);
+                advance.EmitSignal(Button.SignalName.Pressed);
+                await Frames();
+                Require(data.HasAppliedLinkTreeReward(giftId) && data.PendingLinkTreeClaim == null
+                    && inventory.InventoryItems.Any(item => item.ItemDefId == row.SteamReceiptItemDefId)
+                    && initialCounts.All(pair => data.Inventory.GetCount(pair.Key) == pair.Value + 1),
+                    $"No-grant {giftId}: switching to success did not allow the same gift to be claimed");
+                GD.Print($"[LinkTreeMock] PASS {scenario} {giftId}: automatic/manual empty results, repeat, then success.");
+                return;
+            }
 
             void CheckFullPage()
             {
@@ -454,6 +558,7 @@ public partial class DemoLinkTreeSmoke : Node
                 Require(mock.Snapshot.Phase == DebugSteamPhase.Unavailable && data.PendingLinkTreeClaim != null,
                     "Disconnect discarded the pending claim");
                 CheckFullPage();
+                await Capture($"mock-{scenario}-{giftId}-disconnected");
                 mock.AdvancePhase();
                 CheckFullPage();
                 mock.AdvancePhase();
@@ -463,7 +568,14 @@ public partial class DemoLinkTreeSmoke : Node
                 await ToSignal(GetTree().CreateTimer(0.3), SceneTreeTimer.SignalName.Timeout);
                 platform.RunCallbacks();
                 if (scenario == DebugSteamScenario.LinkTreePostClaimSyncDelay)
+                {
                     CheckFullPage();
+                    Require(mock.Snapshot.HasPendingTransaction && !advance.Disabled
+                        && advance.Text == "完成库存复查" && scenarios.Disabled
+                        && !mock.TrySelectScenario(DebugSteamScenario.NormalSuccess, out _),
+                        "Post-claim synchronization was not exposed as a pending operation");
+                    await Capture($"mock-{scenario}-{giftId}-inventory-sync");
+                }
                 else
                     Require(inventory.IsPromoGrantPending && !overlay.Visible, "Slow request completed early");
                 await ToSignal(GetTree().CreateTimer(3.15), SceneTreeTimer.SignalName.Timeout);
@@ -478,6 +590,7 @@ public partial class DemoLinkTreeSmoke : Node
             if (giftId == 3001)
             {
                 Require(overlay.IsVisibleInTree(), $"{scenario}: multi-item dialog missing");
+                await Capture($"mock-{scenario}-{giftId}-rewards");
                 Call(panel, "ConfirmLinkTreeRewards");
             }
             else
@@ -486,16 +599,84 @@ public partial class DemoLinkTreeSmoke : Node
                     && scroll.GetGlobalRect().HasPoint(button.GetGlobalRect().GetCenter()),
                     $"Single reward visibility={button.IsVisibleInTree()}, playing={Field(entry, "RewardFeedbackPlaying")}, " +
                     $"button={button.GetGlobalRect()}, viewport={scroll.GetGlobalRect()}, scroll={scroll.ScrollVertical}/{scroll.GetVScrollBar().MaxValue}");
-                await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
+                await Capture($"mock-{scenario}-{giftId}-animation-enter");
+                await ToSignal(GetTree().CreateTimer(0.22), SceneTreeTimer.SignalName.Timeout);
+                await Capture($"mock-{scenario}-{giftId}-animation-hold");
+                await ToSignal(GetTree().CreateTimer(0.43), SceneTreeTimer.SignalName.Timeout);
+                await Capture($"mock-{scenario}-{giftId}-animation-exit");
+                await ToSignal(GetTree().CreateTimer(0.65), SceneTreeTimer.SignalName.Timeout);
             }
             Require(!button.Visible && divider.Visible, $"{scenario}: claiming one hid the other gift or divider");
+            await Frames();
+            await Capture($"mock-{scenario}-{giftId}-settled");
+            // Exercise the same sandbox + panel reset used by the top Steam Mock panel.
+            // GameData stays outside the tree, so no real-save lifecycle runs in this test.
+            ((Button)Field(mockPanel, "_resetButton")).EmitSignal(Button.SignalName.Pressed);
+            await Frames();
+            Require(button.IsVisibleInTree() && !button.Disabled && data.PendingLinkTreeClaim == null
+                && !data.HasAppliedLinkTreeReward(giftId)
+                && inventory.InventoryItems.All(item => item.ItemDefId != row.SteamReceiptItemDefId),
+                $"{scenario}: reset retained the gift receipt or claim state");
+            var countsBeforeRepeat = row.FixedRewardItemIds.ToDictionary(id => id, data.Inventory.GetCount);
+            button.EmitSignal(Button.SignalName.Pressed);
+            for (var step = 0; step < 4
+                && (!data.HasAppliedLinkTreeReward(giftId) || !inventory.IsInventoryReady); step++)
+            {
+                Require(!advance.Disabled, $"{scenario}: manual advance is disabled during a pending operation");
+                advance.EmitSignal(Button.SignalName.Pressed);
+            }
+            await Frames();
+            Require(data.HasAppliedLinkTreeReward(giftId) && data.PendingLinkTreeClaim == null
+                && countsBeforeRepeat.All(pair => data.Inventory.GetCount(pair.Key) == pair.Value + 1)
+                && (giftId == 3001 ? overlay.IsVisibleInTree() : (bool)Field(entry, "RewardFeedbackPlaying")),
+                $"{scenario}: repeated claim after reset did not grant exactly one fresh reward set");
+            await Capture($"mock-{scenario}-{giftId}-repeat-after-reset");
             GD.Print($"[LinkTreeMock] PASS {scenario} {giftId}");
         }
         finally
         {
+            mockPanel.Free();
             panel.Free();
             data.Free();
         }
+    }
+
+    private void VerifyNoGrantOtherOperations()
+    {
+        var launcher = GD.Load<PackedScene>("res://Scenes/Dev/Debug/DeveloperLauncher.tscn")
+            .Instantiate<DeveloperLauncherController>();
+        AddChild(launcher);
+        var options = (OptionButton)Field(launcher, "_scenarioOption");
+        Require(Enumerable.Range(0, options.ItemCount)
+            .Any(i => options.GetItemId(i) == (int)DebugSteamScenario.LinkTreeNoGrant),
+            "Developer launcher is missing the no-grant option");
+        launcher.Free();
+
+        using var platform = GamePlatformServiceFactory.Create(new DebugLaunchSelection(
+            DebugRuntimeEnvironment.SteamMock, DebugSteamScenario.LinkTreeNoGrant));
+        var mock = (IDebugSteamMockController)platform;
+        var inventory = (IPlatformInventoryService)platform;
+        var schedule = LubanData.Tables.TbBlindBoxSchedule.DataList
+            .First(row => row.IsEnabled && row.SteamPlaytimeGeneratorItemDefId > 0);
+        var rewardDef = LubanData.Tables.TbItem.Get(2034).SteamItemDefId;
+        mock.ConfigureBlindBox(schedule.BlindBoxId, rewardDef,
+            new DebugSteamPlaytimeDropRule(schedule.SteamPlaytimeGeneratorItemDefId, 60, 600, 10));
+        Require(inventory.TryTriggerPlaytimeDrop(schedule.SteamPlaytimeGeneratorItemDefId, out _), "Preheat refused");
+        mock.AdvancePhase();
+        Require(inventory.InventoryItems.Count == 0, "No-grant scenario bypassed normal Generator preheat");
+        mock.AdvanceSimulatedPlaytime(65);
+        Require(inventory.TryTriggerPlaytimeDrop(schedule.SteamPlaytimeGeneratorItemDefId, out _), "Drop refused");
+        mock.AdvancePhase();
+        Require(inventory.InventoryItems.Any(item => item.ItemDefId == rewardDef),
+            "LinkTree no-grant scenario incorrectly suppressed a normal playtime drop");
+        var receipt = LubanData.Tables.TbBlindBoxSchedule.DataList
+            .First(row => BlindBoxService.IsScheduleEnabledForCurrentChannel(row)
+                && row.SteamCompletionReceiptItemDefId > 0).SteamCompletionReceiptItemDefId;
+        Require(inventory.TryGrantPromoItem(receipt, receipt, out _), "Completion receipt refused");
+        mock.AdvancePhase();
+        Require(inventory.InventoryItems.Any(item => item.ItemDefId == receipt),
+            "LinkTree no-grant scenario incorrectly suppressed a newcomer completion receipt");
+        GD.Print("[LinkTreeMock] PASS no-grant option in both selectors; normal playtime drops and completion receipts preserved.");
     }
 
     private sealed class GiftInventory : IPlatformInventoryService, IRecoverablePlatformService

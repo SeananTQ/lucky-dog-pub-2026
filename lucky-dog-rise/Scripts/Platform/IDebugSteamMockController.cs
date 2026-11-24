@@ -15,6 +15,7 @@ public enum DebugSteamScenario
     DisconnectRecoverSuccess,
     ForcedSuccess,
     LinkTreePostClaimSyncDelay,
+    LinkTreeNoGrant,
 }
 
 public enum DebugSteamPhase
