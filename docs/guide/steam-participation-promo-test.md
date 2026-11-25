@@ -10,6 +10,12 @@ status: draft
 
 Steam 负责核验 Promo 规则，Promo 可以是 Bundle。接口接受请求或返回成功，均不等于已发奖；结果可能为空。判断时同时保存回调与完整库存证据。[Steam Promo 规则](https://partner.steamgames.com/doc/features/inventory/schema#PromoItems)、[AddPromoItem](https://partner.steamgames.com/doc/api/ISteamInventory#AddPromoItem)。
 
+## 验收分工
+
+主人已取消“打包后退出重进即可再次领取同一礼包”的测试需求。视觉表现与动画细节在编辑器中使用 Steam Mock 反复验收。
+
+打包后使用与玩家一致的真实流程，验证领取资格、发放奖品、网络延迟下的库存同步及发奖中断后的恢复。沿用现有“小狗帮忙找回物品”流程；本次调整验收范围，不新增或改造领奖恢复机制。
+
 ## 测试配表
 
 工作副本：`G:\Workspace\LuckyDogRise_DigitalDrops\luban-workspace\20261125-participation-promo-test\Items 副本.xlsx`，`SteamItemDef!A103:R106` 为本次新增四行。主人审阅后，已于 2026-11-25 去除本轮深蓝色边框并合入 `luban-excels/xlsx/Items.xlsx`；带框交付版本留存在 `records` 目录。
@@ -20,7 +26,7 @@ Steam 负责核验 Promo 规则，Promo 可以是 Bundle。接口接受请求或
 - 四条定义均隐藏、不可交易、不可上市场。未新增 Item 或 LinkTree 条目，不发正式装扮。
 - ID 来自当前 `tbsteamitemdefidrange.json` 的 `410000–499999` 新测试区，延续现有 `41000x` 标记和 `41010x` 礼包编号；原有定义与冻结区保持原义。
 
-目前已完成合表与内存转换器校验，尚未执行 Luban 导出或上传 SteamDef。正式表导出后，新定义应仅出现在 Playtest schema，Release schema 不应变化。`records` 目录保留原表指纹、无框副本、带框交付快照、合表记录和校验结果；合表前的正式表备份位于 `luban-excels/bak/20261125-182404-participation-promo/Items.xlsx`。
+已完成合表、正式 Luban 导出和 SteamDef 转换。主人于 2026-11-25 上传了 `lucky-steamworks/steam-item-def/generated/steam-itemdefs.playtest.json`，对应 AppID `4972240`，并提供后台 `410106` 的原始定义截图。独立场景随后从 Steam 客户端读到了两条测试 Bundle，规则与配方均匹配。相较上一份本地生成文件，只增加上述四条测试定义；其余 Playtest 定义及 Release schema 均保持一致。转换器为 0 错误，12 条历史停用定义提醒与上次相同。`records` 目录保留原表指纹、无框副本、带框交付快照、合表记录和校验结果；合表前的正式表备份位于 `luban-excels/bak/20261125-182404-participation-promo/Items.xlsx`。
 
 ## 独立场景
 
@@ -53,4 +59,24 @@ Steam 负责核验 Promo 规则，Promo 可以是 Bundle。接口接受请求或
 
 带 `--steam-inventory-capture` 且启用渲染时，按[进程内自动化验收方法](../methodology/Godot进程内自动化验收方法.md)从视口保存截图到 `.local-build/steam-promo-capture`。该结果只证明测试工具的界面和记录逻辑，不证明真实 Steam 资格或发放已经通过。
 
-2026-11-25 本地检查：C# 编译通过；上述离线回归通过；进程内截图已检查。四行副本配置通过现有 SteamDef 转换器的内存校验，仅增加四条 Playtest 定义，原有 Playtest 定义及 Release schema 保持一致。真实 Steam 验证尚未开始。
+2026-11-25 本地检查：C# 编译通过；上述离线回归通过；进程内截图已检查。四行配置已从正式 Excel 通过 Luban 导出并同步到游戏 JSON，生成代码和其他表保持一致；转换结果仅增加四条 Playtest 定义，原有 Playtest 定义及 Release schema 保持一致。
+
+## 2026-11-25 真实 Steam 结果
+
+独立场景通过进程内按钮信号驱动，以真实 Steam 客户端运行。此次为无头 API 与库存验证，不新增视觉验收结论。驱动脚本和完整证据位于 `.local-build/steam-promo-live/`，该目录不进入发布包。
+
+- 普通账号 Colin Morgan（SteamID 尾号 `0275`）成功读取 54 个库存实例，但 `LoadItemDefinitions` 未完成。Steam 自身的 `inventory_service_log.txt` 在本次请求记录了 `Inventory.GetItemDefMeta#1: Access Denied`；历史日志也有同类记录。测试工具的定义门槛阻止了领取，未向该账号提交本次 Promo。不能把定义读取失败推断为领取接口也失败，后台具体权限设置尚未核对。
+- 主人切到开发者账号 Seanan（SteamID 尾号 `0302`）后，客户端返回 204 条可枚举定义，本地 192 条可枚举定义全部匹配。`410105/410106` 的 `type`、`promo`、`bundle`、`granted_manually` 已实际读回。PlaytimeGenerator 不属于此次枚举验证范围。
+- 初始库存 99 个实例，没有 `410005/410006`。`AddPromoItem(410106)` 返回 `410006 × 1`，实例为 `510757218748371064`；延后完整库存读取确认到账。再次请求后，数量仍为 1。
+- `AddPromoItem(410105)` 返回 `410005 × 1`，实例为 `510757218748373391`。间隔 65 秒后再次完整读取，确认到账；再请求同一礼包，数量仍为 1。
+- 最终库存 101 个实例。与初始完整库存逐实例比较，只增加上述两个测试标记，原有 99 个实例未变化。未请求正式礼包、永久回执、装扮、PlaytimeGenerator，也未调用库存维护操作。
+
+两次首次领取都出现了“Promo 回调已有标记，紧接着的完整库存仍未包含标记”的现象，延后读取才同步。官方说明 `GetAllItems` 受限频影响，频繁调用可能返回缓存；本次不把 65 秒作为 Steam 的固定同步承诺。[GetAllItems](https://partner.steamgames.com/doc/api/ISteamInventory#GetAllItems)
+
+重复请求不能只检查“回调是否为空”：立即重复 Playtest 请求曾返回同一个已发放实例；稍后重复请求返回了一条 `ItemDef=0 / Instance=0 / Qty=0` 的无效条目。两者都没有库存增量。诊断工具已避免把 ID 0 匹配到无 Steam 回执的 LinkTree 行，增加结果时间戳记录，并按 `GetResultItems` 实际返回数量裁剪缓冲区；本次真实重复请求中未观察到两次查询数量不同，零值条目仍按原样记录为无效结果。修改后 C# 编译为 0 警告、0 错误，Demo 实测确认日志不再误标回执。正式平台服务未修改。
+
+证据目录：`developer-baseline`、`0302-playtest`、`0302-playtest-recheck`、`0302-playtest-repeat`、`0302-demo` 各含 `godot.log` 和 `evidence.json`；`verification.json` 保存完整库存差分及防重复检查结果。`0275-read-check` 与 `steam-definition-access-denied.txt` 保留普通账号的读取限制证据。
+
+当前已验证开发者账号的两种礼包首次发放与防重复；“未玩过 → 补玩后满足资格”、普通账号的实际领取、打包后的玩家入口、断线恢复及小狗找回流程仍未验证。
+
+主人目前没有“从未玩过 Demo、但能启动 Playtest”的可用账号，该资格变化分支暂缓，不为此次验收要求立即准备新账号。现有成功结果不能替代该分支。

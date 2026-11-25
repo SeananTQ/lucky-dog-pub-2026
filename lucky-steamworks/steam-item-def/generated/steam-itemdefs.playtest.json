@@ -2215,6 +2215,30 @@
       "auto_stack": false
     },
     {
+      "itemdefid": 410005,
+      "type": "item",
+      "name": "Demo played promo test marker",
+      "description": "Marker for the Demo played-rule test. Not a gameplay reward.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
+      "itemdefid": 410006,
+      "type": "item",
+      "name": "Playtest played promo test marker",
+      "description": "Marker for the Playtest played-rule test. Not a gameplay reward.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
       "itemdefid": 410101,
       "type": "bundle",
       "name": "LinkTree Test01 Bundle",
@@ -2269,6 +2293,34 @@
       "store_hidden": true,
       "auto_stack": false,
       "bundle": "410004x1;151001x1"
+    },
+    {
+      "itemdefid": 410105,
+      "type": "bundle",
+      "name": "Demo played promo test bundle",
+      "description": "Test bundle for played:5220880/2. Grants only test marker 410005.",
+      "promo": "played:5220880/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "410005x1"
+    },
+    {
+      "itemdefid": 410106,
+      "type": "bundle",
+      "name": "Playtest played promo test bundle",
+      "description": "Test bundle for played:4972240/2. Grants only test marker 410006.",
+      "promo": "played:4972240/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "410006x1"
     },
     {
       "itemdefid": 500005,

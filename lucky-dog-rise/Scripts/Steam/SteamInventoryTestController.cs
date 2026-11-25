@@ -622,7 +622,8 @@ public partial class SteamInventoryTestController : Control
                 return;
             }
 
-            AppendLog($"{requestKind}：Handle={handleValue}, Result={callback.m_result}");
+            AppendLog($"{requestKind}：Handle={handleValue}, Result={callback.m_result}, " +
+                $"Timestamp={SteamInventory.GetResultTimestamp(handle)}");
             if (callback.m_result != EResult.k_EResultOK)
             {
                 AppendLog($"{requestKind}：Steam 返回 {callback.m_result}");
@@ -667,7 +668,19 @@ public partial class SteamInventoryTestController : Control
             return Array.Empty<SteamItemDetails_t>();
 
         var items = new SteamItemDetails_t[count];
-        return SteamInventory.GetResultItems(handle, items, ref count) ? items : null;
+        if (!SteamInventory.GetResultItems(handle, items, ref count))
+            return null;
+        if (count > items.Length)
+        {
+            AppendLog($"GetResultItems：实际数量 {count} 超过缓冲区 {items.Length}，不能确认结果。");
+            return null;
+        }
+        if (count != items.Length)
+        {
+            AppendLog($"GetResultItems：预分配 {items.Length} 条，实际返回 {count} 条，以实际数量为准。");
+            Array.Resize(ref items, (int)count);
+        }
+        return items;
     }
 
     private void ShowInventory(IReadOnlyCollection<SteamItemDetails_t> items)
@@ -727,6 +740,9 @@ public partial class SteamInventoryTestController : Control
 
     private static string DescribePromoResultItem(int itemDefId)
     {
+        if (itemDefId <= 0)
+            return "无效 ItemDef，不代表奖励或回执";
+
         var receiptEntry = LubanData.Tables.TbLinkTree.DataList.FirstOrDefault(entry =>
             entry.SteamReceiptItemDefId == itemDefId);
         if (receiptEntry != null)
