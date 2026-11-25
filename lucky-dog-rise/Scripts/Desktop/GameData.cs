@@ -2089,8 +2089,8 @@ public partial class GameData : Node
             var previousCount = ownedCounts.GetValueOrDefault(item.Id);
             if (desiredCount == previousCount)
             {
-                if (_expectedPlatformItemIncreaseCounts.Remove(item.Id))
-                    expectedIncreasesChanged = true;
+                // A full inventory can still be stale after a confirmed Promo grant.
+                // Preserve its known increase until the actual positive delta arrives.
                 continue;
             }
 

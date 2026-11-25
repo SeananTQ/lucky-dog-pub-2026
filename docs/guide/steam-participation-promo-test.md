@@ -73,10 +73,31 @@ Steam 负责核验 Promo 规则，Promo 可以是 Bundle。接口接受请求或
 
 两次首次领取都出现了“Promo 回调已有标记，紧接着的完整库存仍未包含标记”的现象，延后读取才同步。官方说明 `GetAllItems` 受限频影响，频繁调用可能返回缓存；本次不把 65 秒作为 Steam 的固定同步承诺。[GetAllItems](https://partner.steamgames.com/doc/api/ISteamInventory#GetAllItems)
 
-重复请求不能只检查“回调是否为空”：立即重复 Playtest 请求曾返回同一个已发放实例；稍后重复请求返回了一条 `ItemDef=0 / Instance=0 / Qty=0` 的无效条目。两者都没有库存增量。诊断工具已避免把 ID 0 匹配到无 Steam 回执的 LinkTree 行，增加结果时间戳记录，并按 `GetResultItems` 实际返回数量裁剪缓冲区；本次真实重复请求中未观察到两次查询数量不同，零值条目仍按原样记录为无效结果。修改后 C# 编译为 0 警告、0 错误，Demo 实测确认日志不再误标回执。正式平台服务未修改。
+重复请求不能只检查“回调是否为空”：立即重复 Playtest 请求曾返回同一个已发放实例；稍后重复请求返回了一条 `ItemDef=0 / Instance=0 / Qty=0` 的无效条目。两者都没有库存增量。诊断工具已避免把 ID 0 匹配到无 Steam 回执的 LinkTree 行，增加结果时间戳记录，并按 `GetResultItems` 实际返回数量裁剪缓冲区；本次真实重复请求中未观察到两次查询数量不同，零值条目仍按原样记录为无效结果。修改后 C# 编译为 0 警告、0 错误，Demo 实测确认日志不再误标回执。该轮独立场景验证未修改正式平台服务，后续修正见下一节。
 
 证据目录：`developer-baseline`、`0302-playtest`、`0302-playtest-recheck`、`0302-playtest-repeat`、`0302-demo` 各含 `godot.log` 和 `evidence.json`；`verification.json` 保存完整库存差分及防重复检查结果。`0275-read-check` 与 `steam-definition-access-denied.txt` 保留普通账号的读取限制证据。
 
-当前已验证开发者账号的两种礼包首次发放与防重复；“未玩过 → 补玩后满足资格”、普通账号的实际领取、打包后的玩家入口、断线恢复及小狗找回流程仍未验证。
+当前已验证开发者账号的两种礼包首次发放与防重复；“未玩过 → 补玩后满足资格”、普通账号的实际领取、打包后的玩家入口、断线恢复及小狗找回流程尚未在真实 Steam 中验证。
 
 主人目前没有“从未玩过 Demo、但能启动 Playtest”的可用账号，该资格变化分支暂缓，不为此次验收要求立即准备新账号。现有成功结果不能替代该分支。
+
+## 2026-11-25 正式领取流程修正与离线回归
+
+根据上述真实返回形态，直接回放到正式平台服务和库存对账方法，先复现、再修正两处问题：
+
+- `SteamGamePlatformService` 原先把全零条目计入变化物品，完整库存也没有回执时误报网络失败。现在忽略没有有效定义、实例或数量的条目，继续完整库存复查；确认没有回执后按“请求成功但未发奖”处理。结果数组也按 API 实际返回数量裁剪。
+- `GameData` 原先在完整库存数量未变化时清掉已确认奖励的待同步记录，后续到账会再次触发小狗找回。现在保留这条记录，直到真正的库存增量抵扣它；记录仍通过现有存档字段保存。其他未识别的新增物品继续走原有找回流程。
+
+`DemoLinkTreeSmoke.SteamResults.cs` 在禁用 Steam、隔离内存数据的条件下调用正式处理方法，覆盖全零回调、连续旧库存、已确认奖励记录的 JSON 保存与重载、首次拥有和已有两件时的到账、重复完整库存，以及同种物品后来多出一件时的小狗找回。没有调用 Steam 原生接口或读写玩家存档。界面回归另行验证相同实例的重复领奖回调不会重播奖励或增加数量。
+
+检查结果：C# 编译 0 警告、0 错误；`DemoLinkTreeSmoke.tscn` 完整回归通过，包括慢速成功、领奖后库存同步延迟、断线后恢复、两种参与礼物无发奖后重试、历史回执、渠道隔离及原有 LinkTree 奖励。日志中的 `transport failure` 是测试主动注入的网络失败分支。已查看库存检查遮罩、Playtest 单件奖励表演及 Demo 未发奖提示的进程内截图。
+
+证据位于 `.local-build/linktree-boundaries-before.log`（修正前复现）、`.local-build/linktree-boundaries-final.log`（修正后完整通过）及 `.local-build/linktree-capture/`。这些结果证明正式处理方法和 Mock 界面回归通过，不替代打包后真实账号的资格与发奖验收。本轮没有再请求任何真实 Steam 礼包。
+
+## 本地 Playtest 候选包
+
+2026-11-25 使用 `Build/Build-WindowsPackage.ps1 -Channel Playtest` 生成 `GameBuild/LuckyDogRise-0.6.12-playtest-win-x64.zip`，版本保持 `0.6.12`，构建标识为 `3c54163-dirty`，包含上述未提交修正。文件大小 149,224,279 字节，SHA-256 为 `F7D518FA9A3710BE30829804B9602324CFF85A18E3AB98CFDAB5BBD5F3CCDB79`。同名旧包已保留在 `.local-build/package-backups/20261125-participation-gifts/`。
+
+加密导出、混淆、产物检查和包内启动检查均通过；包内检查禁用 Steam 并使用独立存档目录，同时通过现有筹码、房间页面、牌桌布局及诊断导出回归。沿用当前脚本到期时间：香港时间 2026-12-07 00:00。构建日志为 `.local-build/participation-playtest-package.log`，包内检查日志为 `.local-build/runtime-smoke/`。
+
+候选包尚未上传 Steam，也未执行包内真实领奖。下一轮使用普通玩家流程核对资格、正式回执、奖品到账和延迟同步；已有回执账号先验证不可重复领取，缺少账号的资格变化分支继续暂缓。SteamPipe 的上传内容来自 `.local-build/staging/playtest/`，ZIP 用于保留和分发完整本地产物。

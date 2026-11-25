@@ -56,6 +56,7 @@ public partial class DemoLinkTreeSmoke : Node
         var previousChannel = BuildInfo.SelectedDebugGameplayChannel;
         try
         {
+            VerifySteamResultBoundaries();
             if (OS.GetCmdlineUserArgs().Contains("--linktree-capture"))
                 L10n.SetLocale("zh_CN", save: false);
             BuildInfo.ConfigureDebugGameplayChannel(DebugGameplayChannel.Demo);
@@ -363,6 +364,17 @@ public partial class DemoLinkTreeSmoke : Node
         Require(freshSession.HasAppliedLinkTreeReward(rows[1].Id) && !modal.Visible
             && ((Control)Field(gifts[1], "RewardVisualRoot")).Visible, "Confirmed Playtest claim did not show single-item feedback");
         await ToSignal(GetTree().CreateTimer(1.3), SceneTreeTimer.SignalName.Timeout);
+        Call(panel, "OnPlatformPromoItemGrantCompleted", new PlatformPromoItemGrantResult(
+            rows[1].SteamClaimBundleItemDefId, rows[1].SteamReceiptItemDefId, true, true,
+            "duplicate callback with the same instances", playtestResult));
+        var inventoryBeforeDuplicate = query.InventoryItems;
+        query.InventoryItems = playtestResult;
+        Call(panel, "OnPlatformInventorySnapshotChanged", new PlatformInventorySnapshot(
+            true, "repeated complete inventory", playtestResult.Select(item => item.ItemDefId).ToHashSet(), playtestResult));
+        Require(freshSession.Inventory.GetCount(rows[1].RewardItemId) == beforePlaytest
+            && !(bool)Field(gifts[1], "RewardFeedbackPending") && !(bool)Field(gifts[1], "RewardFeedbackPlaying"),
+            "Duplicate callback or inventory replayed feedback or fabricated an outfit");
+        query.InventoryItems = inventoryBeforeDuplicate;
         banners[1].EmitSignal(Button.SignalName.Pressed);
         Require(query.Requests.Count == 3 && !banners[1].Visible, "Confirmed participation gift was claimable twice");
 

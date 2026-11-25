@@ -806,7 +806,13 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
 
     private void ApplyPromoGrantResult(InventoryRequest request, IReadOnlyCollection<SteamItemDetails_t> items)
     {
-        var changedItems = items.Select(ToPlatformInventoryItem).ToArray();
+        // Steam can return a zero-value row for a successful request with no grant.
+        // It is not a changed item and must not turn the later empty inventory check
+        // into a transport failure.
+        var changedItems = items
+            .Where(item => item.m_unQuantity > 0 && (int)item.m_iDefinition > 0 && (ulong)item.m_itemId > 0)
+            .Select(ToPlatformInventoryItem)
+            .ToArray();
         var receiptOwned = changedItems.Any(item =>
             item.ItemDefId == request.OutputItemDefId && item.Quantity > 0);
         if (receiptOwned)
@@ -897,7 +903,11 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             return Array.Empty<SteamItemDetails_t>();
 
         var items = new SteamItemDetails_t[count];
-        return SteamInventory.GetResultItems(handle, items, ref count) ? items : null;
+        if (!SteamInventory.GetResultItems(handle, items, ref count) || count > items.Length)
+            return null;
+        if (count != items.Length)
+            Array.Resize(ref items, (int)count);
+        return items;
     }
 
     private static int HandleValue(SteamInventoryResult_t handle) => (int)handle;
