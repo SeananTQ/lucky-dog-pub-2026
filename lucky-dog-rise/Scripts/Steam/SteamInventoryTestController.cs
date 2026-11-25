@@ -31,6 +31,7 @@ public partial class SteamInventoryTestController : Control
     [Export] private Label _definitionStatusLabel = null!;
     [Export] private Label _inventoryStatusLabel = null!;
     [Export] private OptionButton _promoItemOption = null!;
+    [Export] private CheckButton _testPromoOnlyCheck = null!;
     [Export] private Label _promoItemStatusLabel = null!;
     [Export] private OptionButton _playtimeGeneratorOption = null!;
     [Export] private OptionButton _maintenanceItemOption = null!;
@@ -51,7 +52,11 @@ public partial class SteamInventoryTestController : Control
     private readonly Dictionary<int, InventoryRequestKind> _pendingRequests = new();
     private readonly Queue<string> _logLines = new();
     private readonly List<PlaytimeGeneratorTestOption> _playtimeGeneratorOptions = new();
+    private readonly HashSet<int> _serverDefinitionIds = new();
+    private readonly Dictionary<int, string> _serverPromoProperties = new();
     private SteamItemDetails_t[] _lastInventoryItems = Array.Empty<SteamItemDetails_t>();
+    private SteamItemDetails_t[] _promoInventoryBaseline;
+    private int _promoVerificationItemDefId;
     private SteamworksRuntime _runtime = null!;
     private Callback<SteamInventoryDefinitionUpdate_t> _definitionUpdateCallback = null!;
     private Callback<SteamInventoryFullUpdate_t> _fullUpdateCallback = null!;
@@ -74,6 +79,12 @@ public partial class SteamInventoryTestController : Control
         _enableGrantCheck.Toggled += _ => UpdateControls();
         _enablePlaytimeDropCheck.Toggled += _ => UpdateControls();
         _enableMaintenanceCheck.Toggled += _ => UpdateControls();
+        _testPromoOnlyCheck.Toggled += _ =>
+        {
+            _enableGrantCheck.ButtonPressed = false;
+            PopulatePromoItemOptions();
+            UpdateControls();
+        };
         _promoItemOption.ItemSelected += _ =>
         {
             _enableGrantCheck.ButtonPressed = false;
@@ -118,6 +129,10 @@ public partial class SteamInventoryTestController : Control
         _definitionLoadPending = false;
         _inventoryLoaded = false;
         _lastInventoryItems = Array.Empty<SteamItemDetails_t>();
+        _serverDefinitionIds.Clear();
+        _serverPromoProperties.Clear();
+        _promoInventoryBaseline = null;
+        _promoVerificationItemDefId = 0;
         _enableGrantCheck.ButtonPressed = false;
         _enablePlaytimeDropCheck.ButtonPressed = false;
         _enableMaintenanceCheck.ButtonPressed = false;
@@ -125,6 +140,14 @@ public partial class SteamInventoryTestController : Control
         _inventoryStatusLabel.Text = "玩家库存：尚未读取";
         UpdatePlaytimeDropStatus();
         ClearLog();
+
+        if (OS.GetCmdlineUserArgs().Contains("--disable-steam"))
+        {
+            _statusLabel.Text = "离线检查：Steam 已禁用，可查看配置，不能提交库存请求。";
+            _identityLabel.Text = "实际 AppID：-\n玩家：-\nSteamID：-";
+            UpdateControls();
+            return;
+        }
 
         _runtime = new SteamworksRuntime();
         if (!_runtime.TryInitialize())
@@ -176,21 +199,36 @@ public partial class SteamInventoryTestController : Control
         var definitions = LubanData.Tables.TbSteamItemDef.DataList
             .Where(itemDef => itemDef.IsEnabled
                               && itemDef.GrantedManually
-                              && string.Equals(itemDef.PromoRule, "manual", StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(itemDef => activeBundleIds.Contains(itemDef.Id))
+                              && !string.IsNullOrWhiteSpace(itemDef.PromoRule)
+                              && (!_testPromoOnlyCheck.ButtonPressed || IsTestItemDef(itemDef.Id)))
+            .OrderByDescending(itemDef => itemDef.PromoRule.StartsWith("played:", StringComparison.OrdinalIgnoreCase))
+            .ThenByDescending(itemDef => activeBundleIds.Contains(itemDef.Id))
             .ThenBy(itemDef => itemDef.Type == DataTables.ESteamItemDefType.Bundle ? 0 : 1)
             .ThenBy(itemDef => itemDef.Id);
         foreach (var itemDef in definitions)
         {
             var index = _promoItemOption.ItemCount;
             var activeMarker = activeBundleIds.Contains(itemDef.Id) ? "[LinkTree启用] " : string.Empty;
-            _promoItemOption.AddItem($"{activeMarker}{itemDef.Id} - {itemDef.Name} ({itemDef.Type})");
+            var rangeMarker = IsTestItemDef(itemDef.Id) ? "[测试] " : "[正式] ";
+            _promoItemOption.AddItem($"{rangeMarker}{activeMarker}{itemDef.Id} - {itemDef.Name} ({itemDef.Type})");
             _promoItemOption.SetItemMetadata(index, itemDef.Id);
         }
 
         if (_promoItemOption.ItemCount > 0)
             _promoItemOption.Selected = 0;
         UpdatePromoItemStatus();
+    }
+
+    private static bool IsTestItemDef(int itemDefId)
+    {
+        // 1009 is the Playtest-only range in TbSteamItemDefIdRange; bounds come from data.
+        var range = LubanData.Tables.TbSteamItemDefIdRange.Get(1009);
+        return itemDefId >= range.StartItemDefId && itemDefId <= range.EndItemDefId;
+    }
+
+    private bool IsSelectedPromoDefinitionLoaded()
+    {
+        return _serverDefinitionIds.Contains(GetSelectedPromoItemDefId());
     }
 
     private void UpdatePromoItemStatus()
@@ -211,8 +249,14 @@ public partial class SteamInventoryTestController : Control
             : string.Join("；", entries.Select(entry =>
                 $"LinkTree {entry.Id}/{entry.Key}，回执={entry.SteamReceiptItemDefId}"));
         var bundleText = string.IsNullOrWhiteSpace(definition.Bundle) ? "<无>" : definition.Bundle;
+        var serverText = _serverDefinitionIds.Contains(definition.Id)
+            ? "Steam 已返回该定义；" + _serverPromoProperties.GetValueOrDefault(definition.Id, "属性尚未读取")
+            : "尚未从 Steam 加载到该定义";
         _promoItemStatusLabel.Text =
-            $"Promo 发放：目标={definition.Id}，Type={definition.Type}，Bundle={bundleText}\n{entryText}";
+            $"目标={definition.Id}，Type={definition.Type}\n" +
+            $"本地 Promo={definition.PromoRule}，Bundle={bundleText}\n" +
+            $"{serverText}\n{entryText}\n" +
+            "当前测试礼包为一次性领取；删除测试标记或重启不会重置 Steam 的领取记录。";
     }
 
     private void PopulatePlaytimeGeneratorOptions()
@@ -289,6 +333,9 @@ public partial class SteamInventoryTestController : Control
             return;
 
         _definitionsLoaded = false;
+        _serverDefinitionIds.Clear();
+        _serverPromoProperties.Clear();
+        _enableGrantCheck.ButtonPressed = false;
         _definitionStatusLabel.Text = "Steam ItemDef：正在请求……";
         var accepted = SteamInventory.LoadItemDefinitions();
         AppendLog($"LoadItemDefinitions：{(accepted ? "请求已接受" : "请求被拒绝")}");
@@ -314,9 +361,9 @@ public partial class SteamInventoryTestController : Control
 
         _enableMaintenanceCheck.ButtonPressed = false;
 
-        if (HasPendingRequest(InventoryRequestKind.FullInventory))
+        if (_pendingRequests.Count > 0)
         {
-            AppendLog("GetAllItems：已有读取请求正在等待回调");
+            AppendLog("GetAllItems：已有库存请求正在等待回调");
             return;
         }
 
@@ -336,21 +383,29 @@ public partial class SteamInventoryTestController : Control
 
     private void AddSelectedPromoItem()
     {
-        if (_runtime?.IsInitialized != true || !_enableGrantCheck.ButtonPressed || _promoItemOption.ItemCount == 0)
+        if (_runtime?.IsInitialized != true || !_enableGrantCheck.ButtonPressed
+            || !IsSelectedPromoDefinitionLoaded() || !_inventoryLoaded)
             return;
 
-        if (HasPendingRequest(InventoryRequestKind.AddPromoItem))
+        if (_pendingRequests.Count > 0 || _promoInventoryBaseline != null)
         {
-            AppendLog("AddPromoItem：已有真实发放请求正在等待回调");
+            AppendLog("AddPromoItem：等待当前请求及领取后的完整库存复查完成");
             return;
         }
 
         var itemDefId = (int)_promoItemOption.GetItemMetadata(_promoItemOption.Selected);
+        var definition = GetSelectedPromoDefinition();
+        AppendLog($"准备 AddPromoItem({itemDefId})：AppID={_runtime.AppId}, SteamID={_runtime.SteamId}, " +
+            $"本地 Promo={definition.PromoRule}, Bundle={definition.Bundle}");
+        AppendLog($"库存基线：{_lastInventoryItems.Length} 个实例/堆叠；" +
+            $"Steam 定义：{_serverPromoProperties.GetValueOrDefault(itemDefId, "属性不可读")}");
         var accepted = SteamInventory.AddPromoItem(out var handle, (SteamItemDef_t)itemDefId);
         AppendLog($"AddPromoItem({itemDefId})：{(accepted ? $"请求已接受，Handle={HandleValue(handle)}" : "请求被拒绝")}");
         if (!accepted)
             return;
 
+        _promoInventoryBaseline = _lastInventoryItems.ToArray();
+        _promoVerificationItemDefId = itemDefId;
         TrackRequest(handle, InventoryRequestKind.AddPromoItem);
         _enableGrantCheck.ButtonPressed = false;
         _enableMaintenanceCheck.ButtonPressed = false;
@@ -368,7 +423,7 @@ public partial class SteamInventoryTestController : Control
             AppendLog("TriggerItemDrop：没有可用的 PlaytimeGenerator");
             return;
         }
-        if (HasPendingRequest(InventoryRequestKind.TriggerPlaytimeDrop))
+        if (_pendingRequests.Count > 0 || _promoInventoryBaseline != null)
         {
             AppendLog("TriggerItemDrop：已有游玩投放请求正在等待回调");
             return;
@@ -403,7 +458,8 @@ public partial class SteamInventoryTestController : Control
 
     private void ConsumeSelectedItem()
     {
-        if (_runtime?.IsInitialized != true || !_enableMaintenanceCheck.ButtonPressed)
+        if (_runtime?.IsInitialized != true || !_enableMaintenanceCheck.ButtonPressed
+            || _pendingRequests.Count > 0 || _promoInventoryBaseline != null)
             return;
 
         var itemDefId = GetSelectedMaintenanceItemDefId();
@@ -431,7 +487,8 @@ public partial class SteamInventoryTestController : Control
 
     private void GenerateSelectedItem()
     {
-        if (_runtime?.IsInitialized != true || !_enableMaintenanceCheck.ButtonPressed)
+        if (_runtime?.IsInitialized != true || !_enableMaintenanceCheck.ButtonPressed
+            || _pendingRequests.Count > 0 || _promoInventoryBaseline != null)
             return;
 
         var itemDefId = GetSelectedMaintenanceItemDefId();
@@ -494,6 +551,23 @@ public partial class SteamInventoryTestController : Control
 
         _definitionLoadPending = false;
         var serverIds = serverItemDefs.Select(itemDef => (int)itemDef).ToHashSet();
+        _serverDefinitionIds.Clear();
+        _serverDefinitionIds.UnionWith(serverIds);
+        _serverPromoProperties.Clear();
+        foreach (var definition in LubanData.Tables.TbSteamItemDef.DataList.Where(row =>
+                     row.IsEnabled && row.GrantedManually && !string.IsNullOrWhiteSpace(row.PromoRule)
+                     && serverIds.Contains(row.Id)))
+        {
+            var properties = new List<string>();
+            foreach (var key in new[] { "type", "promo", "bundle", "granted_manually", "drop_interval" })
+            {
+                var bufferSize = 4096u;
+                var readable = SteamInventory.GetItemDefinitionProperty(
+                    (SteamItemDef_t)definition.Id, key, out var value, ref bufferSize);
+                properties.Add($"{key}={(readable && !string.IsNullOrEmpty(value) ? value : "<不可读/未设置>")}");
+            }
+            _serverPromoProperties[definition.Id] = string.Join(", ", properties);
+        }
         // Steamworks Admin publishes playtime generators, but the client definition list does
         // not enumerate them. TriggerItemDrop is the authoritative runtime check for that type.
         var localItemDefIds = LubanData.Tables.TbSteamItemDef.DataList
@@ -513,7 +587,8 @@ public partial class SteamInventoryTestController : Control
         _definitionStatusLabel.Text = missingIds.Length == 0
             ? $"Steam ItemDef：服务器 {count} 条；可枚举定义 {localItemDefIds.Length} 条全部匹配；" +
               $"PlaytimeGenerator {playtimeGeneratorCount} 条请用触发请求验证"
-            : $"Steam ItemDef：服务器 {count} 条；服务器未返回本地配置中的定义 {string.Join(", ", missingIds)}";
+            : $"Steam ItemDef：服务器 {count} 条；未返回 {string.Join(", ", missingIds)}。\n" +
+              "Promo 测试单独检查选中的定义，其他定义缺失不阻止该项测试。";
         AppendLog($"ItemDef {source}成功：服务器返回 {count} 条定义");
         UpdateControls();
         return true;
@@ -547,6 +622,7 @@ public partial class SteamInventoryTestController : Control
                 return;
             }
 
+            AppendLog($"{requestKind}：Handle={handleValue}, Result={callback.m_result}");
             if (callback.m_result != EResult.k_EResultOK)
             {
                 AppendLog($"{requestKind}：Steam 返回 {callback.m_result}");
@@ -575,6 +651,9 @@ public partial class SteamInventoryTestController : Control
         {
             SteamInventory.DestroyResult(handle);
             AppendLog($"DestroyResult：Handle={handleValue}");
+            // Even an error does not prove that Steam left the inventory unchanged.
+            if (knownRequest && requestKind == InventoryRequestKind.AddPromoItem)
+                RefreshInventory();
             UpdateControls();
         }
     }
@@ -607,14 +686,33 @@ public partial class SteamInventoryTestController : Control
 
         _inventoryStatusLabel.Text = builder.ToString().TrimEnd();
         AppendLog($"GetAllItems 完成：{items.Count} 个实例/堆叠");
+        if (_promoInventoryBaseline != null)
+        {
+            var before = _promoInventoryBaseline.ToDictionary(item => (ulong)item.m_itemId);
+            var after = items.ToDictionary(item => (ulong)item.m_itemId);
+            var changed = 0;
+            foreach (var instanceId in before.Keys.Union(after.Keys).OrderBy(id => id))
+            {
+                before.TryGetValue(instanceId, out var oldItem);
+                after.TryGetValue(instanceId, out var newItem);
+                var delta = (int)newItem.m_unQuantity - oldItem.m_unQuantity;
+                if (delta == 0) continue;
+                changed++;
+                var itemDefId = (int)(after.ContainsKey(instanceId) ? newItem.m_iDefinition : oldItem.m_iDefinition);
+                AppendLog($"Promo {_promoVerificationItemDefId} 库存复查：ItemDef={itemDefId}, " +
+                    $"Instance={instanceId}, Qty={oldItem.m_unQuantity}→{newItem.m_unQuantity}, Delta={delta:+#;-#;0}");
+            }
+            AppendLog($"Promo {_promoVerificationItemDefId} 库存复查完成：{changed} 个实例数量变化。");
+            _promoInventoryBaseline = null;
+            _promoVerificationItemDefId = 0;
+        }
     }
 
     private void ShowPromoGrantResult(IReadOnlyCollection<SteamItemDetails_t> items)
     {
         if (items.Count == 0)
         {
-            AppendLog("AddPromoItem 完成，但结果中没有新增物品；通常表示该回执已领取或当前不符合资格");
-            RefreshInventory();
+            AppendLog("AddPromoItem 返回成功，物品数=0；空结果本身不能区分资格不足与已领取，继续读取完整库存。");
             return;
         }
 
@@ -625,7 +723,6 @@ public partial class SteamInventoryTestController : Control
                 $"AddPromoItem 返回：ItemDef={itemDefId}, Instance={(ulong)item.m_itemId}, " +
                 $"Qty={item.m_unQuantity}, Flags={item.m_unFlags}；{DescribePromoResultItem(itemDefId)}");
         }
-        RefreshInventory();
     }
 
     private static string DescribePromoResultItem(int itemDefId)
@@ -639,6 +736,10 @@ public partial class SteamInventoryTestController : Control
             item.SteamItemDefId == itemDefId);
         if (localItem != null)
             return $"本地 Item={localItem.Id} {localItem.Name}";
+
+        var definition = LubanData.Tables.TbSteamItemDef.GetOrDefault(itemDefId);
+        if (definition != null)
+            return $"{(IsTestItemDef(itemDefId) ? "测试定义" : "Steam 定义")}：{definition.Name}";
 
         return "未映射的 Steam 库存物品";
     }
@@ -693,33 +794,34 @@ public partial class SteamInventoryTestController : Control
         var hasPromoOptions = _promoItemOption.ItemCount > 0;
         var hasPlaytimeOptions = _playtimeGeneratorOption.ItemCount > 0;
         var hasMaintenanceOptions = _maintenanceItemOption.ItemCount > 0;
-        var grantPending = HasPendingRequest(InventoryRequestKind.AddPromoItem);
         var playtimeDropPending = HasPendingRequest(InventoryRequestKind.TriggerPlaytimeDrop);
-        var anyRequestPending = _pendingRequests.Count > 0;
+        var anyRequestPending = _pendingRequests.Count > 0 || _promoInventoryBaseline != null;
         var selectedItemDefId = GetSelectedMaintenanceItemDefId();
         var selectedItemOwned = selectedItemDefId > 0 && _lastInventoryItems.Any(item =>
             (int)item.m_iDefinition == selectedItemDefId && item.m_unQuantity > 0);
 
-        _loadDefinitionsButton.Disabled = !available;
-        _refreshInventoryButton.Disabled = !available || HasPendingRequest(InventoryRequestKind.FullInventory);
-        _promoItemOption.Disabled = !available || !hasPromoOptions || grantPending;
+        _loadDefinitionsButton.Disabled = !available || anyRequestPending;
+        _refreshInventoryButton.Disabled = !available || _pendingRequests.Count > 0;
+        _testPromoOnlyCheck.Disabled = anyRequestPending;
+        _promoItemOption.Disabled = !hasPromoOptions || anyRequestPending;
         _playtimeGeneratorOption.Disabled = !available || !hasPlaytimeOptions || playtimeDropPending;
         _maintenanceItemOption.Disabled = !available || !hasMaintenanceOptions || anyRequestPending;
-        _enableGrantCheck.Disabled = !available || !_definitionsLoaded || !hasPromoOptions || grantPending;
+        _enableGrantCheck.Disabled = !available || !IsSelectedPromoDefinitionLoaded()
+            || !_inventoryLoaded || anyRequestPending;
         _enablePlaytimeDropCheck.Disabled = !available
             || !_definitionsLoaded
             || !hasPlaytimeOptions
-            || playtimeDropPending;
+            || anyRequestPending;
         _enableMaintenanceCheck.Disabled = !available
             || !_definitionsLoaded
             || !_inventoryLoaded
             || !hasMaintenanceOptions
             || anyRequestPending;
         _addPromoItemButton.Disabled = !available
-            || !_definitionsLoaded
-            || !hasPromoOptions
+            || !IsSelectedPromoDefinitionLoaded()
+            || !_inventoryLoaded
             || !_enableGrantCheck.ButtonPressed
-            || grantPending;
+            || anyRequestPending;
         _triggerPlaytimeDropButton.Disabled = !available
             || !_definitionsLoaded
             || !hasPlaytimeOptions
@@ -800,7 +902,8 @@ public partial class SteamInventoryTestController : Control
     private void AppendLog(string message)
     {
         _logLines.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
-        while (_logLines.Count > 18)
+        GD.Print($"[SteamInventoryTest] {message}");
+        while (_logLines.Count > 200)
             _logLines.Dequeue();
         _operationLog.Text = string.Join("\n", _logLines);
         _operationLog.SetCaretLine(_operationLog.GetLineCount() - 1);

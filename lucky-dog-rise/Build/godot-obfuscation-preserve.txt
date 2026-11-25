@@ -51,6 +51,7 @@ WishlistCallToActionOverlayController
 GodotPlugins.Game.Main
 SteamworksSmokeController
 SteamInventoryTestController
+SteamInventoryPromoSmoke
 StartupAccountGateController
 LootConfigurationValidationRunner
 TestDogSkinParts
