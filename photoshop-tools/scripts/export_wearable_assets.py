@@ -39,6 +39,8 @@ ITEM_TYPE_BY_ICON_PREFIX = {
     "CardBack": 10,
     "CardFace": 11,
     "BodyDecoration": 12,
+    # 狗爪旁的独立装扮。Luban EItemType 后续需增加 PawAccessory = 13。
+    "PawAccessory": 13,
 }
 ITEM_TYPE_NAME_BY_VALUE = {value: key for key, value in ITEM_TYPE_BY_ICON_PREFIX.items()}
 

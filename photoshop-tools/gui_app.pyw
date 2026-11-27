@@ -390,6 +390,9 @@ class App(QMainWindow):
     def _build_wearable_tab(self) -> QWidget:
         page, layout = self._page()
         self._section(layout, "装扮资源、坐标与图标一体化导出")
+        note = QLabel("狗狗手部装扮放在 PawAccessory 分组下，每个智能对象导出一个道具；支持素材、坐标、图标及 Item CSV。")
+        note.setWordWrap(True)
+        layout.addWidget(note)
         self._file_row(layout, "wearable.psd", "总 PSD", "选择 LuckyDogPub 总 PSD")
         self._file_row(layout, "wearable.out", "输出根目录", "选择资源输出根目录", directory=True)
 
