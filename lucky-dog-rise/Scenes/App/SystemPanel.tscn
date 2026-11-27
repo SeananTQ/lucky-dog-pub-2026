@@ -60,6 +60,7 @@ _updateAndRestartStatusLabel = NodePath("Panel/RootVBox/Scroll/ContentVBox/Setti
 _exportDiagnosticsButton = NodePath("Panel/RootVBox/Scroll/ContentVBox/SettingsContent/ExportDiagnosticsBtn")
 _exportDiagnosticsStatusLabel = NodePath("Panel/RootVBox/Scroll/ContentVBox/SettingsContent/ExportDiagnosticsStatusLabel")
 _linkTreeBannerScene = ExtResource("13_linktree_banner")
+_qualifiedGiftBannerHeight = 176.0
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1259360735]
 custom_minimum_size = Vector2(420, 600)
