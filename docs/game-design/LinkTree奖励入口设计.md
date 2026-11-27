@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-11-24
+last_edit: 2026-11-27
 status: draft
 ---
 
@@ -79,10 +79,11 @@ LinkTree 是当前面向玩家显式展示 Steam Inventory 状态的页面。盲
 
 玩家可见表现分为两层：
 
-1. 正常 Steam 写事务进行中，例如 LinkTree 正在领奖、盲盒正在兑换或后台正在提交库存写请求。
+1. 正常 Steam 写事务进行中，例如 LinkTree 正在领奖、盲盒正在兑换或后台正在提交库存写请求；LinkTree 发奖后的完整库存复查也属于正常领取的等待阶段。
    - 这属于正常通信等待，不立即判断为网络故障。
    - Banner 保持可见，但所有 Banner 图片亮度降至 40%，礼物角标同步压暗，所有 Banner 暂时禁止点击，避免并发写入造成奖励归属混淆。
    - 如果事务由某个 LinkTree Banner 发起，只在该 Banner 左侧奖励图标位置显示连续旋转的 Loading；其余 Banner 不显示 Loading。
+   - 发奖后的连接状态为 `InventorySyncing`、缓存仍为 `Trusted`，且该入口正在领取或等待展示已确认奖励时，保留 Banner、小转圈和共同压暗，不切换为整页 Loading。库存复查成功、共享状态恢复为 `Ready` 后，直接播放对应奖励反馈；不能因为整页 Loading 已隐藏就提前播放。
    - 玩家仍可切换到其他系统页签，也可以稍后切回 LinkTree。
 
 2. Steam 连接不可用，或任何库存事务出现超时、断联、回调丢失等情况，导致库存进入 `Unknown` 或 `RevalidationRequired`。

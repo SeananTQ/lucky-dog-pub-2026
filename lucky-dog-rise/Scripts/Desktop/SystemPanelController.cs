@@ -1937,6 +1937,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         var state = _linkTreePageState;
         var ready = state == LinkTreePageState.Ready;
+        var inlineClaimSync = _linkTreeRewardEntries.Any(IsLinkTreeClaimInventorySyncing);
         var allowOfflinePreview = state == LinkTreePageState.Unavailable && _gameData != null;
         var unavailableText = L10n.Tr(L10nKey.LinkTree_RewardsUnavailable);
         var syncingText = GetLinkTreeSyncStatusText(_linkTreeShowRecoveryAdvice);
@@ -1949,16 +1950,23 @@ public partial class SystemPanelController : CanvasLayer
         foreach (var entry in _linkTreeRewardEntries)
         {
             RefreshLinkTreeRewardEntry(entry);
-            entry.Banner.Visible = (ready || (allowOfflinePreview && UsesSessionParticipationGift(entry)))
+            entry.Banner.Visible = (ready || inlineClaimSync || (allowOfflinePreview && UsesSessionParticipationGift(entry)))
                 && entry.SelectedForDisplay && (!entry.IsQualifiedGift || CanShowParticipationGift(entry));
         }
 
         _externalLinkGroup.Visible = _linkTreeRewardEntries.Any(entry => !entry.IsQualifiedGift && entry.Banner.Visible);
         _qualifiedGiftGroup.Visible = _linkTreeRewardEntries.Any(entry => entry.IsQualifiedGift && entry.Banner.Visible);
         _linkTreeDivider.Visible = _externalLinkGroup.Visible && _qualifiedGiftGroup.Visible;
-        _linkTreeStatusCenter.Visible = !ready && !_qualifiedGiftGroup.Visible;
+        _linkTreeStatusCenter.Visible = !ready && !inlineClaimSync && !_qualifiedGiftGroup.Visible;
         TryPlayPendingLinkTreeRewardFeedbacks();
     }
+
+    // A normal claim's follow-up read keeps the trusted cache and its inline wait.
+    // Unknown or invalidated inventory still requires the full-page recovery state.
+    private bool IsLinkTreeClaimInventorySyncing(LinkTreeRewardEntry entry) =>
+        (entry.ClaimPending || entry.RewardFeedbackPending)
+        && _recoverablePlatformService?.ConnectionState == PlatformConnectionState.InventorySyncing
+        && _recoverablePlatformService.InventoryTrustState == PlatformInventoryTrustState.Trusted;
 
     private static string GetLinkTreeSyncStatusText(bool includeRecoveryAdvice)
     {
@@ -2254,9 +2262,9 @@ public partial class SystemPanelController : CanvasLayer
             GD.PushWarning($"[LinkTree] {result.Message}");
             return;
         }
-        entry.ClaimPending = false;
         if (!result.Succeeded || !result.ReceiptOwned)
         {
+            entry.ClaimPending = false;
             _gameData?.ClearPendingLinkTreeClaim();
             ResetLinkTreeInventoryRecheck();
             RefreshLinkTreeInteractionPresentation();
@@ -2268,9 +2276,8 @@ public partial class SystemPanelController : CanvasLayer
             return;
         }
 
-        // Enter the authoritative full-inventory synchronization state before queuing
-        // reward feedback. Otherwise the tween starts on the visible Banner and then
-        // immediately continues behind the full-page loading state.
+        // Synchronize before queuing feedback. Keep normal progress on the Banner,
+        // but do not start the reward animation until shared inventory is Ready.
         _inventoryService?.StartInventorySynchronization();
 
         if (IsLinkTreeRewardConfirmedByItems(entry.Data, result.ChangedItems))
@@ -2542,8 +2549,10 @@ public partial class SystemPanelController : CanvasLayer
     private void RefreshLinkTreeRewardEntry(LinkTreeRewardEntry entry)
     {
         var claimed = entry.IsQualifiedGift ? HasClaimedParticipationGift(entry) : entry.State == LinkTreeRewardState.Claimed;
-        var showLoading = entry.ClaimPending && entry.State != LinkTreeRewardState.Claimed;
-        var inventoryWritePending = !BuildCapabilities.LocalLinkTreeRewards && IsSharedInventoryWritePending();
+        var showLoading = (entry.ClaimPending && entry.State != LinkTreeRewardState.Claimed)
+            || IsLinkTreeClaimInventorySyncing(entry);
+        var inventoryWritePending = !BuildCapabilities.LocalLinkTreeRewards
+            && (IsSharedInventoryWritePending() || IsSharedInventoryRevalidationPending());
         entry.Banner.Disabled = inventoryWritePending || (entry.IsQualifiedGift && !CanRequestParticipationGift(entry, claimed));
         entry.BannerImage.Modulate = inventoryWritePending ? LinkTreeBusyImageModulate : Colors.White;
         entry.LoadingIndicator.SetLoading(showLoading);
@@ -2674,7 +2683,7 @@ public partial class SystemPanelController : CanvasLayer
     private void QueueLinkTreeRewardFeedback(LinkTreeRewardEntry entry)
     {
         entry.RewardFeedbackPending = true;
-        if (entry.IsQualifiedGift)
+        if (entry.IsQualifiedGift || IsLinkTreeClaimInventorySyncing(entry))
             RefreshLinkTreePagePresentation();
         TryPlayPendingLinkTreeRewardFeedback(entry);
     }
@@ -2689,6 +2698,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         if (!entry.RewardFeedbackPending
             || _closingPanel || _displayedLinkTreeReward != null
+            || (_linkTreePageState != LinkTreePageState.Ready && !UsesSessionParticipationGift(entry))
             || _linkTreeStatusCenter.Visible
             || !_linkTreeContent.Visible
             || !entry.SelectedForDisplay

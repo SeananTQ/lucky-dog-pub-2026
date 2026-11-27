@@ -163,6 +163,7 @@ public partial class DemoLinkTreeSmoke : Node
             Require(Field(panel, "_linkTreePageState").ToString() == "Unavailable", "Standard mode gained offline rewards");
             await VerifyParticipationGifts(panel, restored, data);
             await VerifySteamMock(DebugSteamScenario.SlowSuccess, 3001);
+            await VerifySteamMock(DebugSteamScenario.LinkTreePostClaimSyncDelay, 3001);
             await VerifySteamMock(DebugSteamScenario.LinkTreePostClaimSyncDelay, 3002);
             await VerifySteamMock(DebugSteamScenario.DisconnectRecoverSuccess, 3001);
             await VerifySteamMock(DebugSteamScenario.LinkTreeNoGrant, 3001);
@@ -357,9 +358,15 @@ public partial class DemoLinkTreeSmoke : Node
         };
         Call(panel, "OnPlatformPromoItemGrantCompleted", new PlatformPromoItemGrantResult(
             rows[1].SteamClaimBundleItemDefId, rows[1].SteamReceiptItemDefId, true, true, "Steam grant", playtestResult));
-        RequirePageLoading();
+        Require(!statusCenter.Visible && banners[1].IsVisibleInTree() && banners[1].Disabled
+            && ((Control)Field(gifts[1], "LoadingIndicator")).IsVisibleInTree(),
+            "Normal claim synchronization replaced its inline wait with full-page loading");
         Require((bool)Field(gifts[1], "RewardFeedbackPending") && !(bool)Field(gifts[1], "RewardFeedbackPlaying"),
             "Playtest animation started during inventory synchronization");
+        query.RequireInventoryRevalidation("injected inventory read failure after the grant");
+        RequirePageLoading();
+        Require((bool)Field(gifts[1], "RewardFeedbackPending") && !(bool)Field(gifts[1], "RewardFeedbackPlaying"),
+            "Inventory revalidation lost or prematurely played confirmed reward feedback");
         query.SetReady(true);
         Require(freshSession.HasAppliedLinkTreeReward(rows[1].Id) && !modal.Visible
             && ((Control)Field(gifts[1], "RewardVisualRoot")).Visible, "Confirmed Playtest claim did not show single-item feedback");
@@ -424,8 +431,10 @@ public partial class DemoLinkTreeSmoke : Node
             Sync(partial);
             Require(inFlight.PendingLinkTreeClaim != null && !modal.Visible, "Partial Steam reward shown as complete");
             Sync(complete);
-            RequirePageLoading();
-            Require(!modal.Visible, "Demo reward dialog covered the page-level loading indicator");
+            Require(!statusCenter.Visible && currentBanners[gift.Id].IsVisibleInTree()
+                && currentBanners[gift.Id].Disabled,
+                "Delayed Demo synchronization must keep its Banner visible and locked");
+            Require(!modal.Visible, "Demo reward dialog started before inventory synchronization completed");
             query.SetReady(true);
             Require(modal.Visible && grid.GetChildCount() == 16 && inFlight.PendingLinkTreeClaim == null,
                 "Complete Steam bundle did not display all rewards");
@@ -581,7 +590,15 @@ public partial class DemoLinkTreeSmoke : Node
                 platform.RunCallbacks();
                 if (scenario == DebugSteamScenario.LinkTreePostClaimSyncDelay)
                 {
-                    CheckFullPage();
+                    Require(!center.Visible && divider.IsVisibleInTree() && !overlay.Visible
+                        && visible.All(e => ((Button)Field(e, "Banner")).IsVisibleInTree()
+                            && ((Button)Field(e, "Banner")).Disabled
+                            && Mathf.IsEqualApprox(((TextureRect)Field(e, "BannerImage")).Modulate.R, 0.4f))
+                        && ((Control)Field(entry, "LoadingIndicator")).IsVisibleInTree()
+                        && entries.Where(e => e != entry).All(e => !((Control)Field(e, "LoadingIndicator")).Visible)
+                        && (bool)Field(entry, "RewardFeedbackPending") && !(bool)Field(entry, "RewardFeedbackPlaying")
+                        && !inventory.IsInventoryReady,
+                        "Post-claim synchronization must keep only the claiming Banner spinning and defer feedback");
                     Require(mock.Snapshot.HasPendingTransaction && !advance.Disabled
                         && advance.Text == "完成库存复查" && scenarios.Disabled
                         && !mock.TrySelectScenario(DebugSteamScenario.NormalSuccess, out _),
@@ -702,13 +719,17 @@ public partial class DemoLinkTreeSmoke : Node
         public event Action<string, string> AccountIdentityConflictDetected { add { } remove { } }
         public bool IsInventoryReady { get; private set; }
         public PlatformConnectionState ConnectionState => IsInventoryReady ? PlatformConnectionState.Ready : PlatformConnectionState.InventorySyncing;
-        public PlatformInventoryTrustState InventoryTrustState => IsInventoryReady ? PlatformInventoryTrustState.Trusted : PlatformInventoryTrustState.Unknown;
+        public PlatformInventoryTrustState InventoryTrustState { get; private set; } = PlatformInventoryTrustState.Unknown;
         public string InventoryTrustMessage => string.Empty;
         public bool HasAccountIdentityConflict => false;
         public bool CanRequestClientRelaunch => false;
         public void RequestReconnect() { }
         public bool TryRequestClientRelaunch(out string message) => throw new NotSupportedException();
-        public void RequireInventoryRevalidation(string reason) => SetReady(false);
+        public void RequireInventoryRevalidation(string reason)
+        {
+            InventoryTrustState = PlatformInventoryTrustState.RevalidationRequired;
+            SetReady(false);
+        }
         public bool IsPromoGrantPending => false;
         public bool IsPlaytimeDropPending => false;
         public IReadOnlyList<PlatformInventoryItem> InventoryItems { get; set; } = [];
@@ -716,6 +737,8 @@ public partial class DemoLinkTreeSmoke : Node
         public void SetReady(bool ready)
         {
             IsInventoryReady = ready;
+            if (ready)
+                InventoryTrustState = PlatformInventoryTrustState.Trusted;
             ConnectionStateChanged(ConnectionState);
         }
         public bool TryGrantPromoItem(int promoItemDefId, int receiptItemDefId, out string message)

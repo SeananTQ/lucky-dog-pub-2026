@@ -41,7 +41,7 @@ public partial class SystemPanelController
         entry.ParticipationTitle.Text = ResolveLinkTreeTooltip(entry.Data);
         entry.ParticipationSubtitle.Text = L10n.Tr(L10nKey.LinkTree_GiftThanks);
         var action = preview ? L10nKey.BlindBox_TapToClaim : L10nKey.LinkTree_CheckAndClaim;
-        if (entry.ClaimPending)
+        if (entry.ClaimPending || IsLinkTreeClaimInventorySyncing(entry))
             action = L10nKey.LinkTree_CheckingParticipation;
         entry.Banner.TooltipText = entry.ParticipationTitle.Text + "\n" + L10n.Tr(action);
     }
