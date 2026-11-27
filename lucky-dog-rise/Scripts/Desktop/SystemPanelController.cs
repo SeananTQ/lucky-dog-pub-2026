@@ -2574,7 +2574,7 @@ public partial class SystemPanelController : CanvasLayer
             : giftBadgeColor;
         if (entry.IsQualifiedGift)
         {
-            entry.ParticipationCaption.OffsetLeft = showLoading || entry.RewardFeedbackPlaying ? 106 : 14;
+            // Loading and reward visuals overlay the banner without changing its text layout.
             RefreshParticipationCaption(entry);
         }
     }

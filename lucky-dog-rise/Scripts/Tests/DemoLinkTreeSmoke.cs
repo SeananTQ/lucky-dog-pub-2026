@@ -192,8 +192,18 @@ public partial class DemoLinkTreeSmoke : Node
         for (var i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
+    private static (Rect2 Caption, Rect2 Title, Rect2 Description, int TitleLines, int DescriptionLines)
+        ReadParticipationCaptionLayout(object entry)
+    {
+        var caption = (Control)Field(entry, "ParticipationCaption");
+        var title = (Label)Field(entry, "ParticipationTitle");
+        var description = (Label)Field(entry, "ParticipationSubtitle");
+        return (caption.GetRect(), title.GetRect(), description.GetRect(),
+            title.GetLineCount(), description.GetLineCount());
+    }
+
     // Optional visual sweep: -- --linktree-capture --linktree-caption-locales.
-    // Exercise live language changes and the narrow caption used by both loading and reward feedback.
+    // Live language changes must keep the same text layout when the loading overlay appears.
     private async Task VerifyParticipationCaptionLocales(SystemPanelController panel, object[] gifts)
     {
         if (!OS.GetCmdlineUserArgs().Contains("--linktree-caption-locales")) return;
@@ -205,6 +215,13 @@ public partial class DemoLinkTreeSmoke : Node
             foreach (var locale in locales)
             {
                 L10n.SetLocale(locale, save: false);
+                foreach (var entry in gifts)
+                {
+                    Set(entry, "ClaimPending", false);
+                    Call(panel, "RefreshLinkTreeRewardEntry", entry);
+                }
+                await Frames();
+                var readyLayouts = gifts.ToDictionary(entry => entry, ReadParticipationCaptionLayout);
                 foreach (var busy in new[] { false, true })
                 {
                     foreach (var entry in gifts)
@@ -216,6 +233,8 @@ public partial class DemoLinkTreeSmoke : Node
                     foreach (var entry in gifts)
                     {
                         var row = (LinkTree)Field(entry, "Data");
+                        Require(ReadParticipationCaptionLayout(entry) == readyLayouts[entry],
+                            $"{locale}/{row.Id}: loading overlay moved or reflowed the caption");
                         var banner = (Button)Field(entry, "Banner");
                         var title = (Label)Field(entry, "ParticipationTitle");
                         var description = (Label)Field(entry, "ParticipationSubtitle");
@@ -234,7 +253,7 @@ public partial class DemoLinkTreeSmoke : Node
                         new Rect2I((Vector2I)rect.Position, (Vector2I)rect.Size));
                 }
             }
-            GD.Print($"[LinkTreeCaptions] PASS: {locales.Length} locales, both gifts, ready/loading layout and live language changes.");
+            GD.Print($"[LinkTreeCaptions] PASS: {locales.Length} locales, both gifts, unchanged caption layout under loading overlays and live language changes.");
         }
         finally
         {
@@ -561,7 +580,12 @@ public partial class DemoLinkTreeSmoke : Node
             await Frames();
             Require(divider.IsVisibleInTree() && button.IsVisibleInTree() && !button.Disabled,
                 $"{scenario}: missing initial groups");
-            await Capture($"mock-{scenario}-{giftId}-ready");
+            var readyCaptionLayout = ReadParticipationCaptionLayout(entry);
+            void CheckCaptionLayout() => Require(ReadParticipationCaptionLayout(entry) == readyCaptionLayout,
+                $"{scenario}/{giftId}: loading or reward overlay moved or reflowed the caption");
+            var panelRect = panel.GetNode<Control>("Panel").GetGlobalRect();
+            var captureRegion = new Rect2I((Vector2I)panelRect.Position, (Vector2I)panelRect.Size);
+            await Capture($"mock-{scenario}-{giftId}-ready", captureRegion);
             var visible = entries.Where(e => ((Control)Field(e, "Banner")).IsVisibleInTree()).ToArray();
             button.EmitSignal(Button.SignalName.Pressed);
             Require(inventory.IsPromoGrantPending && data.PendingLinkTreeClaim?.LinkTreeId == giftId
@@ -569,7 +593,9 @@ public partial class DemoLinkTreeSmoke : Node
                 && visible.All(e => ((Button)Field(e, "Banner")).Disabled && ((Control)Field(e, "BannerImage")).Modulate.R < 1f)
                 && visible.Where(e => ((Control)Field(e, "LoadingIndicator")).IsVisibleInTree()).SequenceEqual([entry]),
                 $"{scenario}: missing shared dimming, single spinner or pending Steam transaction");
-            await Capture($"mock-{scenario}-{giftId}-request");
+            await Frames();
+            CheckCaptionLayout();
+            await Capture($"mock-{scenario}-{giftId}-request", captureRegion);
 
             if (scenario == DebugSteamScenario.LinkTreeNoGrant)
             {
@@ -660,7 +686,8 @@ public partial class DemoLinkTreeSmoke : Node
                         && advance.Text == "完成库存复查" && scenarios.Disabled
                         && !mock.TrySelectScenario(DebugSteamScenario.NormalSuccess, out _),
                         "Post-claim synchronization was not exposed as a pending operation");
-                    await Capture($"mock-{scenario}-{giftId}-inventory-sync");
+                    CheckCaptionLayout();
+                    await Capture($"mock-{scenario}-{giftId}-inventory-sync", captureRegion);
                 }
                 else
                     Require(inventory.IsPromoGrantPending && !overlay.Visible, "Slow request completed early");
@@ -685,11 +712,14 @@ public partial class DemoLinkTreeSmoke : Node
                     && scroll.GetGlobalRect().HasPoint(button.GetGlobalRect().GetCenter()),
                     $"Single reward visibility={button.IsVisibleInTree()}, playing={Field(entry, "RewardFeedbackPlaying")}, " +
                     $"button={button.GetGlobalRect()}, viewport={scroll.GetGlobalRect()}, scroll={scroll.ScrollVertical}/{scroll.GetVScrollBar().MaxValue}");
-                await Capture($"mock-{scenario}-{giftId}-animation-enter");
+                CheckCaptionLayout();
+                await Capture($"mock-{scenario}-{giftId}-animation-enter", captureRegion);
                 await ToSignal(GetTree().CreateTimer(0.22), SceneTreeTimer.SignalName.Timeout);
-                await Capture($"mock-{scenario}-{giftId}-animation-hold");
+                CheckCaptionLayout();
+                await Capture($"mock-{scenario}-{giftId}-animation-hold", captureRegion);
                 await ToSignal(GetTree().CreateTimer(0.43), SceneTreeTimer.SignalName.Timeout);
-                await Capture($"mock-{scenario}-{giftId}-animation-exit");
+                CheckCaptionLayout();
+                await Capture($"mock-{scenario}-{giftId}-animation-exit", captureRegion);
                 await ToSignal(GetTree().CreateTimer(0.65), SceneTreeTimer.SignalName.Timeout);
             }
             Require(!button.Visible && divider.Visible, $"{scenario}: claiming one hid the other gift or divider");
