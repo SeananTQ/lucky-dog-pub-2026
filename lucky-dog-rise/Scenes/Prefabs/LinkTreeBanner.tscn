@@ -54,7 +54,7 @@ stretch_mode = 5
 
 [node name="ParticipationCaption" type="VBoxContainer" parent="BannerImage"]
 visible = false
-anchor_right = 0.66
+anchor_right = 0.60
 anchor_bottom = 1.0
 offset_left = 14.0
 mouse_filter = 2
@@ -63,10 +63,8 @@ alignment = 1
 
 [node name="Title" type="Label" parent="BannerImage/ParticipationCaption"]
 theme_override_fonts/font = SubResource("FontVariation_reward_amount")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
 autowrap_mode = 3
-max_lines_visible = 2
-text_overrun_behavior = 3
 
 [node name="Subtitle" type="Label" parent="BannerImage/ParticipationCaption"]
 theme_override_fonts/font = SubResource("FontVariation_gift_subtitle")

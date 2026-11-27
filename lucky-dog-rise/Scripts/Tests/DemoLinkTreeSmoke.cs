@@ -35,7 +35,7 @@ public partial class DemoLinkTreeSmoke : Node
 
     // Same engine-side capture path as RoomLab: no desktop capture or real mouse input.
     // Run with rendering enabled and -- --linktree-capture. Headless runs remain logic-only.
-    private async Task Capture(string name)
+    private async Task Capture(string name, Rect2I? region = null)
     {
         if (!OS.GetCmdlineUserArgs().Contains("--linktree-capture")) return;
         Require(DisplayServer.GetName() != "headless", "LinkTree screenshots require rendering");
@@ -43,7 +43,8 @@ public partial class DemoLinkTreeSmoke : Node
         var folder = ProjectSettings.GlobalizePath("res://../.local-build/linktree-capture");
         System.IO.Directory.CreateDirectory(folder);
         using var image = GetViewport().GetTexture().GetImage();
-        Require(image.SavePng(System.IO.Path.Combine(folder, name + ".png")) == Error.Ok,
+        using var cropped = region.HasValue ? image.GetRegion(region.Value) : null;
+        Require((cropped ?? image).SavePng(System.IO.Path.Combine(folder, name + ".png")) == Error.Ok,
             $"Could not save LinkTree screenshot: {name}");
         GD.Print($"[LinkTreeCapture] {name}");
     }
@@ -191,6 +192,61 @@ public partial class DemoLinkTreeSmoke : Node
         for (var i = 0; i < 3; i++) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
     }
 
+    // Optional visual sweep: -- --linktree-capture --linktree-caption-locales.
+    // Exercise live language changes and the narrow caption used by both loading and reward feedback.
+    private async Task VerifyParticipationCaptionLocales(SystemPanelController panel, object[] gifts)
+    {
+        if (!OS.GetCmdlineUserArgs().Contains("--linktree-caption-locales")) return;
+        using var catalog = FileAccess.Open("res://Data/Localization/LocalizationText.csv", FileAccess.ModeFlags.Read);
+        var locales = catalog.GetCsvLine().Skip(1).Where(column => !column.StartsWith("_")).ToArray();
+        var previousLocale = L10n.CurrentLocale;
+        try
+        {
+            foreach (var locale in locales)
+            {
+                L10n.SetLocale(locale, save: false);
+                foreach (var busy in new[] { false, true })
+                {
+                    foreach (var entry in gifts)
+                    {
+                        Set(entry, "ClaimPending", busy);
+                        Call(panel, "RefreshLinkTreeRewardEntry", entry);
+                    }
+                    await Frames();
+                    foreach (var entry in gifts)
+                    {
+                        var row = (LinkTree)Field(entry, "Data");
+                        var banner = (Button)Field(entry, "Banner");
+                        var title = (Label)Field(entry, "ParticipationTitle");
+                        var description = (Label)Field(entry, "ParticipationSubtitle");
+                        Require(title.Text != row.TooltipKey && description.Visible
+                            && description.Text.Contains("30") && !description.Text.Contains("_Description"),
+                            $"{locale}/{row.Id}: missing localized eligibility text");
+                        foreach (var label in new[] { title, description })
+                        {
+                            Require(banner.GetGlobalRect().Grow(1).Encloses(label.GetGlobalRect())
+                                && label.GetVisibleLineCount() == label.GetLineCount(),
+                                $"{locale}/{row.Id}/busy={busy}: clipped {label.Name}, bounds={label.GetGlobalRect()}, banner={banner.GetGlobalRect()}");
+                        }
+                    }
+                    var rect = panel.GetNode<Control>("Panel").GetGlobalRect();
+                    await Capture($"captions-{locale}-{(busy ? "loading" : "ready")}",
+                        new Rect2I((Vector2I)rect.Position, (Vector2I)rect.Size));
+                }
+            }
+            GD.Print($"[LinkTreeCaptions] PASS: {locales.Length} locales, both gifts, ready/loading layout and live language changes.");
+        }
+        finally
+        {
+            foreach (var entry in gifts)
+            {
+                Set(entry, "ClaimPending", false);
+                Call(panel, "RefreshLinkTreeRewardEntry", entry);
+            }
+            L10n.SetLocale(previousLocale, save: false);
+        }
+    }
+
     private async Task VerifyParticipationGifts(SystemPanelController panel, GameData data, GameData freshSession)
     {
         var gifts = ((IList)Field(panel, "_linkTreeRewardEntries")).Cast<object>()
@@ -218,6 +274,7 @@ public partial class DemoLinkTreeSmoke : Node
             Require(banner.IsVisibleInTree() && !banner.Disabled, "Dev gift not claimable");
             Require(banner.GetNode<TextureRect>("BannerImage").Texture != null, "Temporary gift banner missing");
         }
+        await VerifyParticipationCaptionLocales(panel, gifts);
         var expected = LubanData.Tables.TbBlindBoxItemWeight.DataList
             .Where(row => row.BlindBoxId is 2002 or 2003 && row.IsEnabled && row.Weight > 0)
             .Select(row => row.ItemId).Append(2034).ToHashSet();

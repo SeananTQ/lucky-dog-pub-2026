@@ -39,7 +39,11 @@ public partial class SystemPanelController
     {
         var preview = UsesSessionParticipationGift(entry);
         entry.ParticipationTitle.Text = ResolveLinkTreeTooltip(entry.Data);
-        entry.ParticipationSubtitle.Text = L10n.Tr(L10nKey.LinkTree_GiftThanks);
+        // Gift descriptions share the title key plus this suffix; no extra table field is needed.
+        var descriptionKey = entry.Data.TooltipKey + "_Description";
+        var description = L10n.Tr(descriptionKey);
+        entry.ParticipationSubtitle.Text = description == descriptionKey ? "" : description;
+        entry.ParticipationSubtitle.Visible = !string.IsNullOrWhiteSpace(entry.ParticipationSubtitle.Text);
         var action = preview ? L10nKey.BlindBox_TapToClaim : L10nKey.LinkTree_CheckAndClaim;
         if (entry.ClaimPending || IsLinkTreeClaimInventorySyncing(entry))
             action = L10nKey.LinkTree_CheckingParticipation;
