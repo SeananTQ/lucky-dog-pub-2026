@@ -92,11 +92,20 @@ public partial class TestDogSkinParts : Node
             using var tableDocument = JsonDocument.Parse(tableJson);
             Check(headers.SequenceEqual(tableDocument.RootElement[0].EnumerateObject().Select(field => field.Name)), "CSV follows current table schema");
             Check(copy.MouseSilent == draft.MouseSilent, "silent mouth round-trip");
-            var migrate = typeof(DogSkinEditorController).GetMethod("MigrateDraftFieldNames", BindingFlags.Static | BindingFlags.NonPublic)!;
-            var migratedJson = (string)migrate.Invoke(null, new object[] { "{\"Version\":2,\"DogSkins\":[{\"Nose\":\"old-nose.png\",\"Mouse\":\"old-mouth.png\",\"EyesCute\":\"old-eyes.png\",\"EarsHappy\":\"old-ears.png\"}]}" })!;
-            var migrated = JsonSerializer.Deserialize<DogSkinCatalogDraft>(migratedJson)!.DogSkins[0];
-            Check(migrated.DefaultNose == "old-nose.png" && migrated.DefaultMouse == "old-mouth.png"
-                && migrated.EyesNormalMood == "old-eyes.png" && migrated.EarsNormal == "old-ears.png", "old draft field migration");
+            Check(draft.BuildChannelMask == LubanData.Tables.TbDogSkin.Get(draft.Id).BuildChannelMask,
+                "channel table mapping");
+            Check(copy.BuildChannelMask == draft.BuildChannelMask, "channel clone and JSON round-trip");
+            Check(values[Array.IndexOf(headers, "BuildChannelMask")] == ((int)draft.BuildChannelMask).ToString(), "CSV channel mask");
+            Check(DogSkinCatalogDraft.ReadCurrent("{\"Version\":3,\"DogSkins\":[]}") == null
+                && DogSkinCatalogDraft.ReadCurrent("{\"DogSkins\":[]}") == null, "obsolete drafts discarded");
+            foreach (var mask in new[] { 0, 2, 4, 8, 16, 30 })
+            {
+                var channelDraft = draft.CloneWithId(12345);
+                channelDraft.BuildChannelMask = (EBuildChannelMask)mask;
+                var catalog = new DogSkinCatalogDraft { DogSkins = new() { channelDraft } };
+                Check(DogSkinCatalogDraft.ReadCurrent(JsonSerializer.Serialize(catalog)).DogSkins[0].BuildChannelMask
+                    == (EBuildChannelMask)mask, $"V4 channel persistence {mask}");
+            }
             Check(values[Array.IndexOf(headers, "DefaultNose")] == draft.DefaultNose, "CSV nose column");
             Check(values[Array.IndexOf(headers, "DefaultMouse")] == draft.DefaultMouse, "CSV mouth column");
             var newDraft = draft.CloneWithId(999999);

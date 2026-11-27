@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-09-21
+last_edit: 2026-11-27
 status: draft
 ---
 
@@ -79,7 +79,7 @@ flowchart TD
     D[DogSkinCatalogDraft.json] --> E[DogSkinCatalogDraft]
     C --> E
     E --> F[总览与编辑界面]
-    G[Assets/v3、v1、v2 的 Shiba 与 v1 Eyewear] --> H[DogSkinAssetCatalog]
+    G[Assets/v数字/Shiba 与 Eyewear 素材] --> H[DogSkinAssetCatalog]
     H --> F
     F --> I[DogAppearanceSpec]
     I --> J[DogVisual 实际渲染]
@@ -132,11 +132,15 @@ flowchart LR
 
 每个预览会实例化真实的 `DogArea.tscn`，关闭狗狗点击按钮，并将草稿转换成 `DogAppearanceSpec`。预览使用独立 `SubViewport`，避免依赖完整游戏入口、Steam、存档或 `ModeManager`。
 
-开发工具中的所有 DogSkin 预览都会在应用表情后调用 `DogVisual.ShowInspectionClaws()`，固定显示左侧手背与右侧手心。该检查姿势用于同时观察两种爪子与大尺寸眼镜的交叠，不属于游戏运行时的默认表情。新增预览入口时必须继续调用该方法，不能只在主编辑页特殊处理。
+独立皮肤编辑器的默认检查姿势调用 `DogVisual.ShowInspectionClaws()`，显示左侧手背与右侧手心，用于观察爪子与大尺寸眼镜的交叠。切换到其它反应时保留真实反应的爪子动作，不得再用检查姿势覆盖 Wink、Hello、Reject 等动作。嵌入式外观编辑入口另有展示分支，应按实际用途处理。
 
-检查姿势必须复用游戏的桌面层级：手心为绝对 Z=1，桌面或替代遮挡层为 Z=2，手背为绝对 Z=3。普通编辑器预览没有真实桌布，因此使用与预览背景同色、从 PSD 桌面线 `y=677` 开始的 `ColorRect` 作为不可见遮挡层。不得把手心提升到 Z=3，否则手心素材的桌下部分会完整露出。
+编辑页与总览均提供表情切换；总览包含上一个、下一个和重新播放，按可见性与反应版本更新预览。总览与大预览使用浅色矩形表示桌面/任务栏，便于判断接触位置。该矩形不属于导出图标。
+
+检查姿势必须复用游戏的桌面层级：手心为绝对 Z=1，桌面或替代遮挡层为 Z=2，手背为绝对 Z=3。普通编辑器预览没有真实桌布，因此使用浅色 `#e7eaf0`、从 PSD 桌面线 `y=677` 开始的 `ColorRect` 表示桌面并遮挡桌下部分。不得把手心提升到 Z=3，否则手心素材的桌下部分会完整露出。
 
 纸箱素材横跨桌面线，不能把整张 PNG 直接作为 Z=2。图标合成会把纸箱拆成两个渲染层：完整纸箱作为 Z=-1 的后层；另一份纸箱清空 `y < 677` 的像素后作为 Z=2 的前层。这样箱体侧翼和内部位于狗狗后方，而 `y >= 677` 的箱体正面仍能遮住手心的桌下部分。
+
+图标导出另通过 `ClipPalmsBelowTable()` 复用运行时裁切 Shader，为手心建立独立材质参数，裁去桌面线以下的长手臂。不能仅依靠纸箱正面遮住手臂，否则纸箱水平偏移时会在侧面露出。
 
 狗狗仍处于 1200×1200 PSD 坐标系。当前取景参数为：
 
@@ -150,7 +154,7 @@ flowchart LR
 
 ## 草稿模型与版本迁移
 
-`DogSkinCatalogDraft` 当前版本为 V3，包含：
+`DogSkinCatalogDraft` 当前版本为 V4，包含：
 
 - `Version`：草稿结构版本。
 - `UpdatedAtUtc`：最近一次保存时间。
@@ -158,33 +162,40 @@ flowchart LR
 
 草稿模型不是 Luban 生成类，允许增加编辑器专用状态，但导出字段必须继续与正式 DogSkin 表保持明确映射。
 
-持久化字段发生不兼容变化时，应执行以下流程：
+主人已确认弃用本次升级前的旧草稿。`ReadCurrent()` 仅接受 Version=4 的草稿；缺少版本号或版本不符时，`LoadCatalog()` 从正式 DogSkin 表重建内存草稿，并输出提示。原磁盘文件在正常保存时才被新版替换，不自动删除图标或 CSV。旧字段迁移方法已移除；未来再升级版本时须重新明确是否需要迁移，不能默认本次弃用授权适用于未来草稿。
 
-1. 提升 `DogSkinCatalogDraft.Version`。
-2. 在 `MigrateCatalog()` 中按旧版本逐级迁移。
-3. 优先使用 DogSkin `Id` 从正式表回填新字段。
-4. 不覆盖旧草稿中已经存在的有效值。
-5. 迁移完成后更新版本号，等待下一次正常保存写入磁盘。
-
-V1 → V2 的现有迁移会按 `Id` 从正式表补齐 `Alias`。后续不得删除该迁移，除非项目明确不再支持任何 V1 草稿。
-
-V3 同步 DogSkin 的语义化字段名。LoadCatalog 在反序列化前调用 MigrateDraftFieldNames，把旧 JSON 键转换成新键，避免旧字段被忽略后丢失素材选择。仅在新键不存在时复制旧值，不覆盖已有新值；磁盘文件等待正常保存才更新。
+V4 接入 `BuildChannelMask`：基础信息内用复选框编辑测试服、试玩版、正式版、录屏模式，可组合选择；全部不选表示 0，不向任何构建渠道开放。正式表读取、新建模板继承、克隆和 JSON 保存均保留该值。独立皮肤编辑器显示渠道配置，嵌入式外观编辑器不提供渠道编辑。渠道不进入视觉模型和完全重复组合 Key，也不改变当前预览画面。
 
 草稿属性改名包括 Nose / Mouse 为 DefaultNose / DefaultMouse，EarsHappy / EarsPlane 为 EarsNormal / EarsDrooped，EyesCute / EyesLucky / EyesNeutral / EyesWink 为 EyesNormalMood / EyesAdmiring / EyesStunned / EyesSignaling。正式表对应语义字段仍使用 Eyes_NormalMood 等下划线名称。
 
-MouseSilent 对应正式 Mouse_Silent，已同步正式数据映射、克隆、共享渲染模型、可选素材校验、CSV 和完全重复检查。旧草稿没有该字段时保留空值，运行时回退默认嘴部，不强制回填。
+MouseSilent 对应正式 Mouse_Silent，已同步正式数据映射、克隆、共享渲染模型、可选素材校验、CSV 和完全重复检查。该字段为空时，运行时回退默认嘴部。
 
 三个 DogReaction Asset 列现在引用 DogSkin 字段，而非文件名。解析与沉默表现详见 [小狗系统参考](../game-design/小狗系统参考.md)。选择器隐藏扩展名不得改变引用规则。
 
 ## 素材扫描边界
 
-`DogSkinAssetCatalog` 当前只扫描：
+### v1、v2、v3 的当前含义
 
-- `res://Assets/v3/Shiba`、`res://Assets/v1/Shiba`、`res://Assets/v2/Shiba` 的一级子目录，形成 `FolderPath` 候选。
+这些目录是并存的美术导出批次，不是游戏版本、草稿版本，也不是“自动选最大版本号”的优先级。以下为 2026-11-27 的目录与正式配表核对结果：
+
+- `Assets/v1`：Background、CardBack、CardFace、ChipStack、Fallback、ItemIcon、Player、Table、Treat。仍是有效资源目录；当前已无 Shiba、Eyewear、Headwear 子目录。
+- `Assets/v2`：Eyewear、Headwear、ItemIcon，主要承载帽子、眼镜及这一批装扮图标。
+- `Assets/v3`：Shiba、ItemIcon。正式 37 条 DogSkin 的 FolderPath 均指向这里的 Red、Black、Cream、Sesame；所有非空 FixedEyewear 均引用 v2/Eyewear。狗狗合成图标的 Item 路径也指向 v3/ItemIcon。
+- `Assets/v0`：当前不存在。早期文档中的 v0 是当时的图标输出目标，不再作为当前操作指引。
+
+一只狗同时使用 v3 的头部和 v2 的眼镜是正常组合。文件名相同不代表资源相同，版本目录必须保留在资源标识中；不得仅因版本号较小就删除目录。
+
+每批素材配有 `layer_index_v1.json`、`layer_index_v2.json` 或 `layer_index_v3.json`，提供 PSD 坐标。`DogVisual.EnsurePositionCache()` 当前显式加载这三份索引，按带版本路径查找，兼容回退也限制在同一版本内。编辑器能扫描新的 v数字 目录，不等于游戏已经支持对应的坐标索引；增加 v4 等批次时必须同步检查运行时索引加载。
+
+### 候选扫描与路径保存
+
+`DogSkinAssetCatalog` 当前扫描：
+
+- 枚举 `res://Assets` 下名称匹配 `^v\d+$` 的目录，再读取各版本 Shiba 的一级子目录，形成 `FolderPath` 候选。
 - 当前狗狗目录顶层的 `*.png`，按前缀筛选 Head、Ears、Eyes、Claw、Tongue、Nose 和 Mouse。
-- `res://Assets/v1/Eyewear` 顶层的 `*.png`，并额外加入空字符串表示无眼镜。
+- 各版本 Eyewear 下递归查找 `*.png`，并额外加入空字符串表示无眼镜；保存从 v数字 开始的相对路径。
 
-扫描不会递归进入更深层目录。若未来改变美术目录层级，应先明确新的唯一资源标识，再修改扫描逻辑、路径校验、CSV 表达和游戏运行时路径解析，不能只让选择器递归显示文件。
+狗狗部件扫描不递归，眼镜扫描递归。同名眼镜不会自动合并或只保留最新版，界面显示从版本目录开始的路径，供主人判断重复命名或旧资源清理。旧草稿仅含眼镜文件名时仍会补 `v1/Eyewear/` 兼容前缀；由于该目录已不存在，旧草稿应重新选择有效的带版本资源，不能把兼容分支当作可用资源保证。
 
 界面通过 `DisplayAssetName()` 隐藏 `.png`，但草稿、CSV 和资源加载始终保留完整文件名。新增控件时应继续遵守“显示值与存储值分离”，不要把隐藏扩展名后的文本直接写入草稿。
 
@@ -240,7 +251,7 @@ MouseSilent 对应正式 Mouse_Silent，已同步正式数据映射、克隆、�
 
 “克隆”会复制选中 DogSkin 的全部数据，分配新 ID，并复用来源 `IconName`。
 
-因此，新建或克隆后出现完全重复标记是预期行为。图标合成不读取或修改 `IconName`，而是根据 DogSkin ID 固定生成 `Dog_{Id}.png`。新建 DogSkin 即使还没有对应 Item 行，也可以先生成审阅图标；tbitem 补丁 CSV 不会凭空创建 Item 行。
+因此，新建或克隆后出现完全重复标记是预期行为。图标合成不读取或修改 `IconName`，而是根据 DogSkin ID 固定生成 `Dog_{Id}.png`。新建 DogSkin 没有对应 Item 时，会按同号约定生成 Item 辅助 CSV 行，规则见下文。
 
 “视觉组合生成”和“图标产物生成”是两个独立步骤。图标生成失败不得破坏已经保存的 DogSkin 草稿。
 
@@ -265,12 +276,12 @@ MouseSilent 对应正式 Mouse_Silent，已同步正式数据映射、克隆、�
 `CsvHeaders` 与 `BuildCsv()` 中的值顺序必须严格一致，并与 DogSkin 表保持一致。当前前几列顺序为：
 
 ```text
-Id, Alias, IconName, DefaultEars, DefaultEyes, ...
+Id, Alias, IconName, BuildChannelMask, DefaultEars, DefaultEyes, ...
 ```
 
 字段包含逗号、双引号或换行时，通过 `Csv()` 按标准 CSV 规则转义。
 
-当前导出为 23 列，包含 DefaultNose、DefaultMouse、Mouse_Silent 及语义化眼睛、耳朵字段。列序以最新 tbdogskin.json 为准，不能只改列名而遗漏值数组顺序。
+当前编辑器导出为 24 列，与正式 DogSkin 字段顺序对齐。BuildChannelMask 在 IconName 后以整数位掩码导出（测试服 2、试玩版 4、正式版 8、录屏模式 16，组合按位或）；导出时拒绝未知渠道位。新增字段必须同时维护 CsvHeaders 与值数组顺序。
 
 导出前 `ValidateCatalog()` 会检查：
 
@@ -317,7 +328,9 @@ Tools/DogSkinEditor/EditorFiles/output/IconComposer/
 └── tbitem_dog_icon_patch.csv
 ```
 
-工具不直接写入 `Assets/v0`。主人审阅 PNG 后，手动将通过的文件复制到 `Assets/v0/ItemIcon`。`output/.gdignore` 会阻止 Godot 导入这些审阅产物；工具内预览使用运行时 `ImageTexture`，不能依赖 `GD.Load()` 读取 output 下的 PNG。
+工具不直接写入正式 Assets。主人审阅 PNG 后，手动将通过的文件复制到 `Assets/v3/ItemIcon`。`output/.gdignore` 会阻止 Godot 导入这些审阅产物；工具内预览使用运行时 `ImageTexture`，不能依赖 `GD.Load()` 读取 output 下的 PNG。
+
+图标窗口同时提供蓝色/紫色品质的 90×90 背包尺寸预览和无道具框的大图预览。最终缩放后执行反预乘 Alpha 处理，避免半透明轮廓在正常显示时形成黑边。
 
 图标文件名不读取 `DogSkin.IconName`，固定使用 `Dog_{DogSkin.Id}.png`。`IconName` 仍属于当前 DogSkin 表与完整 DogSkin CSV，在正式表决定移除该字段前，不应由图标模块擅自删除或改写。
 
@@ -328,19 +341,20 @@ Tools/DogSkinEditor/EditorFiles/output/IconComposer/
 列顺序固定为：
 
 ```text
-Id,SkinId,AssetPathList,IconPath
+Id,Alias,SkinId,AssetPathList,IconPath
 ```
 
-关联必须使用 `Item.SkinId == DogSkin.Id`，不得假设 `Item.Id == DogSkin.Id`。活动物品等多条 Item 可以引用同一个 DogSkin；这些行会共享同一张生成图标。
+已有道具关联使用 `Item.SkinId == DogSkin.Id`，不得假设已有 Item.Id 与 DogSkin.Id 相等。活动物品等多条 Item 可以引用同一个 DogSkin；这些行会共享同一张生成图标。只有没有任何 Item 引用的新皮肤，才按同号规则生成新增行。
 
 每行的生成规则为：
 
 - `Id`：现有 Item ID。
+- `Alias`：对应 DogSkin.Alias；不输出或覆盖面向玩家的 Item.Name。
 - `SkinId`：现有 Item 的 DogSkin 引用，用于人工核对。
 - `AssetPathList`：对应 DogSkin 的 `FolderPath`，规范化为带尾部反斜杠的单目录值。
-- `IconPath`：`v0\ItemIcon\Dog_{SkinId}.png`。
+- `IconPath`：`v3\ItemIcon\Dog_{SkinId}.png`。
 
-新 DogSkin 没有现有 Item 引用时仍生成 PNG，但不生成补丁行。现有 Item 引用了草稿中不存在的 DogSkin 时，批量生成必须失败并提示具体 Item 与 SkinId，不能输出一份不完整 CSV。
+新 DogSkin 没有现有 Item 引用时，新增辅助行的 Id 与 SkinId 均为 DogSkin.Id，其余三列按同样规则生成。如果同号 Item 已被其它道具占用，批量生成在写图标和 CSV 前失败。现有 Item 引用了草稿中不存在的 DogSkin 时也会失败，并提示具体 Item 与 SkinId。CSV 仅覆盖这五列；Name、品质、获取方式及 Steam 配置等仍需在 Excel 中另行维护。
 
 导出成功弹窗可调用 `OS.ShellShowInFileManager()` 打开文件所在目录。Windows 文件占用错误通过 HResult 低位 `32/33` 识别，并转换为中文提示。
 
@@ -441,7 +455,7 @@ TestDogSkinParts 是独立 Godot 集成回归入口，覆盖真实节点、正�
 
 - 不直接写 Excel。
 - 不直接修改 Luban 正式 JSON。
-- 不自动把生成的 DogSkin 背包图标复制到正式 `Assets/v0`。
+- 不自动把生成的 DogSkin 背包图标复制到正式 `Assets/v3/ItemIcon`。
 - 不编辑 PSD 或批量导出 PSD 素材。
 - 不编辑帽子与固定眼镜的前后层级配置；该配置由 `Item.VisualZOffset` 保存，并由运行时 `DogVisual` 应用。
 - 不提供单只 DogSkin 的撤销/重做。

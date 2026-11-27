@@ -1,14 +1,25 @@
 using System;
 using System.Collections.Generic;
 using DataTables;
+using System.Text.Json;
 
 namespace LuckyDogRise.Tools;
 
 public sealed class DogSkinCatalogDraft
 {
-    public int Version { get; set; } = 3;
+    public const int CurrentVersion = 4;
+    public int Version { get; set; } = CurrentVersion;
     public DateTime UpdatedAtUtc { get; set; } = DateTime.UtcNow;
     public List<DogSkinDraft> DogSkins { get; set; } = new();
+
+    public static DogSkinCatalogDraft ReadCurrent(string json, JsonSerializerOptions options = null)
+    {
+        using var document = JsonDocument.Parse(json);
+        if (!document.RootElement.TryGetProperty("Version", out var version)
+            || version.GetInt32() != CurrentVersion)
+            return null;
+        return JsonSerializer.Deserialize<DogSkinCatalogDraft>(json, options);
+    }
 }
 
 public sealed class DogSkinDraft
@@ -16,6 +27,7 @@ public sealed class DogSkinDraft
     public int Id { get; set; }
     public string Alias { get; set; } = "";
     public string IconName { get; set; } = "";
+    public EBuildChannelMask BuildChannelMask { get; set; }
     public string DefaultEars { get; set; } = "";
     public string DefaultEyes { get; set; } = "";
     public string DefaultTongue { get; set; } = "";
@@ -44,6 +56,7 @@ public sealed class DogSkinDraft
             Id = skin.Id,
             Alias = skin.Alias,
             IconName = skin.IconName,
+            BuildChannelMask = skin.BuildChannelMask,
             DefaultEars = skin.DefaultEars,
             DefaultEyes = skin.DefaultEyes,
             DefaultTongue = skin.DefaultTongue,
@@ -74,6 +87,7 @@ public sealed class DogSkinDraft
             Id = id,
             Alias = Alias,
             IconName = IconName,
+            BuildChannelMask = BuildChannelMask,
             DefaultEars = DefaultEars,
             DefaultEyes = DefaultEyes,
             DefaultTongue = DefaultTongue,

@@ -566,6 +566,7 @@ public partial class DogSkinEditorController : Control
             AddIdField(basicSection, draft);
             AddTextField(basicSection, "Alias", draft.Alias, value => draft.Alias = value);
             AddPngNameField(basicSection, "IconName", draft.IconName, value => draft.IconName = value);
+            AddBuildChannelField(basicSection, draft);
         }
         AddChoiceField(basicSection, "FolderPath", draft.FolderPath, _assets.FolderPaths, value =>
         {
@@ -813,6 +814,33 @@ public partial class DogSkinEditorController : Control
             RefreshEditorPreview();
         };
         row.AddChild(input);
+        form.AddChild(row);
+    }
+
+    private void AddBuildChannelField(VBoxContainer form, DogSkinDraft draft)
+    {
+        var row = CreateFieldRow("开放渠道");
+        var choices = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        foreach (var channel in Enum.GetValues<EBuildChannelMask>())
+        {
+            var label = channel switch
+            {
+                EBuildChannelMask.Playtest => "测试服（Playtest）",
+                EBuildChannelMask.Demo => "试玩版（Demo）",
+                EBuildChannelMask.Release => "正式版（Release）",
+                EBuildChannelMask.PlaytestRecording => "录屏模式（PlaytestRecording）",
+                _ => channel.ToString(),
+            };
+            var check = new CheckBox { Text = label, ButtonPressed = (draft.BuildChannelMask & channel) != 0 };
+            check.Toggled += enabled =>
+            {
+                draft.BuildChannelMask = enabled ? draft.BuildChannelMask | channel : draft.BuildChannelMask & ~channel;
+                SetDirtyState(true);
+            };
+            choices.AddChild(check);
+        }
+        choices.AddChild(new Label { Text = "可多选；全部不选表示不向任何构建渠道开放。", Modulate = new Color("aeb8c7") });
+        row.AddChild(choices);
         form.AddChild(row);
     }
 
@@ -1188,11 +1216,13 @@ public partial class DogSkinEditorController : Control
         {
             if (File.Exists(path))
             {
-                _catalog = JsonSerializer.Deserialize<DogSkinCatalogDraft>(MigrateDraftFieldNames(File.ReadAllText(path)), JsonOptions)
-                    ?? CreateCatalogFromTable();
-                MigrateCatalog();
-                _catalog.Version = 3;
-                return;
+                var current = DogSkinCatalogDraft.ReadCurrent(File.ReadAllText(path), JsonOptions);
+                if (current != null)
+                {
+                    _catalog = current;
+                    return;
+                }
+                GD.Print("[DogSkin 编辑器] 草稿版本已失效，已从正式 DogSkin 表重新加载；保存后写入新版草稿。");
             }
         }
         catch (Exception exception)
@@ -1200,51 +1230,6 @@ public partial class DogSkinEditorController : Control
             GD.PushWarning($"[DogSkin 编辑器] 草稿载入失败。技术详情：{exception.Message}");
         }
         _catalog = CreateCatalogFromTable();
-    }
-
-    private static string MigrateDraftFieldNames(string json)
-    {
-        var root = System.Text.Json.Nodes.JsonNode.Parse(json);
-        if (root?["DogSkins"] is System.Text.Json.Nodes.JsonArray skins)
-        {
-            var renames = new Dictionary<string, string>
-            {
-                ["Nose"] = "DefaultNose", ["Mouse"] = "DefaultMouse",
-                ["EarsHappy"] = "EarsNormal", ["EarsPlane"] = "EarsDrooped",
-                ["EyesCute"] = "EyesNormalMood", ["EyesLucky"] = "EyesAdmiring",
-                ["EyesNeutral"] = "EyesStunned", ["EyesWink"] = "EyesSignaling",
-            };
-            foreach (var node in skins)
-            {
-                if (node is not System.Text.Json.Nodes.JsonObject skin) continue;
-                foreach (var pair in renames)
-                {
-                    if (!skin.ContainsKey(pair.Value) && skin.TryGetPropertyValue(pair.Key, out var value))
-                        skin[pair.Value] = value?.DeepClone();
-                    skin.Remove(pair.Key);
-                }
-            }
-        }
-        return root?.ToJsonString() ?? json;
-    }
-
-    private void MigrateCatalog()
-    {
-        foreach (var draft in _catalog.DogSkins)
-            draft.FixedEyewear = DogSkinAssetCatalog.NormalizeEyewearPath(draft.FixedEyewear);
-        if (_catalog.Version >= 2)
-            return;
-
-        var aliasesById = LubanData.Tables.TbDogSkin.DataList.ToDictionary(skin => skin.Id, skin => skin.Alias);
-        foreach (var draft in _catalog.DogSkins)
-        {
-            if (string.IsNullOrWhiteSpace(draft.Alias)
-                && aliasesById.TryGetValue(draft.Id, out var alias))
-            {
-                draft.Alias = alias;
-            }
-        }
-        _catalog.Version = 2;
     }
 
     private static DogSkinCatalogDraft CreateCatalogFromTable()
@@ -1376,6 +1361,9 @@ public partial class DogSkinEditorController : Control
 
         foreach (var draft in _catalog.DogSkins)
         {
+            var supportedChannels = Enum.GetValues<EBuildChannelMask>().Aggregate((EBuildChannelMask)0, (mask, channel) => mask | channel);
+            if (requireDogSkinTableFields && (draft.BuildChannelMask & ~supportedChannels) != 0)
+                errors.Add($"#{draft.Id} 的开放渠道（BuildChannelMask）包含未知值：{(int)draft.BuildChannelMask}。");
             if (requireDogSkinTableFields && string.IsNullOrWhiteSpace(draft.Alias))
                 errors.Add($"#{draft.Id} 缺少中文别名（Alias）。");
             if (requireDogSkinTableFields && string.IsNullOrWhiteSpace(draft.IconName))
@@ -1443,7 +1431,7 @@ public partial class DogSkinEditorController : Control
         };
         rows.AddRange(_catalog.DogSkins.OrderBy(d => d.Id).Select(draft => string.Join(',', new[]
         {
-            draft.Id.ToString(), draft.Alias, draft.IconName, draft.DefaultEars, draft.DefaultEyes,
+            draft.Id.ToString(), draft.Alias, draft.IconName, ((int)draft.BuildChannelMask).ToString(), draft.DefaultEars, draft.DefaultEyes,
             draft.DefaultTongue, draft.FixedEyewear, draft.FolderPath, draft.Head,
             draft.ClawLeftBack, draft.ClawRightPalms, draft.TongueRegular, draft.DefaultNose, draft.DefaultMouse, draft.MouseSilent, draft.EarsNormal,
             draft.EarsDrooped, draft.EyesNormalMood, draft.EyesBored, draft.EyesHappy,
@@ -1454,7 +1442,7 @@ public partial class DogSkinEditorController : Control
 
     private static readonly string[] CsvHeaders =
     {
-        "Id", "Alias", "IconName", "DefaultEars", "DefaultEyes", "DefaultTongue", "FixedEyewear",
+        "Id", "Alias", "IconName", "BuildChannelMask", "DefaultEars", "DefaultEyes", "DefaultTongue", "FixedEyewear",
         "FolderPath", "Head", "Claw_Left_Back", "Claw_Right_Palms", "Tongue_Regular", "DefaultNose", "DefaultMouse", "Mouse_Silent",
         "Ears_Normal", "Ears_Drooped", "Eyes_NormalMood", "Eyes_Bored", "Eyes_Happy",
         "Eyes_Admiring", "Eyes_Stunned", "Eyes_Signaling",
