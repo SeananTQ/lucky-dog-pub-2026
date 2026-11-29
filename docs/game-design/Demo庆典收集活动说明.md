@@ -1,7 +1,7 @@
 ---
 status: approved
 last_editor: Codex
-last_edit: 2026-10-19
+last_edit: 2026-11-30
 ---
 
 # Demo 庆典收集活动说明
@@ -16,7 +16,8 @@ Demo 庆典收集活动是 Demo 渠道的阶段性收集目标，用于把盲盒
 - 普通收藏盲盒：`2002`
 - 大奖盲盒：`2003`
 - 展示结构：3 个大奖和由盲盒权重表动态生成的普通收藏品
-- 完成奖励：`Item 9004 / Chardonnay ×7`
+- 完成奖励：经典学士帽 `Item 2035 ×1`、庆典香槟瓶 `Item 13001 ×1`，以及原有消耗品 `Item 9004 / Chardonnay ×7`。
+- 当前完成奖励仍由代码配置：`SystemPanelController.CreateCurrentCollectionEventDefinition()` 引用 `DemoGraduationRewards` 的装扮 ID，不新增配表。
 - 生效渠道：正式 Demo 包及 Dev 中的 Demo 调试玩法渠道
 
 正式 Demo 的 `user://` 根目录独立位于 `LuckyDogRise/Demo`。庆典进度继续随 V16 账号存档按 SteamID 隔离，不与 Playtest 或 Release 共用。
@@ -92,12 +93,26 @@ stateDiagram-v2
 
 1. 立即禁用铭牌和收藏品点击状态，防止重复请求。
 2. 页面以 `0.35s Cubic Out` 滚动到庆祝展示位置。
-3. 发放 `Chardonnay ×7`。
-4. 写入活动奖励已领取状态和首次完成时间。
+3. 发放经典学士帽、庆典香槟瓶各一个及 `Chardonnay ×7`，并强制装备经典帽和香槟瓶。
+4. 将完整奖励、装备、活动已领取状态和首次完成时间一起保存。
 5. 全部收藏品切换为 `Shining`。
 6. 从页面两侧喷出礼花并播放 `Collection_ConfettiBurst` 音效。
 
-领取入口最终汇合到 `GameData.TryClaimCollectionEventVictoryReward()`。活动 ID 已领取校验用于防止重复发奖。
+领取入口最终汇合到 `GameData.TryClaimCollectionEventVictoryReward()`。活动 ID 已领取校验用于防止重复发奖。已领取标记和完成时间先写入内存，再执行背包回调，避免页面补写完成日期时提前保存尚未发完的奖励。
+
+毕业庆祝是明确的换装动作，不受“自动装备新装扮”设置影响；即使玩家此前已拥有经典帽或香槟瓶，也会各增加一个并切换到这两件。其它装备位保持原状。首次获得的奖品保留 New 标记，已拥有的奖品不重新标 New。尚未毕业的旧玩家沿用原收集进度，在之后领取时得到新版奖励。
+
+## 旧合体装扮迁移
+
+仅正式 Demo 和 Dev 的 Demo 调试渠道执行；不修改 Playtest／正式版库存或 Steam 物品。迁移使用当前受支持的 V16 账号存档，不提升存档版本，也不改变已有签名和旧版本接纳规则。
+
+- 在账号存档验证并规范化之后、加载运行时背包之前，检查是否持有旧合体道具 `2034`。
+- 有旧道具时移除其全部数量，经典帽 `2035` 和香槟瓶 `13001` 各增加一个；已有新道具数量继续保留。
+- 正在装备旧合体道具时，将帽子和手部两个装备位替换成新版组合。旧道具未装备时，保留当前其它装扮或空槽。
+- 清除旧道具的 New 和装备引用。新道具按首次获得规则标 New，不重置庆典领取标记、完成日期、收藏进度、筹码或原有消耗品，也不重播礼花。
+- 旧物品移除和两个新物品入账通过现有原子存档一起落盘，正常备份保留迁移前存档。下次加载已无旧物品，因此不会再次补发。
+
+`Item 2034` 及其旧素材暂时保留，供旧档识别和其它渠道兼容；不能在迁移读取前先从表中删除，导致存档规范化提前丢弃旧物品。
 
 ## 首次获得小狗提示
 
@@ -223,9 +238,12 @@ Godot 反射绑定使用的庆典控制器已经加入 `Build/godot-obfuscation-
 - `lucky-dog-rise/Scripts/Desktop/WishlistCallToAction.cs`
 - `lucky-dog-rise/Scripts/Desktop/SystemPanelController.cs`
 - `lucky-dog-rise/Scripts/Desktop/GameData.cs`
+- `lucky-dog-rise/Scripts/Desktop/DemoGraduationRewards.cs`
 - `lucky-dog-rise/Data/Localization/LocalizationText.csv`
 
 ## 验收边界
+
+2026-11-30 已通过 C# Debug 编译和 `CollectionVictoryRewardSmoke` 隔离功能回归：两件装扮强制装备、开关与重复拥有组合、重复领取、真实庆典页面回调、完整奖励保存、V16 签名与备份、旧装扮已装备／未装备／空槽、已有新奖品、重复加载和非 Demo 渠道不迁移。测试不访问 Steam，不使用实际玩家存档；尚未执行新版 Demo 候选包或真实玩家旧档回归，动画观感由主人验收。
 
 功能开发已经完成。后续发布工作只需按候选包流程执行回归，不再扩大功能范围：
 

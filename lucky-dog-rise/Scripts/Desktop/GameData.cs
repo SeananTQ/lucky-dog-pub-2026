@@ -3133,7 +3133,7 @@ public partial class GameData : Node
     {
         ResetPlaytimeDropTransientState();
 #if !DEBUG
-        var loadResult = SaveManager.LoadOrCreateDetailed();
+        var loadResult = LoadProfileWithDemoGraduationMigration();
         var profile = loadResult.Profile;
         _loadedExistingLocalSave = IsExistingSave(loadResult.Disposition);
         _pendingFreshSaveOutfitPresetRestore = !_loadedExistingLocalSave;
@@ -3150,7 +3150,7 @@ public partial class GameData : Node
 #else
         if (_saveDataMode == SettingsManager.SaveDataMode.LocalSave)
         {
-            var loadResult = SaveManager.LoadOrCreateDetailed();
+            var loadResult = LoadProfileWithDemoGraduationMigration();
             var profile = loadResult.Profile;
             _loadedExistingLocalSave = IsExistingSave(loadResult.Disposition);
             _pendingFreshSaveOutfitPresetRestore = !_loadedExistingLocalSave;
@@ -3188,6 +3188,19 @@ public partial class GameData : Node
         _saveDirty = false;
         _saveTimer = 0.0;
 #endif
+    }
+
+    private static SaveLoadResult LoadProfileWithDemoGraduationMigration()
+    {
+        var result = SaveManager.LoadOrCreateDetailed();
+        if (DemoGraduationRewards.MigrateLegacyOutfit(result.Profile))
+        {
+            // Persist both the removal and replacements together before exposing the inventory.
+            // SaveManager keeps the old primary as the normal backup and re-signs the new save.
+            SaveManager.Save(result.Profile);
+            GD.Print("[DemoGraduation] Replaced the legacy combined outfit with the classic cap and champagne bottle.");
+        }
+        return result;
     }
 
     private static bool IsExistingSave(SaveLoadDisposition disposition) =>
@@ -3275,12 +3288,14 @@ public partial class GameData : Node
         string eventId,
         int rewardItemId,
         int rewardQuantity,
-        int headwearItemId = 0)
+        int headwearItemId = 0,
+        int pawAccessoryItemId = 0)
     {
         if (string.IsNullOrWhiteSpace(eventId)
             || rewardQuantity <= 0
             || LubanData.Tables.TbItem.GetOrDefault(rewardItemId) == null
-            || (headwearItemId != 0 && LubanData.Tables.TbItem.GetOrDefault(headwearItemId)?.ItemType != EItemType.Headwear))
+            || (headwearItemId != 0 && LubanData.Tables.TbItem.GetOrDefault(headwearItemId)?.ItemType != EItemType.Headwear)
+            || (pawAccessoryItemId != 0 && LubanData.Tables.TbItem.GetOrDefault(pawAccessoryItemId)?.ItemType != EItemType.PawAccessory))
             return false;
 
         var normalizedEventId = eventId.Trim();
@@ -3289,6 +3304,10 @@ public partial class GameData : Node
 
         // Mark claimed before inventory callbacks so reentrant UI cannot grant twice.
         _collectionEventVictoryRewardClaimedEventIds.Add(normalizedEventId);
+        // The celebration page refreshes on inventory changes. Set the date now so its
+        // legacy-date fallback cannot save a claimed event before both outfits arrive.
+        _collectionEventVictoryCompletedAtUnixSecondsByEvent[normalizedEventId] =
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         AddItem(
             rewardItemId,
             rewardQuantity,
@@ -3297,9 +3316,15 @@ public partial class GameData : Node
         if (headwearItemId != 0)
         {
             AddItem(headwearItemId, 1, markNew: true, source: PlayerProgressSource.Gameplay);
+            Inventory.Equip(headwearItemId, acknowledgeNew: false);
         }
-        _collectionEventVictoryCompletedAtUnixSecondsByEvent[normalizedEventId] =
-            DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        if (pawAccessoryItemId != 0)
+        {
+            AddItem(pawAccessoryItemId, 1, markNew: true, source: PlayerProgressSource.Gameplay);
+            // Graduation is an intentional outfit change, including duplicates and when
+            // the general auto-equip preference is disabled. Preserve unread New markers.
+            Inventory.Equip(pawAccessoryItemId, acknowledgeNew: false);
+        }
         EmitSignal(SignalName.CollectionEventStateChanged, normalizedEventId);
         SaveImmediatelyIfUsingLocalSave();
         return true;

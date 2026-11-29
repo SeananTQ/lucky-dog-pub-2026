@@ -16,7 +16,8 @@ public sealed record CollectionEventDefinition(
     IReadOnlyList<int> CollectionItemIds,
     int VictoryRewardItemId,
     int VictoryRewardQuantity,
-    int VictoryHeadwearItemId = 0);
+    int VictoryHeadwearItemId = 0,
+    int VictoryPawAccessoryItemId = 0);
 
 public enum CollectionEventEntryScrollTarget
 {
@@ -877,7 +878,8 @@ public partial class CollectionEventPageController : VBoxContainer
                 _definition.EventId,
                 _definition.VictoryRewardItemId,
                 _definition.VictoryRewardQuantity,
-                _definition.VictoryHeadwearItemId))
+                _definition.VictoryHeadwearItemId,
+                _definition.VictoryPawAccessoryItemId))
         {
             GD.PushWarning("[CollectionEvent] Victory reward claim was rejected.");
             RefreshPresentation();

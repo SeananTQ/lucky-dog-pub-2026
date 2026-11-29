@@ -59,7 +59,7 @@ public class PlayerInventory
         return null;
     }
 
-    public void Equip(int itemId)
+    public void Equip(int itemId, bool acknowledgeNew = true)
     {
         var item = FindItem(itemId);
         if (item == null || !Owns(itemId) || !IsEquipmentType(item.ItemType)) return;
@@ -71,7 +71,8 @@ public class PlayerInventory
             return;
 
         _equipped[item.ItemType] = itemId;
-        ClearNew(itemId, emitChanged: false);
+        if (acknowledgeNew)
+            ClearNew(itemId, emitChanged: false);
         EquipmentChanged?.Invoke();
         InventoryChanged?.Invoke();
     }

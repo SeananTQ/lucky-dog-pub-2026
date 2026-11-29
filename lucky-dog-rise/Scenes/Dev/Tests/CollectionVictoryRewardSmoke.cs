@@ -29,6 +29,8 @@ public partial class CollectionVictoryRewardSmoke : Node
             await VerifySettingsToggle();
             VerifyRewardSources();
             VerifyCelebrationReward();
+            VerifyDemoGraduationMigration();
+            VerifyGraduationPageRewards();
             VerifyFirstDogNoticeIndependentOfWishlist();
             await VerifySixthBoxProgressReminder();
             GD.Print("[NewOutfitSmoke] PASS: new/duplicate outfits, old saves, platform sync, settings, reward sources.");
@@ -185,24 +187,38 @@ public partial class CollectionVictoryRewardSmoke : Node
             {
                 data.Inventory.AddItem(2001, markNew: false, autoEquipNewOutfit: false);
                 data.Inventory.Equip(2001);
+                data.Inventory.AddItem(13002, markNew: false, autoEquipNewOutfit: false);
+                data.Inventory.Equip(13002);
             }
             if (alreadyOwned)
-                data.Inventory.AddItem(2034, markNew: false, autoEquipNewOutfit: false);
+            {
+                data.Inventory.AddItem(2035, markNew: false, autoEquipNewOutfit: false);
+                data.Inventory.AddItem(13001, markNew: false, autoEquipNewOutfit: false);
+            }
             var champagne = data.Inventory.GetCount(9004);
-            var hats = data.Inventory.GetCount(2034);
-            Require(data.TryClaimCollectionEventVictoryReward("reward-smoke", 9004, 7, 2034)
+            var hats = data.Inventory.GetCount(2035);
+            var bottles = data.Inventory.GetCount(13001);
+            Require(!data.TryClaimCollectionEventVictoryReward("reward-smoke", 9004, 7, 2035, 2001)
+                && !data.IsCollectionEventVictoryRewardClaimed("reward-smoke")
+                && data.Inventory.GetCount(9004) == champagne,
+                "Invalid paw reward must not mark claimed or grant partial rewards.");
+            Require(data.TryClaimCollectionEventVictoryReward("reward-smoke", 9004, 7, 2035, 13001)
                 && data.Inventory.GetCount(9004) == champagne + 7
-                && data.Inventory.GetCount(2034) == hats + 1
-                && data.Inventory.IsNew(2034) == !alreadyOwned
-                && data.Inventory.IsEquipped(2034) == (enabled && !alreadyOwned),
+                && data.Inventory.GetCount(2035) == hats + 1
+                && data.Inventory.GetCount(13001) == bottles + 1
+                && data.Inventory.IsNew(2035) == !alreadyOwned
+                && data.Inventory.IsNew(13001) == !alreadyOwned
+                && data.Inventory.IsEquipped(2035) && data.Inventory.IsEquipped(13001)
+                && !data.Inventory.Owns(2034),
                 $"Celebration grant failed: enabled={enabled}, existing hat={equipped}, duplicate={alreadyOwned}.");
-            Require(!data.TryClaimCollectionEventVictoryReward("reward-smoke", 9004, 7, 2034)
-                && data.Inventory.GetCount(2034) == hats + 1
+            Require(!data.TryClaimCollectionEventVictoryReward("reward-smoke", 9004, 7, 2035, 13001)
+                && data.Inventory.GetCount(2035) == hats + 1
+                && data.Inventory.GetCount(13001) == bottles + 1
                 && data.Inventory.GetCount(9004) == champagne + 7,
                 "Duplicate celebration claim granted rewards.");
             data.Free();
         }
-        GD.Print("[CollectionVictorySmoke] Settings, new/duplicate hats, occupied/empty slots and duplicate claims: PASS.");
+        GD.Print("[CollectionVictorySmoke] Forced cap/bottle equipment, both preference values, duplicates and invalid claims: PASS.");
     }
 
     private void VerifyFirstDogNoticeIndependentOfWishlist()

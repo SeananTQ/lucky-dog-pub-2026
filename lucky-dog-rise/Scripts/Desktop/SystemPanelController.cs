@@ -1346,7 +1346,7 @@ public partial class SystemPanelController : CanvasLayer
 
     private static CollectionEventDefinition CreateCurrentCollectionEventDefinition()
     {
-        const string eventId = "demo-next-fest-2026";
+        const string eventId = DemoGraduationRewards.EventId;
         const int grandPrizeBlindBoxId = 2003;
         const int collectionBlindBoxId = 2002;
         var enabledWeights = LubanData.Tables.TbBlindBoxItemWeight.DataList
@@ -1389,7 +1389,8 @@ public partial class SystemPanelController : CanvasLayer
             collectionItemIds,
             VictoryRewardItemId: 9004,
             VictoryRewardQuantity: 7,
-            VictoryHeadwearItemId: 2034);
+            VictoryHeadwearItemId: DemoGraduationRewards.HeadwearItemId,
+            VictoryPawAccessoryItemId: DemoGraduationRewards.PawAccessoryItemId);
     }
 
     public bool TryHandleCollectionEventBlindBoxReward(
