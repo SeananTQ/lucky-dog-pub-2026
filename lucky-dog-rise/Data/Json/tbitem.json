@@ -4648,5 +4648,36 @@
     "SteamTags": "",
     "SteamIconUrl": "",
     "SteamIconUrlLarge": ""
+  },
+  {
+    "Id": 13002,
+    "Name": "Playtest Pioneer Wrench",
+    "Alias": "测试先锋扳手",
+    "ItemType": 13,
+    "BuildChannelMask": 10,
+    "HiddenRegionFlag": 0,
+    "SafeResourceId": 0,
+    "ItemRarity": 21,
+    "SortOrder": 100,
+    "IsHiddenInBag": false,
+    "AcquisitionType": 4,
+    "VisualZOffset": 0,
+    "AssetPathList": [
+      "v2\\PawAccessory\\Wrench_Playtest.png"
+    ],
+    "IconPath": "v2\\ItemIcon\\PawAccessory_Wrench_Playtest.png",
+    "SkinId": 0,
+    "SteamItemDefId": 113002,
+    "SteamItemDefType": 1,
+    "SteamDescription": "A keepsake for Playtest pioneers who helped test, fix, and improve the game.",
+    "SteamGameOnly": true,
+    "SteamTradable": false,
+    "SteamMarketable": false,
+    "SteamAutoStack": false,
+    "SteamHidden": false,
+    "SteamDisplayType": "",
+    "SteamTags": "",
+    "SteamIconUrl": "",
+    "SteamIconUrlLarge": ""
   }
 ]

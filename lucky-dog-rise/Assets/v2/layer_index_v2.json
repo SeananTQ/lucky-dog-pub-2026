@@ -3,7 +3,7 @@
   "version": "v2",
   "canvas_width": 1200,
   "canvas_height": 1200,
-  "total_layers": 57,
+  "total_layers": 58,
   "layers": [
     {
       "name": "EyePatch",
@@ -631,6 +631,17 @@
       "height": 128,
       "doc_x": 190,
       "doc_y": 598
+    },
+    {
+      "name": "Wrench_Playtest",
+      "file": "PawAccessory/Wrench_Playtest.png",
+      "group": "PawAccessory",
+      "x": 162,
+      "y": 299,
+      "width": 194,
+      "height": 418,
+      "doc_x": 162,
+      "doc_y": 299
     }
   ]
 }
