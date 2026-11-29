@@ -7,6 +7,18 @@ public static class LubanData
 {
     private static DataTables.Tables _tables = null!;
 
+    // 品质枚举值保持稳定；显示顺序由 RarityUI 配置，缺少配置时排到末尾。
+    public static int GetRaritySortOrder(DataTables.ERarity rarity)
+    {
+        foreach (var row in Tables.TbRarityUI.DataList)
+        {
+            if (row.ItemRarity == rarity)
+                return row.SortOrder;
+        }
+
+        return int.MaxValue;
+    }
+
     public static DataTables.Tables Tables
     {
         get

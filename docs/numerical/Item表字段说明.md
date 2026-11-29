@@ -15,7 +15,7 @@ status: draft
 | 图层名称 | string | 内部名称，方便记忆 |
 | ItemType | EItemType | 物品类型 |
 | ItemRarity | ERarity | 品质 |
-| SortOrder | int | 排序权重，数字越小约靠前 |
+| SortOrder | int | 同品质、同类型内的背包排序权重，数字越大越靠前 |
 | IsHiddenInBag | bool | 是否在背包中隐藏 |
 | AcquisitionType | EAcquisitionType | 物品的主要获取来源；Initial 表示永久基础物品 |
 | VisualZOffset | int | 物品相对于所属装备位默认层级的本地 Z 偏移；0 保持默认，正数向前，负数向后 |
@@ -95,6 +95,12 @@ sprite.ZIndex = slotBaseZIndex + item.VisualZOffset;
 ### ItemRarity
 
 道具品质对应道具的边框和底板，读`RarityUI`表即可理清资源关系
+
+品质的显示顺序由 `Main.xlsx` 的 `RarityUI.SortOrder` 配置，数字越小越靠前，不调整 `ERarity` 的枚举值。当前顺序为：粉色 `Special1=10`、红色 `Mythic=20`、橙色 `Legendary=30`、紫色 `Epic=40`、蓝色 `Rare=50`、绿色 `Uncommon=60`、白色 `Common=70`、`Special2=80`。这些数字是排序值，不是品质枚举值。
+
+背包依次按品质显示顺序升序、物品类型升序、`Item.SortOrder` 降序、物品 ID 升序排列。活动收藏的大奖展示及 Debug 恢复物品预览也读取这份品质顺序，各自其余排序规则保持原样。未配置的品质排在已配置品质之后。
+
+调整顺序时修改 `RarityUI.SortOrder`，导出并同步 JSON 与 C# 表类型即可；无需修改物品品质、Steam 定义或玩家存档。`RarityUI` 中 `Id=1002` 对应的品质为「优秀」（`Uncommon`）。
 
 
 

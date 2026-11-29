@@ -22,6 +22,7 @@ public sealed partial class RarityUI : Luban.BeanBase
         { if(!_buf["ItemRarity"].IsNumber) { throw new SerializationException(); }  ItemRarity = (ERarity)_buf["ItemRarity"].AsInt; }
         { if(!_buf["FrameAssetPath"].IsString) { throw new SerializationException(); }  FrameAssetPath = _buf["FrameAssetPath"]; }
         { if(!_buf["PlateAssetPath"].IsString) { throw new SerializationException(); }  PlateAssetPath = _buf["PlateAssetPath"]; }
+        { if(!_buf["SortOrder"].IsNumber) { throw new SerializationException(); }  SortOrder = _buf["SortOrder"]; }
     }
 
     public static RarityUI DeserializeRarityUI(JSONNode _buf)
@@ -34,6 +35,7 @@ public sealed partial class RarityUI : Luban.BeanBase
     public readonly ERarity ItemRarity;
     public readonly string FrameAssetPath;
     public readonly string PlateAssetPath;
+    public readonly int SortOrder;
    
     public const int __ID__ = 434338207;
     public override int GetTypeId() => __ID__;
@@ -50,6 +52,7 @@ public sealed partial class RarityUI : Luban.BeanBase
         + "ItemRarity:" + ItemRarity + ","
         + "FrameAssetPath:" + FrameAssetPath + ","
         + "PlateAssetPath:" + PlateAssetPath + ","
+        + "SortOrder:" + SortOrder + ","
         + "}";
     }
 }

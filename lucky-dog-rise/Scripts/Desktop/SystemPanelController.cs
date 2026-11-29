@@ -1360,7 +1360,7 @@ public partial class SystemPanelController : CanvasLayer
         var rankedGrandPrizeItemIds = grandPrizePoolItemIds
             .Select(itemId => LubanData.Tables.TbItem.GetOrDefault(itemId))
             .Where(item => item?.ItemType == EItemType.Dog)
-            .OrderBy(item => (int)item!.ItemRarity)
+            .OrderBy(item => LubanData.GetRaritySortOrder(item!.ItemRarity))
             .ThenByDescending(item => item!.SortOrder)
             .ThenBy(item => item!.Id)
             .Select(item => item!.Id)
@@ -2902,7 +2902,7 @@ public partial class SystemPanelController : CanvasLayer
         var items = tab.TabItemTypeList
             .SelectMany(type => _gameData.Inventory.GetOwnedOfType(type))
             .Where(item => !item.IsHiddenInBag)
-            .OrderBy(item => (int)item.ItemRarity)
+            .OrderBy(item => LubanData.GetRaritySortOrder(item.ItemRarity))
             .ThenBy(item => (int)item.ItemType)
             .ThenByDescending(item => item.SortOrder)
             .ThenBy(item => item.Id)
@@ -3255,7 +3255,7 @@ public partial class SystemPanelController : CanvasLayer
                            && item.AcquisitionType != EAcquisitionType.Retired
                            && !string.IsNullOrWhiteSpace(item.IconPath))
             .OrderBy(item => item.ItemType)
-            .ThenByDescending(item => item.ItemRarity)
+            .ThenBy(item => LubanData.GetRaritySortOrder(item.ItemRarity))
             .ThenBy(item => item.SortOrder)
             .ThenBy(item => item.Id)
             .Take(Math.Max(1, requestedItemCount))

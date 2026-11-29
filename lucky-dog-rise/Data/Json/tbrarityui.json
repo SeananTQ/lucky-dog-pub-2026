@@ -4,55 +4,63 @@
     "Name": "Common",
     "ItemRarity": 6,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Common.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Common.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Common.png",
+    "SortOrder": 70
   },
   {
     "Id": 1002,
     "Name": "Unommon",
-    "ItemRarity": 6,
+    "ItemRarity": 5,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Uncommon.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Uncommon.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Uncommon.png",
+    "SortOrder": 60
   },
   {
     "Id": 1003,
     "Name": "Rare",
     "ItemRarity": 4,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Rare.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Rare.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Rare.png",
+    "SortOrder": 50
   },
   {
     "Id": 1004,
     "Name": "Epic",
     "ItemRarity": 3,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Epic.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Epic.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Epic.png",
+    "SortOrder": 40
   },
   {
     "Id": 1005,
     "Name": "Legendary",
     "ItemRarity": 2,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Legendary.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Legendary.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Legendary.png",
+    "SortOrder": 30
   },
   {
     "Id": 1006,
     "Name": "Mythic",
     "ItemRarity": 1,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Mythic.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Mythic.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Mythic.png",
+    "SortOrder": 20
   },
   {
     "Id": 2001,
     "Name": "Special1",
     "ItemRarity": 21,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Special1.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Special1.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Special1.png",
+    "SortOrder": 10
   },
   {
     "Id": 2002,
     "Name": "Special2",
     "ItemRarity": 22,
     "FrameAssetPath": "UI\\ItemUI\\Frame_Special2.png",
-    "PlateAssetPath": "UI\\ItemUI\\Plate_Special2.png"
+    "PlateAssetPath": "UI\\ItemUI\\Plate_Special2.png",
+    "SortOrder": 80
   }
 ]
