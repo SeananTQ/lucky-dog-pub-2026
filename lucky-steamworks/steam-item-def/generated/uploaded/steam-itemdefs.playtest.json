@@ -830,6 +830,54 @@
       "tags": "rarity:legendary"
     },
     {
+      "itemdefid": 102034,
+      "type": "item",
+      "name": "Autumn 2026 Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:special_1"
+    },
+    {
+      "itemdefid": 102035,
+      "type": "item",
+      "name": "Classic Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
+      "itemdefid": 102036,
+      "type": "item",
+      "name": "Navy Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
+      "itemdefid": 102037,
+      "type": "item",
+      "name": "Burgundy Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
       "itemdefid": 104001,
       "type": "item",
       "name": "Type 1",
@@ -1528,7 +1576,7 @@
     {
       "itemdefid": 109004,
       "type": "item",
-      "name": "Chardonnay",
+      "name": "Champagne",
       "granted_manually": false,
       "tradable": false,
       "marketable": false,
@@ -1680,6 +1728,31 @@
       "auto_stack": false,
       "hidden": false,
       "tags": "rarity:uncommon"
+    },
+    {
+      "itemdefid": 113001,
+      "type": "item",
+      "name": "Autumn 2026 Celebration Champagne Bottle",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:special_1"
+    },
+    {
+      "itemdefid": 113002,
+      "type": "item",
+      "name": "Playtest Pioneer Wrench",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "description": "A keepsake for Playtest pioneers who helped test, fix, and improve the game.",
+      "tags": "rarity:special_1"
     },
     {
       "itemdefid": 151001,
@@ -2203,6 +2276,30 @@
       "auto_stack": false
     },
     {
+      "itemdefid": 410005,
+      "type": "item",
+      "name": "Demo played promo test marker",
+      "description": "Marker for the Demo played-rule test. Not a gameplay reward.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
+      "itemdefid": 410006,
+      "type": "item",
+      "name": "Playtest played promo test marker",
+      "description": "Marker for the Playtest played-rule test. Not a gameplay reward.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
       "itemdefid": 410101,
       "type": "bundle",
       "name": "LinkTree Test01 Bundle",
@@ -2257,6 +2354,34 @@
       "store_hidden": true,
       "auto_stack": false,
       "bundle": "410004x1;151001x1"
+    },
+    {
+      "itemdefid": 410105,
+      "type": "bundle",
+      "name": "Demo played promo test bundle",
+      "description": "Test bundle for played:5220880/2. Grants only test marker 410005.",
+      "promo": "played:5220880/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "410005x1"
+    },
+    {
+      "itemdefid": 410106,
+      "type": "bundle",
+      "name": "Playtest played promo test bundle",
+      "description": "Test bundle for played:4972240/2. Grants only test marker 410006.",
+      "promo": "played:4972240/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "410006x1"
     },
     {
       "itemdefid": 500005,
@@ -2337,6 +2462,30 @@
       "auto_stack": false
     },
     {
+      "itemdefid": 503001,
+      "type": "item",
+      "name": "Demo participation receipt",
+      "description": "Permanent record of this gift.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
+      "itemdefid": 503002,
+      "type": "item",
+      "name": "Playtest participation receipt",
+      "description": "Permanent record of this gift.",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false
+    },
+    {
       "itemdefid": 601002,
       "type": "bundle",
       "name": "LinkTree Reward Bundle - Steam Community",
@@ -2391,6 +2540,34 @@
       "store_hidden": true,
       "auto_stack": false,
       "bundle": "501007x1;151001x1"
+    },
+    {
+      "itemdefid": 603001,
+      "type": "bundle",
+      "name": "Demo participation gift",
+      "description": "Participation gift.",
+      "promo": "played:5220880/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "503001x1;102035x1;113001x1;101008x1;101011x1;101013x1;102003x1;102009x1;102013x1;102022x1;102029x1;102032x1;105004x1;106006x1;106008x1;107008x1;108005x1;108012x1"
+    },
+    {
+      "itemdefid": 603002,
+      "type": "bundle",
+      "name": "Playtest participation gift",
+      "description": "Participation gift.",
+      "promo": "played:4972240/2",
+      "granted_manually": true,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "store_hidden": true,
+      "auto_stack": false,
+      "bundle": "503002x1;113002x1"
     },
     {
       "itemdefid": 700001,
