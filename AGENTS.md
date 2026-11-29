@@ -403,9 +403,20 @@ ModeManager 持有设置面板实例，负责连接信号：
 - 常规 `.cs/.tscn` 修改仍优先直接读写文件并 `dotnet build`；`scene_get_tree` 主要用于校验场景树、节点类型和路径。
 - `scene_add_node`、`scene_save` 不可靠，改 `.tscn` 时直接写文本；`.godot` 损坏时删 `.godot/` 后重开编辑器并重新 build。
 
+## Demo 版本与渠道约定
+
+以下为 2026-11-30 确认的产品与维护决策；后续讨论和开发必须区分两代 Demo：
+
+- **新品节 Demo（旧版）**：用于新品节活动，引导玩家添加愿望单。Git 的 `release/demo` 分支作为这一版的历史留档，后续不再维护；仅在核对历史行为和存档格式时只读参考。
+- **发售后 Demo（新版）**：用于游戏发布后引导玩家购买正式版。后续基于当前主线开发，不切回 `release/demo`，也不以旧分支作为新版开发基线。
+- **渠道掩码中的 Demo**：今后 `EBuildChannelMask.Demo` / `BuildChannelMask` 的 Demo 位统一指发售后新版 Demo，沿用现有数值 `4`；不会为两代 Demo 新增两个渠道位。后续配表、资源筛选与打包按新版用途理解。
+- **术语默认含义**：后续任务中未特别说明的“Demo”均指发售后新版；讨论历史版本时明确写“新品节 Demo”或“旧版 Demo”。历史文档和代码中已有的愿望单引导属于旧版行为，不能直接作为新版的产品要求。
+- **旧存档兼容要求**：新版需要兼容新品节 Demo 的玩家存档。具体兼容实现和真实旧档验证尚待后续任务；已提交的毕业装扮替换仅覆盖当前受支持的账号存档，不能据此认定新品节旧档已经兼容。
+- **开发边界**：以上记录后续方向，不表示新版 Demo 已开发完成，也不授权自动展开购买引导、旧存档兼容或玩法流程改造；具体开发范围由后续任务确认。
+
 ## 构建与发布
 
-- 构建渠道固定为 `Dev / Playtest / Release`。Dev 用于编辑器日常开发；Playtest/Release 使用渠道隔离、加密 PCK、存档 HMAC 和 C# 混淆。
+- 构建渠道为 `Dev / Playtest / PlaytestRecording / Demo / Release`。Dev 用于编辑器日常开发；Demo 的产品含义遵循上文“Demo 版本与渠道约定”；Playtest/Release 使用渠道隔离、加密 PCK、存档 HMAC 和 C# 混淆。
 - Codex 隔离终端构建时，先指定 Godot SDK 的 NuGet 缓存目录：
   ```powershell
   $env:NUGET_PACKAGES = "C:\Users\carlo\.nuget\packages"
