@@ -64,6 +64,10 @@ namespace DataTables
         /// 玩家身体装饰（体毛、纹身、美甲等）
         /// </summary>
         BodyDecoration = 12,
+        /// <summary>
+        /// 狗爪旁的独立装扮，可与帽子同时装备。
+        /// </summary>
+        PawAccessory = 13,
     }
 
 } 

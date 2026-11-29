@@ -30,6 +30,9 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     public Node2D PokerPaw(bool right) => right ? _clawRight : _clawLeft;
     private Sprite2D _eyewear = null!;
     private Sprite2D _headwear = null!;
+    private Sprite2D _pawAccessory = null!;
+    private bool _introShowsHeadParts = true;
+    private bool _introShowsClaws = true;
     private Button _hitButton = null!;
     private readonly List<Button> _hitButtons = new();
 
@@ -119,6 +122,9 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     private Vector2 _eyewearReferenceLocalPosition;
     private string _headwearReferenceLayerPath = "";
     private string _eyewearReferenceLayerPath = "";
+    private Vector2 _pawAccessoryReferenceLocalPosition;
+    private string _pawAccessoryReferenceLayerPath = "";
+    private int _pawAccessoryBaseZIndex;
 
     public override void _Ready()
     {
@@ -134,6 +140,11 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         _clawRight = GetNode<Node2D>("ClawRight");
         _eyewear = GetNode<Sprite2D>("HeadRoot/Eyewear");
         _headwear = GetNode<Sprite2D>("HeadRoot/Headwear");
+        // The scene's bottle is the artist-adjustable reference, independent of paw motion.
+        _pawAccessory = GetNode<Sprite2D>("PawAccessory");
+        _pawAccessoryReferenceLocalPosition = _pawAccessory.Position;
+        _pawAccessoryReferenceLayerPath = GetLayerPath(_pawAccessory.Texture);
+        _pawAccessoryBaseZIndex = _pawAccessory.ZIndex;
         _eyewearReferenceLocalPosition = _eyewear.Position;
         _headwearReferenceLocalPosition = _headwear.Position;
         _eyewearReferenceLayerPath = GetLayerPath(_eyewear.Texture);
@@ -518,6 +529,10 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     {
         if (!IsNodeReady()) return;
 
+        // Rise uses separate dog instances for the body, paws and foreground tongue.
+        // Only the body instance owns the accessory, even when equipment refreshes.
+        _introShowsHeadParts = showHeadParts;
+        _introShowsClaws = showClaws;
         if (showHeadParts)
             ReapplyCurrentReaction();
 
@@ -530,6 +545,7 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         {
             _eyewear.Visible = false;
             _headwear.Visible = false;
+            _pawAccessory.Visible = false;
         }
 
         _introShowsTongue = showTongue;
@@ -545,6 +561,19 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         if (!IsNodeReady() || _tongue == null) return;
 
         _tongue.Scale = new Vector2(1f, scaleY);
+    }
+
+    private void ApplyIntroVisibilityRestrictions()
+    {
+        // Equipment/skin refreshes must preserve the split Rise instances.
+        if (!_introShowsHeadParts)
+            foreach (var sprite in new[] { _ears, _head, _eyes, _nose, _mouth, _eyewear, _headwear, _pawAccessory })
+                sprite.Visible = false;
+        if (!_introShowsClaws)
+        {
+            _clawLeft.Visible = false;
+            _clawRight.Visible = false;
+        }
     }
 
     public void RefreshEquippedHeadwear()
@@ -603,6 +632,33 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
 
         if (!(_headwearDropTween?.IsRunning() ?? false))
             _headwear.Position = targetPosition;
+    }
+
+    private void RefreshEquippedPawAccessory()
+    {
+        var item = _gameData?.Inventory.GetEquipped(EItemType.PawAccessory);
+        _pawAccessory.ZIndex = _pawAccessoryBaseZIndex;
+        if (item == null || item.AssetPathList.Count == 0)
+        {
+            _pawAccessory.Texture = null;
+            _pawAccessory.Visible = false;
+            return;
+        }
+
+        var assetPath = item.AssetPathList[0];
+        var path = PlayerInventory.ToResPath(assetPath);
+        var texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
+        _pawAccessory.Texture = texture;
+        _pawAccessory.Visible = texture != null && _introShowsHeadParts;
+        if (texture == null)
+        {
+            GD.PushWarning($"[DogVisual] Paw accessory texture not found: {path}");
+            return;
+        }
+
+        _pawAccessory.Position = GetAdornmentScenePosition(
+            assetPath, _pawAccessoryReferenceLayerPath, _pawAccessoryReferenceLocalPosition);
+        _pawAccessory.ZIndex = _pawAccessoryBaseZIndex + item.VisualZOffset;
     }
 
     private void PlayHeadwearDrop(Vector2 targetPosition)
@@ -888,6 +944,7 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         ApplyClawTextures();
         ApplyPawVisual(visual);
         RefreshEquippedHeadwear();
+        RefreshEquippedPawAccessory();
 
         if (_previewHeadwear == null && !string.IsNullOrEmpty(visual.OverrideHeadwear))
             ApplyHeadwearOverride(visual.OverrideHeadwear);
@@ -895,6 +952,7 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         RefreshFixedEyewear();
 
         ApplyTongueVisual(visual);
+        ApplyIntroVisibilityRestrictions();
     }
 
     private void ApplyBaseAppearance(string eyesFileName, string earsFileName)
@@ -929,6 +987,8 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         ShowClawBack();
         _eyewear.Visible = false;
         RefreshEquippedHeadwear();
+        RefreshEquippedPawAccessory();
+        ApplyIntroVisibilityRestrictions();
     }
 
     private void ApplyHeadwearOverride(string assetPath)

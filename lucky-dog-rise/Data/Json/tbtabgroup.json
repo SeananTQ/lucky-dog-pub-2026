@@ -11,7 +11,8 @@
     "Id": 1002,
     "TabName": "Hat",
     "TabItemTypeList": [
-      2
+      2,
+      13
     ],
     "SortOrder": 2
   },

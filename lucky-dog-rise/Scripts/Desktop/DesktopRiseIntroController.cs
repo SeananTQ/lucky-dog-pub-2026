@@ -204,8 +204,11 @@ public partial class DesktopRiseIntroController : Node2D
         _headDog.GetNode<Node2D>("ClawLeft").Hide();
         _headDog.GetNode<Node2D>("ClawRight").Hide();
         foreach (var dog in new[] { _clawDog, _frontTongueDog })
+        {
+            dog.GetNode<Sprite2D>("PawAccessory").Hide();
             foreach (var part in dog.GetNode<Node2D>("HeadRoot").GetChildren())
                 if (part is CanvasItem visual) visual.Hide();
+        }
         _frontTongueDog.GetNode<Node2D>("ClawLeft").Hide();
         _frontTongueDog.GetNode<Node2D>("ClawRight").Hide();
         Show();
