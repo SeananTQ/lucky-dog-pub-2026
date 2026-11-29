@@ -77,6 +77,9 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     private Tween _headwearDropTween = null!;
     private string _equippedHeadwearAssetPath = "";
     private bool _headwearStateInitialized;
+    private Tween _pawAccessoryDropTween = null!;
+    private string _equippedPawAccessoryAssetPath = "";
+    private bool _pawAccessoryStateInitialized;
     private Vector2 _desktopTongueBasePosition;
     private float _desktopTongueTimer;
     private float _desktopTongueActiveTimer;
@@ -101,6 +104,8 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     [Export] private int _desktopTongueBurstThreshold = 2;
     [Export] private float _headwearDropHeight = 140f;
     [Export] private float _headwearDropSeconds = 0.38f;
+    [Export] private float _pawAccessoryDropHeight = 140f;
+    [Export] private float _pawAccessoryDropSeconds = 0.38f;
     public bool CanPlayInteractionHint => IsNodeReady()
         && _hitButtons.Any(button => button.Visible && !button.Disabled);
     public bool IsInteractionHintPlaying => (_pawTween?.IsRunning() ?? false)
@@ -640,6 +645,10 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         _pawAccessory.ZIndex = _pawAccessoryBaseZIndex;
         if (item == null || item.AssetPathList.Count == 0)
         {
+            StopPawAccessoryDropAnimation();
+            _equippedPawAccessoryAssetPath = "";
+            // _Ready can run before GameData is bound; that is not an equipment change.
+            _pawAccessoryStateInitialized = _gameData != null;
             _pawAccessory.Texture = null;
             _pawAccessory.Visible = false;
             return;
@@ -652,27 +661,37 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
         _pawAccessory.Visible = texture != null && _introShowsHeadParts;
         if (texture == null)
         {
+            StopPawAccessoryDropAnimation();
+            _equippedPawAccessoryAssetPath = assetPath;
+            _pawAccessoryStateInitialized = true;
             GD.PushWarning($"[DogVisual] Paw accessory texture not found: {path}");
             return;
         }
 
-        _pawAccessory.Position = GetAdornmentScenePosition(
+        var targetPosition = GetAdornmentScenePosition(
             assetPath, _pawAccessoryReferenceLayerPath, _pawAccessoryReferenceLocalPosition);
+        var shouldAnimateDrop = _pawAccessoryStateInitialized && _introShowsHeadParts
+            && !string.Equals(_equippedPawAccessoryAssetPath, assetPath, System.StringComparison.Ordinal);
+        _equippedPawAccessoryAssetPath = assetPath;
+        _pawAccessoryStateInitialized = true;
         _pawAccessory.ZIndex = _pawAccessoryBaseZIndex + item.VisualZOffset;
+
+        if (shouldAnimateDrop)
+        {
+            PlayPawAccessoryDrop(targetPosition);
+            return;
+        }
+
+        // Reactions and other equipment refreshes must not restart or snap an active drop.
+        if (!(_pawAccessoryDropTween?.IsRunning() ?? false))
+            _pawAccessory.Position = targetPosition;
     }
 
     private void PlayHeadwearDrop(Vector2 targetPosition)
     {
         StopHeadwearDropAnimation();
-        _headwear.Position = targetPosition + Vector2.Up * Mathf.Max(0f, _headwearDropHeight);
-        _headwearDropTween = CreateTween();
-        _headwearDropTween.TweenProperty(
-                _headwear,
-                "position",
-                targetPosition,
-                Mathf.Max(0.01f, _headwearDropSeconds))
-            .SetTrans(Tween.TransitionType.Bounce)
-            .SetEase(Tween.EaseType.Out);
+        _headwearDropTween = CreateAdornmentDropTween(
+            _headwear, targetPosition, _headwearDropHeight, _headwearDropSeconds);
         _headwearDropTween.TweenCallback(Callable.From(() => _headwearDropTween = null!));
     }
 
@@ -680,6 +699,30 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     {
         _headwearDropTween?.Kill();
         _headwearDropTween = null!;
+    }
+
+    private void PlayPawAccessoryDrop(Vector2 targetPosition)
+    {
+        StopPawAccessoryDropAnimation();
+        _pawAccessoryDropTween = CreateAdornmentDropTween(
+            _pawAccessory, targetPosition, _pawAccessoryDropHeight, _pawAccessoryDropSeconds);
+        _pawAccessoryDropTween.TweenCallback(Callable.From(() => _pawAccessoryDropTween = null!));
+    }
+
+    private void StopPawAccessoryDropAnimation()
+    {
+        _pawAccessoryDropTween?.Kill();
+        _pawAccessoryDropTween = null!;
+    }
+
+    private Tween CreateAdornmentDropTween(Sprite2D sprite, Vector2 targetPosition, float height, float seconds)
+    {
+        sprite.Position = targetPosition + Vector2.Up * Mathf.Max(0f, height);
+        var tween = CreateTween();
+        tween.TweenProperty(sprite, "position", targetPosition, Mathf.Max(0.01f, seconds))
+            .SetTrans(Tween.TransitionType.Bounce)
+            .SetEase(Tween.EaseType.Out);
+        return tween;
     }
 
     private void RefreshFixedEyewear()

@@ -45,8 +45,7 @@ public partial class PawAccessorySmoke : Node
             Require(!bottle.Visible, "No equipment must hide the scene reference bottle.");
 
             _data.Inventory.Equip(2035);
-            _data.Inventory.Equip(13001);
-            await Wait(.5);
+            await VerifyDropAnimation(dog, "poker");
             Require(bottle.Visible && bottle.Texture.ResourcePath.EndsWith("PawAccessory/Champagne_Autumn2026.png"),
                 "Poker equipment event must display the bottle texture.");
             Require(bottle.Position.IsEqualApprox(new Vector2(-283.5f, -181.5f)), "Reference bottle position.");
@@ -97,7 +96,7 @@ public partial class PawAccessorySmoke : Node
             _poker = null;
             await Wait(.05);
             await VerifyDesktop();
-            GD.Print("[PawAccessorySmoke] PASS: equipment, hats, reactions, flying paw, presets/save data, reference offsets, desktop and Rise.");
+            GD.Print("[PawAccessorySmoke] PASS: equipment/drop animation, mid-drop refresh and unequip, hats, reactions, flying paw, presets/save data, reference offsets, desktop and Rise.");
             GetTree().Quit();
         }
         catch (Exception error)
@@ -169,8 +168,7 @@ public partial class PawAccessorySmoke : Node
         _desktopDog.Scale = dogScale;
         _data.Inventory.ToggleEquip(13001);
         Require(!bottle.Visible, "Desktop unequip.");
-        _data.Inventory.Equip(13001);
-        Require(bottle.Visible, "Desktop re-equip.");
+        await VerifyDropAnimation(_desktopDog, "desktop");
 
         _rise = GD.Load<PackedScene>("res://Scenes/Desktop/DesktopRiseIntro.tscn").Instantiate<DesktopRiseIntroController>();
         _viewport.AddChild(_rise);
@@ -204,6 +202,41 @@ public partial class PawAccessorySmoke : Node
             && !_rise.GetNode<Sprite2D>("FrontRoot/FrontTongueDog/PawAccessory").Visible,
             "Reverse pose copies must not duplicate the bottle.");
         _rise.HideImmediate();
+    }
+
+    private async Task VerifyDropAnimation(DogVisual dog, string mode)
+    {
+        var bottle = dog.GetNode<Sprite2D>("PawAccessory");
+        var target = new Vector2(-283.5f, -181.5f);
+        var start = target + Vector2.Up * 140f;
+        _data.Inventory.Equip(13001);
+        Require(bottle.Visible && bottle.Position.IsEqualApprox(start), $"{mode}: equip must start above the authored position.");
+        await Capture($"{mode}-drop-start");
+        await Wait(.09);
+        Require(bottle.Position.Y > start.Y && bottle.Position.Y < target.Y, $"{mode}: bottle must move downward over time.");
+        var inFlight = bottle.Position;
+        dog.ApplyReaction(EDogReactionTrigger.Wink);
+        dog.RefreshEquippedVisuals();
+        Require(bottle.Position.IsEqualApprox(inFlight), $"{mode}: reaction/equipment refresh must not restart or snap the drop.");
+        await Capture($"{mode}-drop-middle");
+        await Wait(.45);
+        Require(bottle.Position.IsEqualApprox(target), $"{mode}: drop must finish at the PSD reference position.");
+        dog.ApplyReaction(EDogReactionTrigger.Default);
+        Require(bottle.Position.IsEqualApprox(target), $"{mode}: completed drop must not replay on reaction changes.");
+        await Capture($"{mode}-drop-landed");
+
+        _data.Inventory.ToggleEquip(13001);
+        _data.Inventory.Equip(13001);
+        await Wait(.06);
+        _data.Inventory.ToggleEquip(13001);
+        var canceledPosition = bottle.Position;
+        Require(!bottle.Visible && bottle.Texture == null, $"{mode}: mid-drop unequip must hide and clear the item.");
+        await Wait(.45);
+        Require(bottle.Position.IsEqualApprox(canceledPosition), $"{mode}: unequip must stop the old tween.");
+        _data.Inventory.Equip(13001);
+        Require(bottle.Position.IsEqualApprox(start), $"{mode}: re-equip must start a fresh drop.");
+        await Wait(.45);
+        Require(bottle.Visible && bottle.Position.IsEqualApprox(target), $"{mode}: rapid re-equip must settle without drift.");
     }
 
     private async Task Capture(string name)
