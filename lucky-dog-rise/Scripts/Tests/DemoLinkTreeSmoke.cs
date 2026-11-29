@@ -294,11 +294,15 @@ public partial class DemoLinkTreeSmoke : Node
             Require(banner.GetNode<TextureRect>("BannerImage").Texture != null, "Temporary gift banner missing");
         }
         await VerifyParticipationCaptionLocales(panel, gifts);
-        var expected = LubanData.Tables.TbBlindBoxItemWeight.DataList
-            .Where(row => row.BlindBoxId is 2002 or 2003 && row.IsEnabled && row.Weight > 0)
-            .Select(row => row.ItemId).Append(2034).ToHashSet();
-        Require(expected.Count == 16 && rows[0].FixedRewardItemIds.Count() == 16
-            && expected.SetEquals(rows[0].FixedRewardItemIds), "Demo gift differs from the celebration pool and graduation cap");
+        HashSet<int> expected = [
+            2035, 13001, 1008, 1011, 1013, 2003, 2009, 2013, 2022,
+            2029, 2032, 5004, 6006, 6008, 7008, 8005, 8012,
+        ];
+        Require(rows[0].FixedRewardItemIds.Count() == expected.Count
+            && expected.SetEquals(rows[0].FixedRewardItemIds),
+            "Demo gift must contain the classic cap, champagne bottle and the other 15 outfits");
+        Require(rows[1].RewardType == ELinkTreeRewardType.FixedItem && rows[1].RewardItemId == 13002,
+            "Playtest gift must contain the pioneer wrench");
         var before = expected.ToDictionary(id => id, data.Inventory.GetCount);
         var modal = panel.GetNode<Control>("LinkTreeRewardsOverlay");
         var scroll = modal.GetNode<ScrollContainer>("OverlayPanel/Margin/Content/ItemsPanel/ItemsScroll");
@@ -308,7 +312,8 @@ public partial class DemoLinkTreeSmoke : Node
         banners[0].EmitSignal(Button.SignalName.Pressed);
         await Frames();
         Require(modal.IsVisibleInTree() && confirm.IsVisibleInTree()
-            && modal.GetNode<Label>("OverlayPanel/Margin/Content/Title").Text.Contains("16"), "Multi-item dialog missing");
+            && modal.GetNode<Label>("OverlayPanel/Margin/Content/Title").Text.Contains(expected.Count.ToString()),
+            "Multi-item dialog missing or reward count incorrect");
         Require(modal.HasFocus() && !confirm.HasFocus(), "Reward dialog preselected its confirm button");
         var cells = grid.GetChildren().Cast<ItemCellController>().ToArray();
         Require(cells.Select(cell => cell.ItemId).SequenceEqual(rows[0].FixedRewardItemIds)
@@ -351,7 +356,7 @@ public partial class DemoLinkTreeSmoke : Node
         banners[0].EmitSignal(Button.SignalName.Pressed);
         Require(!modal.Visible && !banners[0].Visible && banners[1].Visible
             && expected.All(id => data.Inventory.GetCount(id) == before[id] + 1),
-            "Demo confirmation did not settle all 16 distinct items once");
+            $"Demo confirmation did not settle all {expected.Count} distinct items once");
         var singleCount = data.Inventory.GetCount(rows[1].RewardItemId);
         banners[1].EmitSignal(Button.SignalName.Pressed);
         banners[1].EmitSignal(Button.SignalName.Pressed);
@@ -512,7 +517,7 @@ public partial class DemoLinkTreeSmoke : Node
                 "Delayed Demo synchronization must keep its Banner visible and locked");
             Require(!modal.Visible, "Demo reward dialog started before inventory synchronization completed");
             query.SetReady(true);
-            Require(modal.Visible && grid.GetChildCount() == 16 && inFlight.PendingLinkTreeClaim == null,
+            Require(modal.Visible && grid.GetChildCount() == expected.Count && inFlight.PendingLinkTreeClaim == null,
                 "Complete Steam bundle did not display all rewards");
             confirm.EmitSignal(Button.SignalName.Pressed);
             Sync(complete);
@@ -525,7 +530,7 @@ public partial class DemoLinkTreeSmoke : Node
             Set(panel, "_gameData", freshSession);
             inFlight.Free();
         }
-        GD.Print("[ParticipationGifts] PASS: Dev preview, Steam claim on click, empty result, transport recovery, confirmed rewards, scrollable 16-item gift, single Playtest animation and historical receipts.");
+        GD.Print($"[ParticipationGifts] PASS: Dev preview, Steam claim on click, empty result, transport recovery, confirmed rewards, scrollable {expected.Count}-item gift, single Playtest animation and historical receipts.");
     }
 
     private async Task VerifySteamMock(DebugSteamScenario scenario, int giftId)

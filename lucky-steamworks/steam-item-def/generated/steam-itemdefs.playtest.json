@@ -842,6 +842,42 @@
       "tags": "rarity:special_1"
     },
     {
+      "itemdefid": 102035,
+      "type": "item",
+      "name": "Classic Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
+      "itemdefid": 102036,
+      "type": "item",
+      "name": "Navy Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
+      "itemdefid": 102037,
+      "type": "item",
+      "name": "Burgundy Graduation Cap",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:rare"
+    },
+    {
       "itemdefid": 104001,
       "type": "item",
       "name": "Type 1",
@@ -1694,6 +1730,31 @@
       "tags": "rarity:uncommon"
     },
     {
+      "itemdefid": 113001,
+      "type": "item",
+      "name": "Autumn 2026 Celebration Champagne Bottle",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:special_1"
+    },
+    {
+      "itemdefid": 113002,
+      "type": "item",
+      "name": "Playtest Pioneer Wrench",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "description": "A keepsake for Playtest pioneers who helped test, fix, and improve the game.",
+      "tags": "rarity:special_1"
+    },
+    {
       "itemdefid": 151001,
       "type": "item",
       "name": "Cream Shiba Inu",
@@ -2492,7 +2553,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "503001x1;102034x1;101008x1;101011x1;101013x1;102003x1;102009x1;102013x1;102022x1;102029x1;102032x1;105004x1;106006x1;106008x1;107008x1;108005x1;108012x1"
+      "bundle": "503001x1;102035x1;113001x1;101008x1;101011x1;101013x1;102003x1;102009x1;102013x1;102022x1;102029x1;102032x1;105004x1;106006x1;106008x1;107008x1;108005x1;108012x1"
     },
     {
       "itemdefid": 603002,
@@ -2506,7 +2567,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "503002x1;101002x1"
+      "bundle": "503002x1;113002x1"
     },
     {
       "itemdefid": 700001,

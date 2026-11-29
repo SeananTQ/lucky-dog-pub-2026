@@ -11,14 +11,14 @@
     "steamItemDefIdRange": "lucky-dog-rise/Data/Json/tbsteamitemdefidrange.json"
   },
   "sourceItemDefCount": 87,
-  "sourceGameItemCount": 146,
+  "sourceGameItemCount": 151,
   "sourceBlindBoxCount": 8,
   "sourceBlindBoxScheduleCount": 29,
   "sourceBlindBoxRarityRateCount": 43,
   "sourceBlindBoxItemWeightCount": 270,
   "exportedItemDefCountByChannel": {
-    "playtest": 220,
-    "release": 182
+    "playtest": 225,
+    "release": 187
   },
   "checkedLinkTreeReferenceCount": 10,
   "checkedBlindBoxReferenceCount": 2,

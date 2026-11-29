@@ -526,7 +526,8 @@
     "ParticipationAppId": 5220880,
     "Group": 1,
     "RewardItemIds": [
-      2034,
+      2035,
+      13001,
       1008,
       1011,
       1013,
@@ -558,7 +559,7 @@
     "PostClaimUrl": "",
     "OpenCheckType": 0,
     "RewardType": 1,
-    "RewardItemId": 1002,
+    "RewardItemId": 13002,
     "RewardChips": 0,
     "SequentialPackId": 0,
     "RewardBlindBoxId": 0,
