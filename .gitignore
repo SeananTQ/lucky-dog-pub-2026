@@ -12,6 +12,10 @@ obj/
 *.dll
 *.exe
 
+# Python
+__pycache__/
+*.pyc
+
 # OS
 .DS_Store
 Thumbs.db
@@ -68,6 +72,8 @@ config.toml
 # 鲁班 
 /luban-excels/luban-doc-main/
 /luban-excels/Tools/
+# AI 合表备份仅保留在本地；bak 下其他内容仍可正常提交。
+/luban-excels/bak/auto/
 ~$*.xlsx
 
 
