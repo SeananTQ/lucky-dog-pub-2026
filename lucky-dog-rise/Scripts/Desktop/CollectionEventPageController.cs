@@ -332,7 +332,13 @@ public partial class CollectionEventPageController : VBoxContainer
             && !string.Equals(eventId, _definition.EventId, StringComparison.Ordinal))
             return;
 
+        // An empty event ID replaces the entire state (including sandbox reset/exit).
+        // Cancel reveals captured from the previous state before starting any new ones.
+        if (string.IsNullOrEmpty(eventId))
+            _revealRequestVersion++;
         RefreshPresentation();
+        if (string.IsNullOrEmpty(eventId) && IsVisibleInTree())
+            QueuePendingReveals();
     }
 
     private void OnVisibilityChanged()
@@ -393,6 +399,7 @@ public partial class CollectionEventPageController : VBoxContainer
         if (_gameData == null || _definition == null || !IsVisibleInTree())
             return;
 
+        var requestVersion = ++_revealRequestVersion;
         var ownedIds = _gameData.Inventory.GetOwnedIds().ToHashSet();
         var revealedIds = _gameData.GetCollectionEventRevealedItemIds(_definition.EventId);
         var pendingIds = _cellsByItemId.Keys
@@ -401,7 +408,6 @@ public partial class CollectionEventPageController : VBoxContainer
         if (pendingIds.Length == 0)
             return;
 
-        var requestVersion = ++_revealRequestVersion;
         if (PreparePendingRevealAsync != null)
             await PreparePendingRevealAsync();
         else

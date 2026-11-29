@@ -146,6 +146,7 @@ public partial class GameData : Node
     private Dictionary<int, int> _blindBoxLocalTestSavedInventoryCounts = new();
     private Dictionary<string, int> _blindBoxLocalTestSavedEquippedItems = new();
     private List<int> _blindBoxLocalTestSavedNewItemIds = new();
+    private SaveProfile _blindBoxLocalTestSavedCollectionEventState = new();
     private Dictionary<int, int> _blindBoxLocalTestSavedRecoveredItemCounts = new();
     private LuckyDealBuffState _blindBoxLocalTestSavedLuckyDealBuffState = new();
     private RefreshmentRuntimeState _blindBoxLocalTestSavedRefreshmentRuntimeState = new();
@@ -623,6 +624,7 @@ public partial class GameData : Node
         _appliedLinkTreeRewardIds.Clear();
         Chips = _blindBoxLocalTestSavedChips;
         TotalPlaySeconds = _blindBoxLocalTestSavedTotalPlaySeconds;
+        RestoreCollectionEventSimulationSnapshot();
         Inventory.LoadState(
             _blindBoxLocalTestSavedInventoryCounts,
             _blindBoxLocalTestSavedEquippedItems,
@@ -646,6 +648,7 @@ public partial class GameData : Node
         EmitSignal(SignalName.ChipsChanged, Chips);
         EmitSignal(SignalName.BlindBoxStateChanged);
         EmitSignal(SignalName.RefreshmentStateChanged);
+        EmitSignal(SignalName.CollectionEventStateChanged, string.Empty);
         DiagnosticLog.Record("steam_mock_sandbox_reset");
         return true;
     }
@@ -892,6 +895,7 @@ public partial class GameData : Node
         _blindBoxLocalTestSavedInventoryCounts = Inventory.GetOwnedItemCounts();
         _blindBoxLocalTestSavedEquippedItems = Inventory.GetEquippedIdsByTypeName();
         _blindBoxLocalTestSavedNewItemIds = Inventory.GetNewItemIds().ToList();
+        _blindBoxLocalTestSavedCollectionEventState = CaptureCollectionEventSimulationSnapshot();
         _blindBoxLocalTestSavedRecoveredItemCounts = new Dictionary<int, int>(_recoveredItemCounts);
         _recoveredItemCounts.Clear();
         _blindBoxLocalTestSavedLuckyDealBuffState = new LuckyDealBuffState
@@ -940,6 +944,7 @@ public partial class GameData : Node
         PendingBlindBoxReward = null;
         Chips = _blindBoxLocalTestSavedChips;
         TotalPlaySeconds = _blindBoxLocalTestSavedTotalPlaySeconds;
+        RestoreCollectionEventSimulationSnapshot();
         Inventory.LoadState(
             _blindBoxLocalTestSavedInventoryCounts,
             _blindBoxLocalTestSavedEquippedItems,
@@ -964,6 +969,7 @@ public partial class GameData : Node
         _blindBoxLocalTestSavedInventoryCounts = new Dictionary<int, int>();
         _blindBoxLocalTestSavedEquippedItems = new Dictionary<string, int>();
         _blindBoxLocalTestSavedNewItemIds = new List<int>();
+        _blindBoxLocalTestSavedCollectionEventState = new SaveProfile();
         _blindBoxLocalTestSavedRecoveredItemCounts = new Dictionary<int, int>();
         _blindBoxLocalTestSavedLuckyDealBuffState = new LuckyDealBuffState();
         _blindBoxLocalTestSavedRefreshmentRuntimeState = new RefreshmentRuntimeState();
@@ -978,10 +984,36 @@ public partial class GameData : Node
         EmitSignal(SignalName.BlindBoxStateChanged);
         EmitSignal(SignalName.RefreshmentStateChanged);
         EmitSignal(SignalName.RecoveredItemsChanged);
+        EmitSignal(SignalName.CollectionEventStateChanged, string.Empty);
         if (synchronizeInventory)
             _platformInventoryService?.StartInventorySynchronization();
         GD.Print("[BlindBox] Left local test mode and restored the real local/Steam-backed state.");
         return true;
+    }
+
+    // Reuse the save-state loader, but keep this detached snapshot strictly in memory.
+    // It covers the whole celebration so reset/exit cannot leak a simulated graduation.
+    private SaveProfile CaptureCollectionEventSimulationSnapshot() => new()
+    {
+        CollectionEventRevealedItemIdsByEvent = _collectionEventRevealedItemIdsByEvent
+            .ToDictionary(pair => pair.Key, pair => pair.Value.ToList(), StringComparer.Ordinal),
+        CollectionEventVictoryRewardClaimedEventIds = _collectionEventVictoryRewardClaimedEventIds.ToList(),
+        CollectionEventVictoryCompletedAtUnixSecondsByEvent =
+            new Dictionary<string, long>(_collectionEventVictoryCompletedAtUnixSecondsByEvent, StringComparer.Ordinal),
+        CollectionEventFirstDogCallToActionShownEventIds = _collectionEventFirstDogCallToActionShownEventIds.ToList(),
+        CollectionEventPendingFirstDogItemIdsByEvent =
+            new Dictionary<string, int>(_collectionEventPendingFirstDogItemIdsByEvent, StringComparer.Ordinal),
+        WishlistCallToActionLastShownAtUnixSeconds = WishlistCallToActionLastShownAtUnixSeconds,
+        WishlistExitCallToActionSuppressed = WishlistExitCallToActionSuppressed,
+        WishlistCallToActionPageOpened = WishlistCallToActionPageOpened,
+    };
+
+    private void RestoreCollectionEventSimulationSnapshot()
+    {
+        LoadCollectionEventState(_blindBoxLocalTestSavedCollectionEventState);
+        // Disk loads reset this session-only cooldown, but leaving a sandbox must restore it.
+        WishlistCallToActionLastShownAtUnixSeconds =
+            _blindBoxLocalTestSavedCollectionEventState.WishlistCallToActionLastShownAtUnixSeconds;
     }
 
     private void MaintainBlindBoxLocalTestPresentation()
@@ -3238,11 +3270,8 @@ public partial class GameData : Node
     {
         if (string.IsNullOrWhiteSpace(eventId) || itemIds == null)
             return false;
-#if DEBUG
-        if (_blindBoxLocalTestMode || _steamMockSimulationActive)
-            return false;
-#endif
-
+        // Mock/local tests must advance the real reveal state machine. Save helpers
+        // already suppress writes, and the sandbox restores this state on reset/exit.
         var normalizedEventId = eventId.Trim();
         if (!_collectionEventRevealedItemIdsByEvent.TryGetValue(normalizedEventId, out var revealedIds))
         {

@@ -31,6 +31,7 @@ public partial class CollectionVictoryRewardSmoke : Node
             VerifyCelebrationReward();
             VerifyDemoGraduationMigration();
             VerifyGraduationPageRewards();
+            await VerifyMockCollectionCompletion();
             VerifyFirstDogNoticeIndependentOfWishlist();
             await VerifySixthBoxProgressReminder();
             GD.Print("[NewOutfitSmoke] PASS: new/duplicate outfits, old saves, platform sync, settings, reward sources.");
