@@ -54,6 +54,9 @@ public sealed class SaveProfile
     public bool WishlistExitCallToActionSuppressed { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool WishlistCallToActionPageOpened { get; set; }
+    // Omitted when false so saves signed before purchase prompts remain verifiable.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PurchaseCallToActionVisited { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? LinkTreeRewardLedgerInitialized { get; set; } = true;
     public BlindBoxRuntimeState BlindBoxRuntimeState { get; set; } = new();

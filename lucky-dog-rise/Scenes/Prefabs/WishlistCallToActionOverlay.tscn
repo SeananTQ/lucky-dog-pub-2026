@@ -62,7 +62,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_fonts/font = SubResource("font_title")
 theme_override_font_sizes/font_size = 22
-text = "喜欢这只小狗吗？"
+text = "WishlistCallToAction_Title"
 horizontal_alignment = 1
 
 [node name="BodySpace" type="Control" parent="OverlayPanel/Margin/Content"]
@@ -131,7 +131,7 @@ theme_override_constants/shadow_offset_y = 0
 theme_override_constants/shadow_outline_size = 0
 theme_override_fonts/font = SubResource("font_title")
 theme_override_font_sizes/font_size = 14
-text = "CollectionEvent_WishlistShyRequest"
+text = "PurchaseCallToAction_Message"
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -173,7 +173,7 @@ theme_override_constants/separation = 10
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "加入愿望单"
+text = "PurchaseCallToAction_StoreButton"
 
 [node name="SecondaryButton" type="Button" parent="OverlayPanel/Margin/Content/ButtonColumn"]
 custom_minimum_size = Vector2(0, 40)
@@ -187,7 +187,7 @@ theme_override_colors/font_pressed_color = Color(0.78, 0.84, 0.86, 1)
 theme_override_colors/font_focus_color = Color(0.9, 0.94, 0.95, 1)
 theme_override_font_sizes/font_size = 16
 flat = true
-text = "稍后再说"
+text = "Common_ReturnToGame"
 
 [node name="BottomSpacer" type="Control" parent="OverlayPanel/Margin/Content"]
 layout_mode = 2
@@ -210,7 +210,7 @@ theme_override_colors/font_pressed_color = Color(0.76, 0.82, 0.84, 0.95)
 theme_override_colors/font_focus_color = Color(0.82, 0.87, 0.88, 1)
 theme_override_font_sizes/font_size = 11
 theme_override_constants/outline_size = 0
-text = "以后退出时不再提醒"
+text = "WishlistCallToAction_SuppressExitReminder"
 alignment = 2
 autowrap_mode = 3
 

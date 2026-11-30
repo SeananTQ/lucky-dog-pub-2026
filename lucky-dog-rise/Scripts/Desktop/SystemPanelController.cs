@@ -741,7 +741,7 @@ public partial class SystemPanelController : CanvasLayer
         _replayFirstUseGuidanceOnStartupToggle.Toggled += SettingsManager.SaveReplayFirstUseGuidanceOnStartup;
         wishlistPageOpenedDebugRow.Visible = BuildCapabilities.CollectionEvents;
         _wishlistPageOpenedDebugToggle.Toggled += opened =>
-            _gameData?.SetWishlistCallToActionPageOpened(opened);
+            _gameData?.SetPurchaseCallToActionVisited(opened);
         RefreshWishlistPageOpenedDebugToggle();
         _disableGlobalMouseListeningToggle.SetPressedNoSignal(false);
         _disableGlobalMouseListeningToggle.Toggled += disabled =>
@@ -1459,8 +1459,7 @@ public partial class SystemPanelController : CanvasLayer
     public bool TryShowWishlistCallToActionForExit()
     {
         if (!BuildCapabilities.CollectionEvents
-            || _gameData == null
-            || _gameData.WishlistCallToActionPageOpened)
+            || _gameData == null)
             return false;
         if (_wishlistCallToActionOverlay.Visible)
             return _wishlistCallToActionReason == WishlistCallToActionReason.Exit;
@@ -1588,7 +1587,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         if (_gameData == null || reason == WishlistCallToActionReason.None)
             return;
-        if (_gameData.WishlistCallToActionPageOpened)
+        if (reason != WishlistCallToActionReason.Exit && _gameData.PurchaseCallToActionVisited)
             return;
         if (_wishlistCallToActionOverlay.Visible)
             return;
@@ -1621,11 +1620,17 @@ public partial class SystemPanelController : CanvasLayer
         _wishlistCallToActionReason = WishlistCallToActionReason.None;
         if (reason == WishlistCallToActionReason.Exit && suppressFutureExitPrompts)
             _gameData?.SetWishlistExitCallToActionSuppressed(true);
-        if (openWishlist
-            && WishlistCallToAction.OpenConfiguredUrl("dialog") == Error.Ok)
-            _gameData?.SetWishlistCallToActionPageOpened(true);
+        if (openWishlist)
+        {
+            var result = WishlistCallToAction.OpenConfiguredUrl("dialog", StoreCallToActionPurpose.Purchase);
+            if (reason != WishlistCallToActionReason.Exit)
+                _gameData?.BeginStoreVisit(StoreCallToActionPurpose.Purchase, result);
+        }
         if (reason == WishlistCallToActionReason.Exit)
+        {
+            _gameData?.ClearPendingStoreVisits();
             EmitSignal(SignalName.QuitAfterWishlistRequested);
+        }
     }
 
     private void OnChipsChangedForGlobalInputLabel(int _)
@@ -1803,10 +1808,12 @@ public partial class SystemPanelController : CanvasLayer
 
     public void OnGlobalMousePressed(Vector2I screenPosition, bool clickedOutsideInteractiveContent)
     {
-        if (!clickedOutsideInteractiveContent || !HasLinkTreeRewardsAwaitingExternalClick())
+        if (!clickedOutsideInteractiveContent)
             return;
 
-        MarkOpenedLinkTreeRewardsReadyToClaim();
+        _gameData?.CompleteStoreVisitsAfterExternalClick();
+        if (HasLinkTreeRewardsAwaitingExternalClick())
+            MarkOpenedLinkTreeRewardsReadyToClaim();
     }
 
     private bool HasLinkTreeRewardsAwaitingExternalClick()
@@ -4260,7 +4267,7 @@ public partial class SystemPanelController : CanvasLayer
     private void RefreshWishlistPageOpenedDebugToggle()
     {
         _wishlistPageOpenedDebugToggle?.SetPressedNoSignal(
-            _gameData?.WishlistCallToActionPageOpened ?? false);
+            _gameData?.PurchaseCallToActionVisited ?? false);
     }
 
     private void ResetSettingsToDefaults()

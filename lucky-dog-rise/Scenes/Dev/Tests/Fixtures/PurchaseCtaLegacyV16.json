@@ -1,0 +1,97 @@
+{
+  "Version": 16,
+  "IntegrityVersion": 16,
+  "IntegrityTag": "475D55C918084E88FE56631AEFEBB948DC0BFED35A32AD13B803E14A4833197A",
+  "OwnerProvider": "dev",
+  "OwnerAccountId": "new-outfit-smoke",
+  "Chips": 50000,
+  "TotalPlaySeconds": 0,
+  "OwnedItemIds": [
+    1001,
+    2001,
+    4001,
+    4002,
+    4003,
+    4004,
+    4005,
+    4006,
+    6001,
+    7004,
+    10001,
+    11001,
+    11002
+  ],
+  "OwnedItemCounts": {
+    "1001": 1,
+    "2001": 1,
+    "4001": 1,
+    "4002": 1,
+    "4003": 1,
+    "4004": 1,
+    "4005": 1,
+    "4006": 1,
+    "6001": 1,
+    "7004": 1,
+    "10001": 1,
+    "11001": 1,
+    "11002": 1
+  },
+  "EquippedItemIdsByType": {
+    "Arm": 4003,
+    "Background": 7004,
+    "CardBack": 10001,
+    "CardFace": 11002,
+    "Dog": 1001,
+    "Table": 6001
+  },
+  "NewItemIds": [],
+  "AppliedLinkTreeRewardIds": [],
+  "CollectionEventRevealedItemIdsByEvent": {
+    "existing-collection": [
+      2001
+    ]
+  },
+  "CollectionEventVictoryRewardClaimedEventIds": [
+    "existing-collection"
+  ],
+  "CollectionEventVictoryCompletedAtUnixSecondsByEvent": {
+    "existing-collection": 1700000000
+  },
+  "CollectionEventFirstDogCallToActionShownEventIds": [
+    "existing-collection"
+  ],
+  "CollectionEventPendingFirstDogItemIdsByEvent": {
+    "pending-baseline": 1008
+  },
+  "WishlistExitCallToActionSuppressed": true,
+  "WishlistCallToActionPageOpened": true,
+  "LinkTreeRewardLedgerInitialized": true,
+  "BlindBoxRuntimeState": {
+    "SequenceIndex": 0,
+    "LastClaimSeconds": 0,
+    "PendingPreparation": null,
+    "PreparedReward": null,
+    "LockedPresentation": null,
+    "GeneratorActivation": {
+      "ActivatedAtTotalPlaySecondsByGenerator": {},
+      "PendingActivation": null,
+      "DeferredReward": null
+    }
+  },
+  "PendingBlindBoxReward": null,
+  "LuckyDealBuffState": {
+    "RemainingHands": 0,
+    "TriggerChance": 0,
+    "LuckyDealMode": 1
+  },
+  "RefreshmentRuntimeState": {
+    "CurrentItemId": 0,
+    "Status": 0,
+    "BuffSourceItemId": 0,
+    "BuffTotalHands": 0,
+    "IsReadyToUse": false,
+    "IsBuffActive": false
+  },
+  "CreatedAt": "2026-11-29T17:05:05.8742054\u002B00:00",
+  "UpdatedAt": "2026-11-29T17:05:14.2163896\u002B00:00"
+}

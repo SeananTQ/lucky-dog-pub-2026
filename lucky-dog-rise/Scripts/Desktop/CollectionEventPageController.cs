@@ -127,7 +127,7 @@ public partial class CollectionEventPageController : VBoxContainer
         _grandPrizeCenter.ClaimRequested += RequestVictoryRewardClaim;
         _grandPrizeRight.ClaimRequested += RequestVictoryRewardClaim;
         _wishlistCallToActionBannerButton.Pressed += OpenWishlistCallToAction;
-        _wishlistCallToActionButton.Pressed += OpenWishlistCallToAction;
+        _wishlistCallToActionButton.Pressed += OpenPurchaseCallToAction;
         _wishlistShareButton.Pressed += OnWishlistSharePressed;
         _backToTopButton.Pressed += () => BackToTopRequested?.Invoke();
         _debugToolsModule.Visible = OS.IsDebugBuild();
@@ -281,7 +281,7 @@ public partial class CollectionEventPageController : VBoxContainer
             "font_size",
             WishlistCallToAction.GetShyRequestFontSize(L10n.CurrentLocale));
         _wishlistCallToActionMessage.Text = L10n.Tr(L10nKey.CollectionEvent_WishlistShyRequest);
-        _wishlistCallToActionButton.Text = L10n.Tr(L10nKey.CollectionEvent_WishlistButton);
+        _wishlistCallToActionButton.Text = L10n.Tr(L10nKey.PurchaseCallToAction_StoreButton);
         _wishlistShareButton.Text = L10n.Tr(_screenshotResultKey ?? L10nKey.CollectionEvent_SaveScreenshot);
         _roadmapBody.Text = FormatRoadmapBody(L10n.Tr(L10nKey.CollectionEvent_RoadmapBody));
         _backToTopButton.Text = L10n.Tr(L10nKey.CollectionEvent_BackToTop);
@@ -352,8 +352,14 @@ public partial class CollectionEventPageController : VBoxContainer
 
     private void OpenWishlistCallToAction()
     {
-        if (WishlistCallToAction.OpenConfiguredUrl("collection_page") == Error.Ok)
-            _gameData?.SetWishlistCallToActionPageOpened(true);
+        _gameData?.BeginStoreVisit(StoreCallToActionPurpose.Wishlist,
+            WishlistCallToAction.OpenConfiguredUrl("collection_bubble"));
+    }
+
+    private void OpenPurchaseCallToAction()
+    {
+        _gameData?.BeginStoreVisit(StoreCallToActionPurpose.Purchase,
+            WishlistCallToAction.OpenConfiguredUrl("collection_button", StoreCallToActionPurpose.Purchase));
     }
 
     private async void OnWishlistSharePressed()

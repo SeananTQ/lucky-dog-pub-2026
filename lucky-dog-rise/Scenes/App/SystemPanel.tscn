@@ -1183,13 +1183,13 @@ tooltip_text = "只复位当前隔离 Demo 调试存档中的试玩流程；不�
 
 [node name="WishlistPageOpenedDebugRow" type="HBoxContainer" parent="Panel/RootVBox/Scroll/ContentVBox/DebugContent"]
 layout_mode = 2
-tooltip_text = "对应当前账号的持久记录。开启后禁止三个主动愿望单弹窗；关闭可清除记录并继续测试。"
+tooltip_text = "对应当前账号的购买引导访问记录。开启后停止毕业后的自动购买提示；退出提醒由不再提示选项控制。旧愿望单记录独立保留。"
 
 [node name="WishlistPageOpenedDebugLabel" type="Label" parent="Panel/RootVBox/Scroll/ContentVBox/DebugContent/WishlistPageOpenedDebugRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 14
-text = "已打开愿望单页面"
+text = "已完成购买引导访问"
 
 [node name="WishlistPageOpenedDebugToggle" type="CheckButton" parent="Panel/RootVBox/Scroll/ContentVBox/DebugContent/WishlistPageOpenedDebugRow"]
 layout_mode = 2

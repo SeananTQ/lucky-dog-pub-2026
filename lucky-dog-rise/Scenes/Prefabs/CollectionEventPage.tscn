@@ -480,7 +480,7 @@ anchor_right = 1.0
 offset_top = 116.0
 offset_bottom = 160.0
 grow_horizontal = 2
-text = "CollectionEvent_WishlistButton"
+text = "PurchaseCallToAction_StoreButton"
 
 [node name="ShareButton" type="Button" parent="WishlistCallToActionModule"]
 visible = false

@@ -102,6 +102,7 @@ internal static class SaveIntegrity
                 profile.WishlistCallToActionLastShownAtUnixSeconds),
             WishlistExitCallToActionSuppressed = profile.WishlistExitCallToActionSuppressed,
             WishlistCallToActionPageOpened = profile.WishlistCallToActionPageOpened,
+            PurchaseCallToActionVisited = profile.PurchaseCallToActionVisited,
             LinkTreeRewardLedgerInitialized = profile.LinkTreeRewardLedgerInitialized ?? false,
             BlindBoxRuntimeState = CanonicalizeRuntimeState(profile.BlindBoxRuntimeState),
             PendingBlindBoxReward = CanonicalizePendingReward(profile.PendingBlindBoxReward),

@@ -89,13 +89,13 @@ public partial class WishlistCallToActionOverlayController : Control
         _message.AddThemeFontSizeOverride(
             "font_size",
             WishlistCallToAction.GetShyRequestFontSize(L10n.CurrentLocale));
-        _message.Text = L10n.Tr(L10nKey.CollectionEvent_WishlistShyRequest);
+        _message.Text = L10n.Tr(L10nKey.PurchaseCallToAction_Message);
         _primaryButton.Text = _isExitPrompt
-            ? L10n.Tr(L10nKey.WishlistCallToAction_ExitAndOpenSteamButton)
-            : L10n.Tr(L10nKey.CollectionEvent_WishlistButton);
+            ? L10n.Tr(L10nKey.PurchaseCallToAction_ExitAndOpenStoreButton)
+            : L10n.Tr(L10nKey.PurchaseCallToAction_StoreButton);
         _secondaryButton.Text = _isExitPrompt
             ? L10n.Tr(L10nKey.WishlistCallToAction_ExitGameButton)
-            : "稍后再说";
+            : L10n.Tr(L10nKey.Common_ReturnToGame);
         _suppressExitCheckBox.Text = L10n.Tr(L10nKey.WishlistCallToAction_SuppressExitReminder);
     }
 }

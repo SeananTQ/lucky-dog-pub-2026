@@ -32,8 +32,9 @@ public partial class CollectionVictoryRewardSmoke : Node
             VerifyDemoGraduationMigration();
             VerifyGraduationPageRewards();
             await VerifyMockCollectionCompletion();
-            VerifyFirstDogNoticeIndependentOfWishlist();
+            VerifyFirstDogNoticeIndependentOfStoreVisits();
             await VerifySixthBoxProgressReminder();
+            await VerifyPurchaseCallToAction();
             GD.Print("[NewOutfitSmoke] PASS: new/duplicate outfits, old saves, platform sync, settings, reward sources.");
             GetTree().Quit();
         }
@@ -222,7 +223,7 @@ public partial class CollectionVictoryRewardSmoke : Node
         GD.Print("[CollectionVictorySmoke] Forced cap/bottle equipment, both preference values, duplicates and invalid claims: PASS.");
     }
 
-    private void VerifyFirstDogNoticeIndependentOfWishlist()
+    private void VerifyFirstDogNoticeIndependentOfStoreVisits()
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         const string eventId = "demo-next-fest-2026";
@@ -253,12 +254,14 @@ public partial class CollectionVictoryRewardSmoke : Node
                     data.SetWishlistExitCallToActionSuppressed(true);
                     data.MarkWishlistCallToActionShown();
                     data.SetWishlistCallToActionPageOpened(openedBeforeReward);
+                    data.SetPurchaseCallToActionVisited(openedBeforeReward);
                     Require(!panel.TryHandleCollectionEventBlindBoxReward(2003, dogId, false),
                         "Duplicate ownership must not queue a first-dog notice.");
                     Require(panel.TryHandleCollectionEventBlindBoxReward(2003, dogId, true)
                         && panel.HasPendingCollectionEventFirstDogCallToAction(),
-                        "Wishlist state must not block the first-dog celebration notice.");
+                        "Store visit state must not block the first-dog celebration notice.");
                     data.SetWishlistCallToActionPageOpened(true);
+                    data.SetPurchaseCallToActionVisited(true);
                     Require(data.GetPendingCollectionEventFirstDogItemId(eventId) == dogId
                         && panel.HasPendingCollectionEventFirstDogCallToAction(),
                         "Opening the store must preserve the pending celebration notice.");
@@ -267,13 +270,15 @@ public partial class CollectionVictoryRewardSmoke : Node
                     profile.OwnedItemCounts[dogId] = 1;
                     profile.CollectionEventPendingFirstDogItemIdsByEvent = new() { [eventId] = dogId };
                     profile.WishlistCallToActionPageOpened = true;
+                    profile.PurchaseCallToActionVisited = true;
+                    profile.WishlistExitCallToActionSuppressed = true;
                     profile = SaveManager.CreateNormalizedDetachedSnapshotForTesting(
                         JsonSerializer.Deserialize<SaveProfile>(JsonSerializer.Serialize(profile))!);
                     typeof(GameData).GetMethod("LoadCollectionEventState", flags)!
                         .Invoke(data, new object[] { profile });
                     Require(panel.HasPendingCollectionEventFirstDogCallToAction()
                         && !panel.TryShowWishlistCallToActionForExit(),
-                        "Restored celebration must remain pending while wishlist requests stay suppressed.");
+                        "Restored celebration must remain pending while the saved exit preference suppresses exit prompts.");
                     panel.AcknowledgeFirstDogProgressNotice();
                     Require(!panel.HasPendingCollectionEventFirstDogCallToAction()
                         && !panel.TryHandleCollectionEventBlindBoxReward(2003, dogId, true),
@@ -290,7 +295,7 @@ public partial class CollectionVictoryRewardSmoke : Node
         {
             BuildInfo.ConfigureDebugGameplayChannel(previousChannel);
         }
-        GD.Print("[CollectionFirstDogSmoke] Wishlist before/after reward, pending recovery and one-time acknowledgement: PASS.");
+        GD.Print("[CollectionFirstDogSmoke] Store visits before/after reward, pending recovery and one-time acknowledgement: PASS.");
     }
 
     private async Task VerifySixthBoxProgressReminder()

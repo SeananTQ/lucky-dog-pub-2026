@@ -102,6 +102,9 @@ public partial class CollectionVictoryRewardSmoke
                     Require(claimed == 1, "Claimed nameplate must not grant twice.");
                     data.SetWishlistExitCallToActionSuppressed(false);
                     data.SetWishlistCallToActionPageOpened(false);
+                    data.BeginStoreVisit(StoreCallToActionPurpose.Purchase, Error.Ok);
+                    data.CompleteStoreVisitsAfterExternalClick();
+                    Require(data.PurchaseCallToActionVisited, "Purchase visits must work inside the sandbox.");
                     Require(File.ReadAllBytes(SaveManager.AbsoluteSavePath).SequenceEqual(diskBefore),
                         "Mock graduation must never write the real profile.");
 
@@ -114,6 +117,7 @@ public partial class CollectionVictoryRewardSmoke
                             && data.GetOrCreateCollectionEventVictoryCompletedAtUnixSeconds(baselineEvent) == 1700000000
                             && data.GetPendingCollectionEventFirstDogItemId("pending-baseline") == 1008
                             && data.WishlistCallToActionPageOpened && data.WishlistExitCallToActionSuppressed
+                            && !data.PurchaseCallToActionVisited
                             && data.WishlistCallToActionLastShownAtUnixSeconds == baselineCooldown
                             && inventoryBefore.OrderBy(x => x.Key).SequenceEqual(data.Inventory.GetOwnedItemCounts().OrderBy(x => x.Key))
                             && !page.IsVictoryRewardClaimed() && claimButton.Disabled,
@@ -162,6 +166,7 @@ public partial class CollectionVictoryRewardSmoke
                     Require(saved.CollectionEventVictoryRewardClaimedEventIds!.SequenceEqual([baselineEvent])
                         && saved.CollectionEventRevealedItemIdsByEvent!.Count == 1
                         && saved.CollectionEventFirstDogCallToActionShownEventIds!.SequenceEqual([baselineEvent])
+                        && !saved.PurchaseCallToActionVisited
                         && !saved.OwnedItemCounts.ContainsKey(2035) && !saved.OwnedItemCounts.ContainsKey(13001),
                         "A later real save must not leak sandbox graduation state or rewards.");
                 }

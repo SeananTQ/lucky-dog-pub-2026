@@ -122,6 +122,9 @@ public partial class GameData : Node
     public long WishlistCallToActionLastShownAtUnixSeconds { get; private set; }
     public bool WishlistExitCallToActionSuppressed { get; private set; }
     public bool WishlistCallToActionPageOpened { get; private set; }
+    public bool PurchaseCallToActionVisited { get; private set; }
+    private bool _wishlistVisitAwaitingExternalClick;
+    private bool _purchaseVisitAwaitingExternalClick;
     private Dictionary<int, int> _recoveredItemCounts = new();
     private Dictionary<int, int> _expectedPlatformItemIncreaseCounts = new();
     public bool LinkTreeRewardLedgerInitialized { get; private set; } = true;
@@ -896,6 +899,7 @@ public partial class GameData : Node
         _blindBoxLocalTestSavedEquippedItems = Inventory.GetEquippedIdsByTypeName();
         _blindBoxLocalTestSavedNewItemIds = Inventory.GetNewItemIds().ToList();
         _blindBoxLocalTestSavedCollectionEventState = CaptureCollectionEventSimulationSnapshot();
+        ClearPendingStoreVisits();
         _blindBoxLocalTestSavedRecoveredItemCounts = new Dictionary<int, int>(_recoveredItemCounts);
         _recoveredItemCounts.Clear();
         _blindBoxLocalTestSavedLuckyDealBuffState = new LuckyDealBuffState
@@ -1006,6 +1010,7 @@ public partial class GameData : Node
         WishlistCallToActionLastShownAtUnixSeconds = WishlistCallToActionLastShownAtUnixSeconds,
         WishlistExitCallToActionSuppressed = WishlistExitCallToActionSuppressed,
         WishlistCallToActionPageOpened = WishlistCallToActionPageOpened,
+        PurchaseCallToActionVisited = PurchaseCallToActionVisited,
     };
 
     private void RestoreCollectionEventSimulationSnapshot()
@@ -3013,6 +3018,8 @@ public partial class GameData : Node
         WishlistCallToActionLastShownAtUnixSeconds = 0;
         WishlistExitCallToActionSuppressed = false;
         WishlistCallToActionPageOpened = false;
+        PurchaseCallToActionVisited = false;
+        ClearPendingStoreVisits();
         Progression.Reset();
         EmitSignal(SignalName.ChipsChanged, Chips);
         EmitSignal(SignalName.BlindBoxStateChanged);
@@ -3130,6 +3137,8 @@ public partial class GameData : Node
         WishlistCallToActionLastShownAtUnixSeconds = 0;
         WishlistExitCallToActionSuppressed = false;
         WishlistCallToActionPageOpened = false;
+        PurchaseCallToActionVisited = false;
+        ClearPendingStoreVisits();
         Inventory.LoadState(
             defaults.OwnedItemCounts,
             defaults.EquippedItemIdsByType,
@@ -3432,6 +3441,43 @@ public partial class GameData : Node
         SaveImmediatelyIfUsingLocalSave();
     }
 
+    public void BeginStoreVisit(StoreCallToActionPurpose purpose, Error openResult)
+    {
+        // Like LinkTree: opening alone is not a visit; wait for an external click.
+        if (openResult != Error.Ok)
+            return;
+        if (purpose == StoreCallToActionPurpose.Purchase)
+            _purchaseVisitAwaitingExternalClick = !PurchaseCallToActionVisited;
+        else
+            _wishlistVisitAwaitingExternalClick = !WishlistCallToActionPageOpened;
+    }
+
+    public void CompleteStoreVisitsAfterExternalClick()
+    {
+        var wishlist = _wishlistVisitAwaitingExternalClick;
+        var purchase = _purchaseVisitAwaitingExternalClick;
+        ClearPendingStoreVisits();
+        if (wishlist)
+            SetWishlistCallToActionPageOpened(true);
+        if (purchase)
+            SetPurchaseCallToActionVisited(true);
+    }
+
+    public void ClearPendingStoreVisits()
+    {
+        _wishlistVisitAwaitingExternalClick = false;
+        _purchaseVisitAwaitingExternalClick = false;
+    }
+
+    public void SetPurchaseCallToActionVisited(bool visited)
+    {
+        _purchaseVisitAwaitingExternalClick = false;
+        if (PurchaseCallToActionVisited == visited)
+            return;
+        PurchaseCallToActionVisited = visited;
+        SaveImmediatelyIfUsingLocalSave();
+    }
+
     private void ClampRecoveredItemsToInventory()
     {
         var changed = false;
@@ -3545,6 +3591,7 @@ public partial class GameData : Node
                         .ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal),
             WishlistExitCallToActionSuppressed = WishlistExitCallToActionSuppressed,
             WishlistCallToActionPageOpened = WishlistCallToActionPageOpened,
+            PurchaseCallToActionVisited = PurchaseCallToActionVisited,
             LinkTreeRewardLedgerInitialized = LinkTreeRewardLedgerInitialized,
             BlindBoxRuntimeState = _blindBoxRuntimeState,
             PendingBlindBoxReward = PendingBlindBoxReward,
@@ -3654,6 +3701,8 @@ public partial class GameData : Node
         WishlistCallToActionLastShownAtUnixSeconds = 0;
         WishlistExitCallToActionSuppressed = profile.WishlistExitCallToActionSuppressed;
         WishlistCallToActionPageOpened = profile.WishlistCallToActionPageOpened;
+        PurchaseCallToActionVisited = profile.PurchaseCallToActionVisited;
+        ClearPendingStoreVisits();
     }
 
     private void LoadLuckyDealBuffState(SaveProfile profile)
