@@ -239,6 +239,8 @@ public static class BuildCapabilities
     public static bool LinkTree => !BuildInfo.IsRecording;
     public static bool LocalLinkTreeRewards => IsDemoRuntime;
     public static bool SteamInventory => !IsDemoRuntime && !BuildInfo.IsRecording;
+    // A storefront preview is separate from permission to start room services.
+    public static bool DemoRoomPreview => IsDemoRuntime && !BuildInfo.IsRecording;
     public static bool SteamRooms
     {
         get

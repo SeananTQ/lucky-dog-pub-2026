@@ -1,4 +1,5 @@
 [gd_scene format=3]
+[ext_resource type="PackedScene" path="res://Scenes/Shared/RoomEntryLobby.tscn" id="entry_lobby"]
 [ext_resource type="Script" path="res://Scripts/Rooms/Presentation/InGameRoomPreview.cs" id="script"]
 [ext_resource type="Script" path="res://Scripts/Rooms/Presentation/Poker/RoomPokerLobbyView.cs" id="poker_lobby"]
 [ext_resource type="PackedScene" path="res://Scenes/Rooms/InGameRoomDirectoryRow.tscn" id="row"]
@@ -107,128 +108,8 @@ auto_translate_mode = 2
 autowrap_mode = 3
 text = "Rooms_Leave"
 
-[node name="Lobby" type="VBoxContainer" parent="."]
+[node name="Lobby" parent="." instance=ExtResource("entry_lobby")]
 layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Display" type="VBoxContainer" parent="Lobby"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="Lobby/Display"]
-layout_mode = 2
-text = "Rooms_DisplayTitle"
-autowrap_mode = 3
-label_settings = ExtResource("group_title")
-
-[node name="Mode" type="OptionButton" parent="Lobby/Display"]
-layout_mode = 2
-size_flags_horizontal = 3
-fit_to_longest_item = false
-auto_translate_mode = 2
-
-[node name="Description" type="Label" parent="Lobby/Display"]
-layout_mode = 2
-auto_translate_mode = 2
-autowrap_mode = 3
-label_settings = ExtResource("helper_label")
-
-[node name="Locked" type="Label" parent="Lobby/Display"]
-visible = false
-layout_mode = 2
-auto_translate_mode = 2
-autowrap_mode = 3
-label_settings = ExtResource("helper_label")
-
-[node name="CreateRow" type="VBoxContainer" parent="Lobby"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Name" type="LineEdit" parent="Lobby/CreateRow"]
-auto_translate_mode = 2
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-size_flags_horizontal = 3
-max_length = 40
-placeholder_text = "Rooms_Name"
-
-[node name="Action" type="MarginContainer" parent="Lobby/CreateRow"]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 8
-
-[node name="Create" type="Button" parent="Lobby/CreateRow/Action"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"CapsuleButton"
-text = "Rooms_Create"
-autowrap_mode = 3
-
-
-[node name="JoinRow" type="HBoxContainer" parent="Lobby"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Code" type="LineEdit" parent="Lobby/JoinRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-size_flags_horizontal = 3
-max_length = 32
-placeholder_text = "Rooms_Code"
-
-[node name="JoinAction" type="MarginContainer" parent="Lobby"]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_right = 8
-
-[node name="Join" type="Button" parent="Lobby/JoinAction"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"CapsuleButton"
-auto_translate_mode = 2
-text = "Rooms_Random"
-autowrap_mode = 3
-
-
-[node name="Divider" type="HSeparator" parent="Lobby"]
-layout_mode = 2
-
-
-[node name="Header" type="HBoxContainer" parent="Lobby"]
-layout_mode = 2
-
-
-[node name="Title" type="Label" parent="Lobby/Header"]
-layout_mode = 2
-text = "Rooms_DirectoryTitle"
-autowrap_mode = 3
-size_flags_horizontal = 3
-label_settings = ExtResource("group_title")
-
-[node name="Refresh" type="Button" parent="Lobby/Header"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"CapsuleButton"
-text = "Rooms_Refresh"
-
-
-[node name="Empty" type="Label" parent="Lobby"]
-layout_mode = 2
-text = "Rooms_Empty"
-autowrap_mode = 3
-label_settings = ExtResource("helper_label")
-
-
-[node name="RoomList" type="VBoxContainer" parent="Lobby"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Return" type="Button" parent="Lobby"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 36)
-theme_type_variation = &"CapsuleButton"
-text = "Rooms_Return"
-visible = false
 
 [node name="Room" type="VBoxContainer" parent="."]
 layout_mode = 2

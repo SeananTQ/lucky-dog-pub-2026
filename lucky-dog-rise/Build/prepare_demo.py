@@ -6,32 +6,7 @@ import shutil
 from pathlib import Path
 
 
-ROOM_ICONS = ('TabIcon_Room.svg', 'Icon_RoomGame.svg', 'Icon_RoomChat.svg')
-
-
-def strip_room_panel(content):
-    """Remove the room-only scene branches from the disposable Demo copy."""
-    roots = ('Panel/RootVBox/TitleRow/RoomTab',
-             'Panel/RootVBox/Scroll/ContentVBox/RoomContent')
-
-    def keep_node(match):
-        block = match.group(0)
-        name = re.search(r'\bname="([^"]+)"', block).group(1)
-        parent = re.search(r'\bparent="([^"]+)"', block)
-        path = (parent.group(1) + '/' if parent else '') + name
-        return '' if any(path == root or path.startswith(root + '/') for root in roots) else block
-
-    content = re.sub(r'^\[node [^\n]*\][\s\S]*?(?=^\[|\Z)', keep_node, content, flags=re.M)
-    for icon in ROOM_ICONS:
-        pattern = (r'^\[ext_resource [^\n]*path="res://Assets/UI/Icon/' + re.escape(icon)
-                   + r'"[^\n]*id="([^"]+)"\]\r?\n')
-        match = re.search(pattern, content, re.M)
-        if match:
-            resource_id = match.group(1)
-            content = re.sub(pattern, '', content, flags=re.M)
-            if f'ExtResource("{resource_id}")' in content:
-                raise ValueError(f'SystemPanel: room icon remains referenced: {icon}')
-    return content
+ROOM_ICONS = ('Icon_RoomGame.svg', 'Icon_RoomChat.svg')
 
 
 def prepare(source, output):
@@ -128,9 +103,6 @@ def prepare(source, output):
             if file.is_relative_to(source / 'Scenes/Rooms'):
                 continue
             content = file.read_text(encoding='utf-8-sig')
-            if file == source / 'Scenes/App/SystemPanel.tscn':
-                content = strip_room_panel(content)
-                scene_edits[file.relative_to(source).as_posix()] = content
             for path in re.findall(r'path="res://([^"\n]+)"', content):
                 if path in removed_set:
                     pattern = r'^\[ext_resource type="Texture2D"[^\n]*path="res://' + re.escape(path) + r'"[^\n]*id="([^"]+)"\]\r?\n'
@@ -162,6 +134,13 @@ def prepare(source, output):
         return ignored
 
     shutil.copytree(source, output, ignore=ignore_demo_content, dirs_exist_ok=True)
+    # Demo reuses lobby labels, never the room controller, transport or live scenes.
+    for file in (source / 'Scenes/Rooms').glob('InGameRoomText.*'):
+        if file.suffix not in ('.csv', '.import', '.translation'):
+            continue
+        target = output / 'Scenes/Rooms' / file.name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(file, target)
     for rel in removed:
         (output / rel).unlink(missing_ok=True)
         (output / (rel + '.import')).unlink(missing_ok=True)

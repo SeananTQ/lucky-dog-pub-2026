@@ -96,11 +96,17 @@ class DemoPruningTests(unittest.TestCase):
                     'Scripts/Rooms/Transport/RoomTransport.cs',
                     'Scripts/Rooms/Presentation/InGameRoomPreview.cs',
                     'Scenes/Rooms/InGameRoomPage.tscn',
-                    'Scenes/Rooms/InGameRoomText.en.translation')
+                    'Scenes/Rooms/OtherText.en.translation')
         retained = ('Scripts/Desktop/SettingsManager.cs',
                     'Scripts/RoomsHelper.cs',
                     'Scripts/Other/Rooms/Unrelated.cs',
-                    'Scenes/Other/Rooms/Unrelated.tscn')
+                    'Scenes/Other/Rooms/Unrelated.tscn',
+                    'Scenes/Shared/RoomEntryLobby.tscn',
+                    'Scripts/Desktop/DemoRoomPreviewController.cs',
+                    'Scripts/Desktop/RoomUiText.cs',
+                    'Scenes/Rooms/InGameRoomText.en.translation',
+                    'Scenes/Rooms/InGameRoomText.csv',
+                    'Scenes/Rooms/InGameRoomText.csv.import')
         contents = {rel: 'source-content:' + rel for rel in excluded + retained}
         for rel, content in contents.items():
             file = self.source / rel
@@ -108,7 +114,7 @@ class DemoPruningTests(unittest.TestCase):
             file.write_text(content)
         self.run_prepare()
         self.assertFalse((self.output / 'Scripts/Rooms').exists())
-        self.assertFalse((self.output / 'Scenes/Rooms').exists())
+        self.assertTrue((self.output / 'Scenes/Rooms').exists())
         for rel in excluded:
             self.assertFalse((self.output / rel).exists(), rel)
         for rel in retained:
@@ -126,7 +132,7 @@ class DemoPruningTests(unittest.TestCase):
         self.run_prepare()
         self.assertEqual((self.output / 'LuckyDogRise.csproj').read_text().count('DEMO_BUILD'), 1)
 
-    def test_demo_panel_has_no_room_nodes_or_dangling_icon(self):
+    def test_demo_panel_keeps_preview_tab_and_icon_without_online_icons(self):
         scene = self.source / 'Scenes/App/SystemPanel.tscn'
         scene.parent.mkdir(parents=True)
         original = '''[gd_scene format=3]
@@ -152,14 +158,14 @@ text = "keep unrelated node"
             Path(str(icon) + '.import').write_text('import-placeholder')
         result = self.run_prepare()
         copied = (self.output / scene.relative_to(self.source)).read_text()
-        self.assertNotIn('room_icon', copied)
-        self.assertNotIn('room hint', copied)
-        self.assertNotIn('room content', copied)
-        self.assertNotIn('name="RoomContent"', copied)
+        self.assertEqual(copied, original)
+        self.assertIn('room_icon', copied)
+        self.assertIn('name="RoomContent"', copied)
         self.assertIn('name="SettingsTab"', copied)
         self.assertIn('keep unrelated node', copied)
         self.assertEqual(scene.read_text(), original)
-        for name in ('TabIcon_Room.svg', 'Icon_RoomGame.svg', 'Icon_RoomChat.svg'):
+        self.assertTrue((self.output / 'Assets/UI/Icon/TabIcon_Room.svg').exists())
+        for name in ('Icon_RoomGame.svg', 'Icon_RoomChat.svg'):
             rel = 'Assets/UI/Icon/' + name
             self.assertIn(rel, result['excluded_assets'])
             self.assertFalse((self.output / rel).exists())

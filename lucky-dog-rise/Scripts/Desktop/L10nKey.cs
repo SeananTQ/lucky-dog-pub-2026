@@ -154,6 +154,7 @@ public static class L10nKey
     public const string CollectionEvent_WishlistShyRequest = nameof(CollectionEvent_WishlistShyRequest);
     public const string CollectionEvent_WishlistButton = nameof(CollectionEvent_WishlistButton);
     public const string PurchaseCallToAction_Message = nameof(PurchaseCallToAction_Message);
+    public const string PurchaseCallToAction_MultiplayerTitle = nameof(PurchaseCallToAction_MultiplayerTitle);
     public const string PurchaseCallToAction_StoreButton = nameof(PurchaseCallToAction_StoreButton);
     public const string PurchaseCallToAction_ExitAndOpenStoreButton = nameof(PurchaseCallToAction_ExitAndOpenStoreButton);
     public const string CollectionEvent_SaveScreenshot = nameof(CollectionEvent_SaveScreenshot);

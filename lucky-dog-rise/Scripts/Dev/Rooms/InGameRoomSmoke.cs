@@ -50,10 +50,14 @@ public static class InGameRoomSmoke
             var tab = title.GetNodeOrNull<Button>("RoomTab");
             if (DemoRequested)
             {
-                Check(tab == null, "Demo room tab absent");
-                Check(panel.GetNodeOrNull("Panel/RootVBox/Scroll/ContentVBox/RoomContent") == null,
-                    "Demo preview host absent");
-                GD.Print("[InGameRoomSmoke] PASS Demo: room entry and preview absent.");
+                Check(tab is { Visible: true } && !BuildCapabilities.SteamRooms, "Demo preview tab visible, services disabled");
+                tab.EmitSignal(BaseButton.SignalName.Pressed);
+                await Frame();
+                var demoHost = panel.GetNode<Control>("Panel/RootVBox/Scroll/ContentVBox/RoomContent");
+                Check(demoHost.GetChild(0) is DemoRoomPreviewController, "Demo uses the UI-only preview");
+                demoHost.GetNode<Button>("DemoRoomPreview/Lobby/CreateRow/Action/Create").EmitSignal(BaseButton.SignalName.Pressed);
+                Check(panel.GetNode<Control>("WishlistCallToActionOverlay").Visible, "Demo create action opens purchase prompt");
+                GD.Print("[InGameRoomSmoke] PASS Demo: preview visible; create gated; room services disabled.");
                 tree.Quit();
                 return;
             }
@@ -163,10 +167,10 @@ public static class InGameRoomSmoke
             {
                 L10n.SetLocale(locale, save: false);
                 await Frame();
-                string expectedMode = locale == "zh_CN" ? "全屏自由" : "Full-screen Free";
-                string expectedTab = locale == "zh_CN" ? "联机" : "Online";
+                string expectedMode = L10n.Tr("Rooms_DisplayFullScreen");
+                string expectedTab = L10n.Tr("Rooms_Online");
                 Check(displayMode.Text == expectedMode && L10n.Tr(tab.TooltipText) == expectedTab,
-                    locale + " temporary display names and Online tip use Chinese or English fallback");
+                    locale + " display names and Online tip match the current translated catalog");
                 Check(displayMode.Size.Y <= 36 && displayMode.GetGlobalRect().End.X <= panel.PanelRect.End.X,
                     "display selector keeps the standard dropdown height and fits the panel");
                 Check(page.GetNode<Control>("Lobby/Header").Position.Y > page.GetNode<Control>("Lobby/JoinAction").Position.Y,

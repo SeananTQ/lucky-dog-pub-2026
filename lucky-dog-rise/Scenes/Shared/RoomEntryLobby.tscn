@@ -1,0 +1,126 @@
+[gd_scene format=3]
+[ext_resource type="LabelSettings" path="res://Themes/Label_SettingsGroupTitle.tres" id="group_title"]
+[ext_resource type="LabelSettings" path="res://Themes/Label_KeyText.tres" id="helper_label"]
+
+[node name="Lobby" type="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Display" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Display"]
+layout_mode = 2
+text = "Rooms_DisplayTitle"
+autowrap_mode = 3
+label_settings = ExtResource("group_title")
+
+[node name="Mode" type="OptionButton" parent="Display"]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_to_longest_item = false
+auto_translate_mode = 2
+
+[node name="Description" type="Label" parent="Display"]
+layout_mode = 2
+auto_translate_mode = 2
+autowrap_mode = 3
+label_settings = ExtResource("helper_label")
+
+[node name="Locked" type="Label" parent="Display"]
+visible = false
+layout_mode = 2
+auto_translate_mode = 2
+autowrap_mode = 3
+label_settings = ExtResource("helper_label")
+
+[node name="CreateRow" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Name" type="LineEdit" parent="CreateRow"]
+auto_translate_mode = 2
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+size_flags_horizontal = 3
+max_length = 40
+placeholder_text = "Rooms_Name"
+
+[node name="Action" type="MarginContainer" parent="CreateRow"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Create" type="Button" parent="CreateRow/Action"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"CapsuleButton"
+text = "Rooms_Create"
+autowrap_mode = 3
+
+
+[node name="JoinRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Code" type="LineEdit" parent="JoinRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+size_flags_horizontal = 3
+max_length = 32
+placeholder_text = "Rooms_Code"
+
+[node name="JoinAction" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_right = 8
+
+[node name="Join" type="Button" parent="JoinAction"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"CapsuleButton"
+auto_translate_mode = 2
+text = "Rooms_Random"
+autowrap_mode = 3
+
+
+[node name="Divider" type="HSeparator" parent="."]
+layout_mode = 2
+
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+
+[node name="Title" type="Label" parent="Header"]
+layout_mode = 2
+text = "Rooms_DirectoryTitle"
+autowrap_mode = 3
+size_flags_horizontal = 3
+label_settings = ExtResource("group_title")
+
+[node name="Refresh" type="Button" parent="Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"CapsuleButton"
+text = "Rooms_Refresh"
+
+
+[node name="Empty" type="Label" parent="."]
+layout_mode = 2
+text = "Rooms_Empty"
+autowrap_mode = 3
+label_settings = ExtResource("helper_label")
+
+
+[node name="RoomList" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Return" type="Button" parent="."]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 36)
+theme_type_variation = &"CapsuleButton"
+text = "Rooms_Return"
+visible = false

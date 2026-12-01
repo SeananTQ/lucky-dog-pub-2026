@@ -23,7 +23,9 @@ $escapedExport = $ExportPath.Replace('\', '/')
 $versionParts = @($Version.Split('.'))
 while ($versionParts.Count -lt 4) { $versionParts += '0' }
 $fileVersion = ($versionParts[0..3] -join '.')
-$roomExclusions = if ($Channel -in 'Demo', 'PlaytestRecording') {
+$roomExclusions = if ($Channel -eq 'Demo') {
+    ',Scenes/Rooms/*.tscn,Scenes/Rooms/*.tres,Scripts/Rooms/*,Assets/UI/Icon/Icon_RoomGame.svg*,Assets/UI/Icon/Icon_RoomChat.svg*'
+} elseif ($Channel -eq 'PlaytestRecording') {
     ',Scenes/Rooms/*,Scripts/Rooms/*,Assets/UI/Icon/Icon_RoomGame.svg*,Assets/UI/Icon/Icon_RoomChat.svg*'
 } else { '' }
 $content = @"

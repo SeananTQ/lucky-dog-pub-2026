@@ -17,6 +17,7 @@ public partial class WishlistCallToActionOverlayController : Control
     private Label _title = null!;
     private Label _message = null!;
     private bool _isExitPrompt;
+    private string _titleKey = L10nKey.WishlistCallToAction_Title;
 
     public override void _EnterTree() => UiInteractionOccupancy.TrackVisibility(this);
 
@@ -44,9 +45,10 @@ public partial class WishlistCallToActionOverlayController : Control
         L10n.Changed -= RefreshPresentation;
     }
 
-    public void ShowCallToAction(bool isExitPrompt)
+    public void ShowCallToAction(bool isExitPrompt, string titleKey = L10nKey.WishlistCallToAction_Title)
     {
         _isExitPrompt = isExitPrompt;
+        _titleKey = titleKey;
         _suppressExitArea.Visible = isExitPrompt;
         _closeButton.Visible = isExitPrompt;
         _suppressExitCheckBox.SetPressedNoSignal(false);
@@ -85,7 +87,7 @@ public partial class WishlistCallToActionOverlayController : Control
 
     private void RefreshPresentation()
     {
-        _title.Text = L10n.Tr(L10nKey.WishlistCallToAction_Title);
+        _title.Text = L10n.Tr(_titleKey);
         _message.AddThemeFontSizeOverride(
             "font_size",
             WishlistCallToAction.GetShyRequestFontSize(L10n.CurrentLocale));

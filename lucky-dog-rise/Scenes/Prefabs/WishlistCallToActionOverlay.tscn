@@ -62,8 +62,10 @@ layout_mode = 2
 layout_mode = 2
 theme_override_fonts/font = SubResource("font_title")
 theme_override_font_sizes/font_size = 22
+theme_override_constants/line_spacing = 2
 text = "WishlistCallToAction_Title"
 horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="BodySpace" type="Control" parent="OverlayPanel/Margin/Content"]
 layout_mode = 2

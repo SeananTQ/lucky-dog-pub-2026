@@ -149,6 +149,7 @@ public partial class CollectionVictoryRewardSmoke
             Require(WishlistCallToAction.GetWebFallbackUrl(StoreCallToActionPurpose.Purchase).Contains("utm_campaign=demo_purchase")
                 && WishlistCallToAction.GetWebFallbackUrl(StoreCallToActionPurpose.Wishlist).Contains("collection_event_wishlist"),
                 "Purchase and wishlist browser fallbacks must use separate campaigns.");
+            await VerifyDemoRoomPreview(panel, data);
         }
         finally
         {

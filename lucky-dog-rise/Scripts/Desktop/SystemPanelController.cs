@@ -113,9 +113,11 @@ public partial class SystemPanelController : CanvasLayer
     private Button _linkTreeTab = null!;
     private Button _collectionEventTab = null!;
     private Button _outfitPresetTab = null!;
-#if !DEMO_BUILD && !RECORDING_BUILD
     private Button _roomTab;
     private VBoxContainer _roomContent;
+    private int _roomTabIndex = -1;
+    private DemoRoomPreviewController _demoRoomPreview;
+#if !DEMO_BUILD && !RECORDING_BUILD
     private Rooms.InGameRoomPreview _roomPreview;
     private ConfirmOverlayController _roomKickConfirm;
     private ConfirmOverlayController _roomJoinFailureNotice;
@@ -133,7 +135,6 @@ public partial class SystemPanelController : CanvasLayer
     public void SetNetworkPokerMockChat(bool enabled) => _roomPreview?.SetNetworkPokerMockChat(enabled);
     public void TestNetworkPokerRecovery(int action) => _roomPreview?.TestNetworkPokerRecovery(action);
 #endif
-    private int _roomTabIndex = -1;
     public bool HasRoomModal => _roomKickConfirm?.Visible == true || _roomGamePauseConfirm?.Visible == true
         || _roomGameProposal?.Visible == true || _roomJoinFailureNotice?.Visible == true;
     public bool HasPendingRoomJoinFailure => _roomPreview?.HasPendingJoinFailureNotice == true;
@@ -178,6 +179,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         None,
         CollectionCompleted,
+        Multiplayer,
         Exit,
     }
 
@@ -501,17 +503,13 @@ public partial class SystemPanelController : CanvasLayer
         _tabs.Add(_debugTab);
         _tabContents.Add(_debugContent);
         _debugTab.Pressed += () => SwitchTab(5);
-        if (BuildCapabilities.CollectionEvents)
-        {
-            foreach (var tab in _tabs)
-                tab.CustomMinimumSize = new Vector2(56f, tab.CustomMinimumSize.Y);
-        }
 #else
         GetNode("Panel/RootVBox/TitleRow/DebugTab").Free();
         GetNode("Panel/RootVBox/Scroll/ContentVBox/DebugContent").Free();
         GetNode("ResetSaveConfirm").Free();
 #endif
         ConfigureRoomTab();
+        FitTopTabs();
         SwitchTab(0);
         _buildVersionLabel.Text = BuildInfo.DisplayVersion;
         RefreshGlobalInputChipsEarnedLabel();
@@ -1070,6 +1068,7 @@ public partial class SystemPanelController : CanvasLayer
 
     private void SwitchTab(int index)
     {
+        if (index != _roomTabIndex) _demoRoomPreview?.CloseMenus();
         if (index != 1)
             SuspendLinkTreeRewards();
         RememberCollectionEventVisit();
@@ -1153,7 +1152,7 @@ public partial class SystemPanelController : CanvasLayer
 
     private void EnsureRoomPreview()
     {
-        if (_roomPreview != null || _roomContent == null) return;
+        if (!BuildCapabilities.SteamRooms || _roomPreview != null || _roomContent == null) return;
         _roomPreview = GD.Load<PackedScene>("res://Scenes/Rooms/InGameRoomPage.tscn")
             .Instantiate<Rooms.InGameRoomPreview>();
         _roomKickConfirm = GD.Load<PackedScene>("res://Scenes/Prefabs/ConfirmOverlay.tscn")
@@ -1211,30 +1210,39 @@ public partial class SystemPanelController : CanvasLayer
         var tab = GetNodeOrNull<Button>("Panel/RootVBox/TitleRow/RoomTab");
         var content = GetNodeOrNull<VBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/RoomContent");
         if (tab == null || content == null) return;
-#if !DEMO_BUILD && !RECORDING_BUILD
-        if (BuildCapabilities.SteamRooms)
+        if (BuildCapabilities.SteamRooms || BuildCapabilities.DemoRoomPreview)
         {
             _roomTab = tab;
             // The room catalog is registered lazily when its page opens. The
             // tab must already have a localized tooltip on the very first hover.
-            tab.TooltipText = Rooms.InGameRoomPreview.ChatText("Rooms_Online");
+            tab.TooltipText = RoomUiText.Translate("Rooms_Online");
             _roomContent = content;
             _roomTabIndex = _tabs.Count;
             _tabs.Add(tab);
             _tabContents.Add(content);
             tab.Visible = true;
             tab.Pressed += () => SwitchTab(_roomTabIndex);
-            // Seven icon tabs plus Close fit the existing 420px panel.
-            // Keep a 44px target height and do not move the preset page yet.
-            var visibleCount = _tabs.Count(button => button.Visible);
-            var width = visibleCount >= 7 ? 46f : 56f;
-            foreach (var button in _tabs)
-                button.CustomMinimumSize = new Vector2(width, button.CustomMinimumSize.Y);
+            if (BuildCapabilities.DemoRoomPreview)
+            {
+                _demoRoomPreview = new DemoRoomPreviewController { Name = "DemoRoomPreview" };
+                _demoRoomPreview.PurchaseRequested += () => ShowWishlistCallToAction(WishlistCallToActionReason.Multiplayer);
+                content.AddChild(_demoRoomPreview);
+                ApplyPopupRenderQuality(_demoRoomPreview);
+            }
             return;
         }
-#endif
         tab.Free();
         content.Free();
+    }
+
+    private void FitTopTabs()
+    {
+        // 7 tabs (Dev Demo) + Close + gaps fit within the existing 420px panel.
+        // Preserve the icon sizes and the 44px-high click targets.
+        var count = _tabs.Count(button => button.Visible);
+        var width = count >= 7 ? 46f : count >= 6 ? 56f : 68f;
+        foreach (var button in _tabs)
+            button.CustomMinimumSize = new Vector2(width, 44f);
     }
 
     private void EnsureCurrentTabReady()
@@ -1587,16 +1595,20 @@ public partial class SystemPanelController : CanvasLayer
     {
         if (_gameData == null || reason == WishlistCallToActionReason.None)
             return;
-        if (reason != WishlistCallToActionReason.Exit && _gameData.PurchaseCallToActionVisited)
+        if (reason == WishlistCallToActionReason.CollectionCompleted && _gameData.PurchaseCallToActionVisited)
             return;
         if (_wishlistCallToActionOverlay.Visible)
             return;
 
         _wishlistCallToActionReason = reason;
+        _demoRoomPreview?.CloseMenus();
         ResetPanelScrollDrag();
         _gameData.MarkWishlistCallToActionShown();
         _wishlistCallToActionOverlay.ShowCallToAction(
-            isExitPrompt: reason == WishlistCallToActionReason.Exit);
+            isExitPrompt: reason == WishlistCallToActionReason.Exit,
+            titleKey: reason == WishlistCallToActionReason.Multiplayer
+                ? L10nKey.PurchaseCallToAction_MultiplayerTitle
+                : L10nKey.WishlistCallToAction_Title);
     }
 
     private void OnWishlistCallToActionPrimaryPressed(bool suppressFutureExitPrompts)
@@ -2801,6 +2813,7 @@ public partial class SystemPanelController : CanvasLayer
     {
         // 仅用于录制前清理界面：不写入设置或存档，重启游戏后调试页签会自然恢复。
         _debugTab.Visible = false;
+        FitTopTabs();
         SwitchTab(0);
     }
 
@@ -3447,6 +3460,7 @@ public partial class SystemPanelController : CanvasLayer
 
     public void Close()
     {
+        _demoRoomPreview?.CloseMenus();
         _closingPanel = true;
         SuspendLinkTreeRewards();
         RememberCollectionEventVisit();
@@ -3481,6 +3495,7 @@ public partial class SystemPanelController : CanvasLayer
 
     public void CloseImmediate()
     {
+        _demoRoomPreview?.CloseMenus();
         _closingPanel = true;
         SuspendLinkTreeRewards();
         RememberCollectionEventVisit();
@@ -3637,6 +3652,9 @@ public partial class SystemPanelController : CanvasLayer
             || PopupContainsPoint(_languageOption.GetPopup(), windowPosition)
             || PopupContainsPoint(_displayOption.GetPopup(), windowPosition)
             || PopupContainsPoint(_armAppearanceOption.GetPopup(), windowPosition)
+            || PopupContainsPoint(_demoRoomPreview?.DisplayMenu, windowPosition)
+            || PopupContainsPoint(_demoRoomPreview?.NameMenu, windowPosition)
+            || PopupContainsPoint(_demoRoomPreview?.CodeMenu, windowPosition)
 #if !DEMO_BUILD && !RECORDING_BUILD
             || PopupContainsPoint(_roomPreview?.DisplayModePopup, windowPosition)
             || PopupContainsPoint(_roomPreview?.AccessPopup, windowPosition)
@@ -3847,8 +3865,8 @@ public partial class SystemPanelController : CanvasLayer
 
     private void RefreshLocalizedOptionText()
     {
+        if (_roomTab != null) _roomTab.TooltipText = RoomUiText.Translate("Rooms_Online");
 #if !DEMO_BUILD && !RECORDING_BUILD
-        if (_roomTab != null) _roomTab.TooltipText = Rooms.InGameRoomPreview.ChatText("Rooms_Online");
         _onlineSettingsLabel.Text = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_OnlineFeatures");
         _autoChatLabel.Text = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_DogAutoChat");
         _autoChatRow.TooltipText = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_DogAutoChatHint");
