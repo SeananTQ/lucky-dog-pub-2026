@@ -37,9 +37,9 @@ columns = 2
 
 [node name="PreviewTemplate" type="Control" parent="."]
 visible = false
-custom_minimum_size = Vector2(382, 62)
+custom_minimum_size = Vector2(382, 72)
 offset_right = 382.0
-offset_bottom = 62.0
+offset_bottom = 72.0
 
 [node name="LocaleCode" type="Label" parent="PreviewTemplate"]
 layout_mode = 0
@@ -53,7 +53,7 @@ text = "locale"
 layout_mode = 0
 offset_top = 18.0
 offset_right = 382.0
-offset_bottom = 62.0
+offset_bottom = 72.0
 focus_mode = 0
 mouse_filter = 2
-text = "WishlistCallToAction_ExitAndOpenSteamButton"
+text = "PurchaseCallToAction_StoreButton"

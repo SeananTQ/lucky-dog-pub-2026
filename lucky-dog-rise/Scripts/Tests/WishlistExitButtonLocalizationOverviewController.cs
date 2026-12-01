@@ -7,10 +7,10 @@ public partial class WishlistExitButtonLocalizationOverviewController : ColorRec
     private const int WindowWidth = 850;
     private const int WindowHeight = 620;
 
-    private static readonly string[] Locales =
+    [Export] private string[] _previewLocales =
     [
-        L10n.EnglishLocale,
         L10n.SimplifiedChineseLocale,
+        L10n.EnglishLocale,
         L10n.TraditionalChineseLocale,
         L10n.JapaneseLocale,
         L10n.SpanishSpainLocale,
@@ -48,6 +48,9 @@ public partial class WishlistExitButtonLocalizationOverviewController : ColorRec
 
     private void ConfigureWindow()
     {
+        if (GetViewport() is SubViewport)
+            return;
+        DisplayServer.WindowSetTitle("购买引导 · 商店与退出按钮预览");
         var size = new Vector2I(WindowWidth, WindowHeight);
         DisplayServer.WindowSetSize(size);
         var usableRect = DisplayServer.ScreenGetUsableRect();
@@ -58,16 +61,21 @@ public partial class WishlistExitButtonLocalizationOverviewController : ColorRec
     private void PopulatePreviews()
     {
         var originalLocale = L10n.CurrentLocale;
-        foreach (var locale in Locales)
+        foreach (var locale in _previewLocales)
+        foreach (var (key, caption) in new[]
+        {
+            (L10nKey.PurchaseCallToAction_StoreButton, "商店入口"),
+            (L10nKey.PurchaseCallToAction_ExitAndOpenStoreButton, "退出入口"),
+        })
         {
             L10n.SetLocale(locale, save: false);
 
             var preview = (Control)_previewTemplate.Duplicate();
-            preview.Name = $"Preview_{locale}";
+            preview.Name = $"Preview_{locale}_{key}";
             preview.Visible = true;
-            preview.GetNode<Label>("LocaleCode").Text = locale;
+            preview.GetNode<Label>("LocaleCode").Text = $"{locale} · {caption}";
             preview.GetNode<Button>("ExitButton").Text =
-                L10n.Tr(L10nKey.WishlistCallToAction_ExitAndOpenSteamButton);
+                L10n.Tr(key);
             _previewGrid.AddChild(preview);
         }
 
