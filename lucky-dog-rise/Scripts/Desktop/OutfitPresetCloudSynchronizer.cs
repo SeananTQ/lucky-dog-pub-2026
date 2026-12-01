@@ -64,6 +64,12 @@ public sealed class OutfitPresetCloudSynchronizer : IDisposable
         _inventory = inventory;
         _localPath = storageContext.OutfitPresetCloudLocalPath;
         _document = LoadLocalDocument() ?? new OutfitPresetCloudDocument();
+        if (DemoGraduationRewards.MigrateLegacyOutfitPresets(_document))
+        {
+            SaveLocalDocument();
+            _dirty = true;
+            GD.Print("[DemoGraduation] Replaced legacy combined outfit references in saved presets.");
+        }
         if (_cloud != null)
             TrySynchronizeNow();
     }

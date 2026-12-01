@@ -22,9 +22,7 @@ internal static class DemoGraduationRewards
             || legacyCount <= 0)
             return false;
 
-        if (LubanData.Tables.TbItem.GetOrDefault(HeadwearItemId)?.ItemType != EItemType.Headwear
-            || LubanData.Tables.TbItem.GetOrDefault(PawAccessoryItemId)?.ItemType != EItemType.PawAccessory)
-            throw new InvalidOperationException("Demo graduation replacement items are missing or have invalid types.");
+        ValidateReplacementItems();
 
         var headwearCount = profile.OwnedItemCounts.GetValueOrDefault(HeadwearItemId);
         var pawAccessoryCount = profile.OwnedItemCounts.GetValueOrDefault(PawAccessoryItemId);
@@ -55,5 +53,39 @@ internal static class DemoGraduationRewards
             profile.EquippedItemIdsByType[nameof(EItemType.PawAccessory)] = PawAccessoryItemId;
         }
         return true;
+    }
+
+    // Presets live in a separate file and may outlast the inventory migration.
+    // Repair references on load even when the player no longer owns the legacy item.
+    public static bool MigrateLegacyOutfitPresets(OutfitPresetCloudDocument document)
+    {
+        if (!BuildCapabilities.CollectionEvents)
+            return false;
+
+        var slots = document.Slots.Values
+            .Where(slot => !slot.Deleted
+                && slot.EquippedItemIdsByType.GetValueOrDefault(nameof(EItemType.Headwear))
+                    == LegacyCombinedItemId)
+            .ToArray();
+        if (slots.Length == 0)
+            return false;
+
+        ValidateReplacementItems();
+        var updatedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        foreach (var slot in slots)
+        {
+            slot.EquippedItemIdsByType[nameof(EItemType.Headwear)] = HeadwearItemId;
+            if (slot.EquippedItemIdsByType.GetValueOrDefault(nameof(EItemType.PawAccessory)) <= 0)
+                slot.EquippedItemIdsByType[nameof(EItemType.PawAccessory)] = PawAccessoryItemId;
+            slot.UpdatedAtUnixMilliseconds = Math.Max(slot.UpdatedAtUnixMilliseconds, updatedAt);
+        }
+        return true;
+    }
+
+    private static void ValidateReplacementItems()
+    {
+        if (LubanData.Tables.TbItem.GetOrDefault(HeadwearItemId)?.ItemType != EItemType.Headwear
+            || LubanData.Tables.TbItem.GetOrDefault(PawAccessoryItemId)?.ItemType != EItemType.PawAccessory)
+            throw new InvalidOperationException("Demo graduation replacement items are missing or have invalid types.");
     }
 }

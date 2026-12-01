@@ -30,6 +30,7 @@ public partial class CollectionVictoryRewardSmoke : Node
             VerifyRewardSources();
             VerifyCelebrationReward();
             VerifyDemoGraduationMigration();
+            VerifyDemoGraduationPresetMigration();
             VerifyGraduationPageRewards();
             await VerifyMockCollectionCompletion();
             VerifyFirstDogNoticeIndependentOfStoreVisits();
