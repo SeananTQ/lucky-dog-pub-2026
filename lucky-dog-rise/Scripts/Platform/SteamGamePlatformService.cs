@@ -58,6 +58,10 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 var tables = LubanData.Tables;
                 var skins = tables.TbDogSkin.DataList.Select(skin => skin.Id).ToHashSet();
                 var hats = tables.TbItem.DataList.Where(item => item.ItemType == DataTables.EItemType.Headwear)
+                    .Where(item => Rooms.RoomBotAppearanceCatalog.IsValidAdornment(item.Id, DataTables.EItemType.Headwear))
+                    .Select(item => item.Id).ToHashSet();
+                var paws = tables.TbItem.DataList.Where(item => item.ItemType == DataTables.EItemType.PawAccessory)
+                    .Where(item => Rooms.RoomBotAppearanceCatalog.IsValidAdornment(item.Id, DataTables.EItemType.PawAccessory))
                     .Select(item => item.Id).ToHashSet();
                 var reactions = tables.TbDogReaction.DataList.Select(reaction => (int)reaction.DogReactionTrigger).ToHashSet();
                 if (skins.Count == 0) return null;
@@ -66,7 +70,8 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 _roomService = new Rooms.SteamRoomService(new Rooms.SteamRoomTransport(_runtime),
                     tables.TbDogSkin.DataList[0].Id, skins.Contains, hats.Contains, reactions.Contains,
                     invitations: _roomInvitations,
-                    reconnect: _roomReconnect, appId: AppId, diagnostics: DiagnosticLog.Record);
+                    reconnect: _roomReconnect, appId: AppId, diagnostics: DiagnosticLog.Record,
+                    validPawAccessory: paws.Contains);
             }
             return _roomService.CheckAvailability() ? _roomService : null;
         }

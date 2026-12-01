@@ -37,6 +37,10 @@ public partial class Tables
     public TbSteamItemDefIdRange TbSteamItemDefIdRange {get; }
     public TbRefreshmentConfig TbRefreshmentConfig {get; }
     public TbBlindBoxItemWeight TbBlindBoxItemWeight {get; }
+    /// <summary>
+    /// 机器人装扮方案：各部位候选列表；单项列表即固定搭配。
+    /// </summary>
+    public TbBotAppearance TbBotAppearance {get; }
 
     public Tables(System.Func<string, JSONNode> loader)
     {
@@ -63,6 +67,7 @@ public partial class Tables
         TbSteamItemDefIdRange = new TbSteamItemDefIdRange(loader("tbsteamitemdefidrange"));
         TbRefreshmentConfig = new TbRefreshmentConfig(loader("tbrefreshmentconfig"));
         TbBlindBoxItemWeight = new TbBlindBoxItemWeight(loader("tbblindboxitemweight"));
+        TbBotAppearance = new TbBotAppearance(loader("tbbotappearance"));
         ResolveRef();
     }
     
@@ -91,6 +96,7 @@ public partial class Tables
         TbSteamItemDefIdRange.ResolveRef(this);
         TbRefreshmentConfig.ResolveRef(this);
         TbBlindBoxItemWeight.ResolveRef(this);
+        TbBotAppearance.ResolveRef(this);
     }
 }
 

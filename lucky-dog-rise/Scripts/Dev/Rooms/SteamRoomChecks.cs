@@ -14,6 +14,7 @@ public static class SteamRoomChecks
     public static void Run()
     {
         CheckCodes();
+        CheckPawAppearance();
         CheckLateCreate();
         CheckDeadlineBeforeClientTick();
         CheckSerializedRetry();
@@ -1486,6 +1487,38 @@ public static class SteamRoomChecks
         () => transport.Now, invitations, companions);
     private static RoomClient Client(SteamRoomService service) => new(service, 1, "local", 10, () => true);
 
+    private static void CheckPawAppearance()
+    {
+        Assert(SteamRoomProtocol.TryDecodeAppearance("1:10:30:1001", out _, out _, out _, out var legacyPaw)
+            && legacyPaw == 0, "legacy appearance has no paw accessory");
+        foreach (var invalid in new[] { "2:10:30:1001:-1", "2:10:30:1001:2147483648", "2:10:30:1001", "2:10:30:1001:50:0" })
+            Assert(!SteamRoomProtocol.TryDecodeAppearance(invalid, out _, out _, out _, out _), "malformed paw metadata rejected");
+        var transport = new FakeTransport();
+        using var service = new SteamRoomService(transport, 10, id => id is 10 or 20,
+            id => id is 30 or 40, id => id is 1001 or 1002, () => transport.Now,
+            validPawAccessory: id => id == 50);
+        using var client = Client(service);
+        var plan = RoomCompanionPlan.CreateFromPools([new([10], [30], [50])], transport.ServerTime, 777);
+        transport.Seed(1901, new SteamRoomMemberData(88, "host", "2:10:30:1001:50"));
+        transport.SetOwner(1901, 88, false);
+        transport.ChangeCompanions(1901, plan.ToWire(), false);
+        client.SetAppearance(10, 30, 1001, 50);
+        client.Join(SteamRoomProtocol.Encode(1901)); transport.SucceedMembership(1901);
+        Assert(client.View.Members.All(m => m.PawAccessoryId == 50), "join synchronizes local, remote and companion paws");
+        var companions = client.View.Members.Where(m => m.IsCompanion).ToArray();
+        transport.SetRemote(1901, new SteamRoomMemberData(88, "host", "2:10:30:1001:99999"));
+        Assert(client.View.Members.Single(m => !m.IsCompanion && m.Id != client.Id).PawAccessoryId == 0,
+            "untrusted paw id is cleared independently of other slots");
+        client.SetReaction(1002);
+        Assert(transport.AppearanceWrites.Last() == "2:10:30:1002:50", "reaction changes preserve equipped paw");
+        client.SetAppearance(20, 40, 1002, 0);
+        Assert(client.View.Members.Single(m => m.Id == client.Id).PawAccessoryId == 0, "unequip propagates empty paw slot");
+        transport.RemoveRemote(1901, 88);
+        transport.SetOwner(1901, 77);
+        Assert(client.View.Members.Where(m => m.IsCompanion).Select(m => (m.Id, m.PawAccessoryId))
+            .SequenceEqual(companions.Select(m => (m.Id, m.PawAccessoryId))), "host migration preserves companion paws");
+    }
+
     private static void CheckCodes()
     {
         foreach (var id in new ulong[] { 1, 31, 32, 109775242000000000, ulong.MaxValue })
@@ -1595,7 +1628,7 @@ public static class SteamRoomChecks
         Assert(client.View.Members.Single(member => member.Id != 1).Presence != remote.Presence,
             "rejoined Steam identity has new presence");
         client.SetAppearance(20, 40, 1002);
-        Assert(transport.AppearanceWrites.Last() == "1:20:40:1002"
+        Assert(transport.AppearanceWrites.Last() == "2:20:40:1002:0"
             && client.View.Members.Single(member => member.Id == 1).SkinId == 20, "own appearance synchronized");
     }
 
@@ -1708,7 +1741,7 @@ public static class SteamRoomChecks
         Assert(!client.TongueActive && transport.ActivityWrites.Last().EndsWith(":0"), "final idle is published without more input");
         client.SetReaction(1002);
         client.SetAppearance(20, 40, client.Reaction);
-        Assert(transport.AppearanceWrites.Last() == "1:20:40:1002", "changing outfit retains activity reaction");
+        Assert(transport.AppearanceWrites.Last() == "2:20:40:1002:0", "changing outfit retains activity reaction");
         client.NotifyInputActivity();
         transport.IsAvailable = false;
         service.Tick();

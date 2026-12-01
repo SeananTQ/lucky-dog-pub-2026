@@ -440,8 +440,9 @@ public partial class InGameRoomPreview : VBoxContainer
         int skin = _gameData.Inventory.GetEquipped(EItemType.Dog)?.SkinId
             ?? LubanData.Tables.TbDogSkin.DataList[0].Id;
         int headwear = _gameData.Inventory.GetEquipped(EItemType.Headwear)?.Id ?? 0;
-        if (_client.SkinId != skin || _client.HeadwearId != headwear)
-            _client.SetAppearance(skin, headwear, _client.Reaction);
+        int pawAccessory = _gameData.Inventory.GetEquipped(EItemType.PawAccessory)?.Id ?? 0;
+        if (_client.SkinId != skin || _client.HeadwearId != headwear || _client.PawAccessoryId != pawAccessory)
+            _client.SetAppearance(skin, headwear, _client.Reaction, pawAccessory);
     }
     private void OnClientChanged()
     {
@@ -1028,13 +1029,8 @@ public partial class InGameRoomPreview : VBoxContainer
         if (_exitingTree || !GodotObject.IsInstanceValid(this) || !IsInsideTree()
             || !ReferenceEquals(client, _client) || client.IsBusy || client.IsLocalArrival) return false;
         _noticeKey = "";
-        var skins = LubanData.Tables.TbDogSkin.DataList
-            .Where(s => BuildInfo.IncludesCurrentChannel(s.BuildChannelMask)).Select(s => s.Id).ToArray();
-        var hats = LubanData.Tables.TbItem.DataList
-            .Where(i => i.ItemType == EItemType.Headwear && BuildInfo.IncludesCurrentChannel(i.BuildChannelMask))
-            .Select(i => i.Id).Prepend(0).ToArray();
-        if (skins.Length == 0) return false;
-        var plan = RoomCompanionPlan.Create(skins, hats, client.CompanionTime, names: CompanionNames());
+        var plan = RoomBotAppearanceCatalog.CreatePlan(client.CompanionTime, CompanionNames());
+        if (plan == null) return false;
         bool entered = client.BeginArrival(name, plan, -1 - Random.Shared.Next(RoomCompanionPlan.Count));
         _dirty = true;
         return entered;

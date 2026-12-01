@@ -8,7 +8,8 @@ using System.Text;
 
 namespace LuckyDogRise.Rooms;
 
-public sealed record RoomCompanionAppearance(int SkinId, int HeadwearId);
+public sealed record RoomCompanionAppearance(int SkinId, int HeadwearId, int PawAccessoryId = 0);
+public sealed record RoomCompanionOutfitPool(int[] Skins, int[] Headwear, int[] PawAccessories);
 
 // A room-owned cosmetic plan, not fake platform accounts or persistent inventory.
 // Only the fixed plan and retirements cross the network. Everyone derives the same
@@ -44,23 +45,32 @@ public sealed class RoomCompanionPlan
 
     public static RoomCompanionPlan Create(int[] skins, int[] hats, long startedAt, int? seed = null,
         IEnumerable<string> names = null)
+        => CreateFromPools(new[] { new RoomCompanionOutfitPool(skins,
+            hats is { Length: > 0 } ? hats : new[] { 0 }, new[] { 0 }) }, startedAt, seed, names);
+
+    public static RoomCompanionPlan CreateFromPools(IReadOnlyList<RoomCompanionOutfitPool> pools,
+        long startedAt, int? seed = null, IEnumerable<string> names = null)
     {
         if (startedAt < 0) throw new ArgumentOutOfRangeException(nameof(startedAt));
         if (seed.HasValue && seed.Value <= 0) throw new ArgumentOutOfRangeException(nameof(seed));
-        if (skins == null || skins.Length == 0 || skins.Any(id => id <= 0))
-            throw new ArgumentException("Companions need valid positive skin ids.", nameof(skins));
-        if (hats != null && hats.Any(id => id < 0))
-            throw new ArgumentException("Headwear ids must be zero or positive.", nameof(hats));
+        if (pools == null || pools.Count == 0 || pools.Any(p => p == null
+            || p.Skins == null || p.Skins.Length == 0 || p.Skins.Any(id => id <= 0)
+            || p.Headwear == null || p.Headwear.Length == 0 || p.Headwear.Any(id => id < 0)
+            || p.PawAccessories == null || p.PawAccessories.Length == 0 || p.PawAccessories.Any(id => id < 0)))
+            throw new ArgumentException("Companions need nonempty, valid outfit pools.", nameof(pools));
         var fixedNames = (names ?? DefaultNames).ToArray();
         if (fixedNames.Length != Count || fixedNames.Any(name => !IsNameValid(name)))
             throw new ArgumentException("Companions need three valid, single-line names.", nameof(names));
         int fixedSeed = seed ?? Random.Shared.Next(1, int.MaxValue);
         var random = new Random(fixedSeed);
-        var candidates = hats is { Length: > 0 } ? hats : new[] { 0 };
         var appearances = new RoomCompanionAppearance[Count];
         for (int slot = 0; slot < Count; slot++)
-            appearances[slot] = new RoomCompanionAppearance(skins[random.Next(skins.Length)],
-                candidates[random.Next(candidates.Length)]);
+        {
+            // Pick one scheme first. Never mix slots from different fixed outfits.
+            var pool = pools[random.Next(pools.Count)];
+            appearances[slot] = new RoomCompanionAppearance(pool.Skins[random.Next(pool.Skins.Length)],
+                pool.Headwear[random.Next(pool.Headwear.Length)], pool.PawAccessories[random.Next(pool.PawAccessories.Length)]);
+        }
         return new RoomCompanionPlan(fixedSeed, startedAt, 0, appearances, names: fixedNames);
     }
 
@@ -132,7 +142,7 @@ public sealed class RoomCompanionPlan
         // Names belong to this generation, not the viewing client's locale.
         // Base64 UTF-8 keeps punctuation in translated names out of the wire delimiters.
         string value = string.Create(CultureInfo.InvariantCulture,
-            $"3:{Seed}:{StartedAt}:{RetiredMask}:{_appearances[0].SkinId}:{_appearances[0].HeadwearId}:{_appearances[1].SkinId}:{_appearances[1].HeadwearId}:{_appearances[2].SkinId}:{_appearances[2].HeadwearId}:{TargetMemberCount}");
+            $"4:{Seed}:{StartedAt}:{RetiredMask}:{_appearances[0].SkinId}:{_appearances[0].HeadwearId}:{_appearances[0].PawAccessoryId}:{_appearances[1].SkinId}:{_appearances[1].HeadwearId}:{_appearances[1].PawAccessoryId}:{_appearances[2].SkinId}:{_appearances[2].HeadwearId}:{_appearances[2].PawAccessoryId}:{TargetMemberCount}");
         return value + ":" + string.Join(":", _names.Select(name => Convert.ToBase64String(NameEncoding.GetBytes(name))));
     }
 
@@ -144,33 +154,38 @@ public sealed class RoomCompanionPlan
         bool version1 = fields.Length == 10 && fields[0] == "1";
         bool version2 = fields.Length == 11 && fields[0] == "2";
         bool version3 = fields.Length == 14 && fields[0] == "3";
-        if ((!version1 && !version2 && !version3)
+        bool version4 = fields.Length == 17 && fields[0] == "4";
+        if ((!version1 && !version2 && !version3 && !version4)
             || !TryNumber(fields[1], out long seed) || seed is <= 0 or > int.MaxValue
             || !TryNumber(fields[2], out long startedAt)
             || !TryNumber(fields[3], out long mask) || mask > 7) return false;
         int targetMemberCount = 4;
-        if (version2 || version3)
+        int stride = version4 ? 3 : 2;
+        int targetIndex = 4 + Count * stride;
+        if (version2 || version3 || version4)
         {
-            if (!TryNumber(fields[10], out long target) || target is < 3 or > 4
+            if (!TryNumber(fields[targetIndex], out long target) || target is < 3 or > 4
                 || target == 3 && mask == 0) return false;
             targetMemberCount = (int)target;
         }
         var appearances = new RoomCompanionAppearance[Count];
         for (int slot = 0; slot < Count; slot++)
         {
-            if (!TryNumber(fields[4 + slot * 2], out long skin) || skin is <= 0 or > int.MaxValue
-                || !TryNumber(fields[5 + slot * 2], out long hat) || hat > int.MaxValue) return false;
-            appearances[slot] = new RoomCompanionAppearance((int)skin, (int)hat);
+            if (!TryNumber(fields[4 + slot * stride], out long skin) || skin is <= 0 or > int.MaxValue
+                || !TryNumber(fields[5 + slot * stride], out long hat) || hat > int.MaxValue) return false;
+            long paw = 0;
+            if (version4 && (!TryNumber(fields[6 + slot * stride], out paw) || paw > int.MaxValue)) return false;
+            appearances[slot] = new RoomCompanionAppearance((int)skin, (int)hat, (int)paw);
         }
         var names = DefaultNames;
-        if (version3)
+        if (version3 || version4)
         {
             names = new string[Count];
             try
             {
                 for (int slot = 0; slot < Count; slot++)
                 {
-                    names[slot] = NameEncoding.GetString(Convert.FromBase64String(fields[11 + slot]));
+                    names[slot] = NameEncoding.GetString(Convert.FromBase64String(fields[targetIndex + 1 + slot]));
                     if (!IsNameValid(names[slot])) return false;
                 }
             }
@@ -210,7 +225,7 @@ public sealed class RoomCompanionPlan
             var appearance = _appearances[slot];
             var activity = beforeStart ? (1001, false, 0L) : ActivityAt(slot, elapsed);
             members.Add(new RoomMember(-slot - 1, _names[slot], appearance.SkinId,
-                appearance.HeadwearId, activity.Item1, Seed, activity.Item3, activity.Item2, true));
+                appearance.HeadwearId, activity.Item1, Seed, activity.Item3, activity.Item2, true, appearance.PawAccessoryId));
         }
         return members.ToArray();
     }

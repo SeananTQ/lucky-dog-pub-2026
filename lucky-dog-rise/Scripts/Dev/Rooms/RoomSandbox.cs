@@ -150,7 +150,8 @@ public sealed partial class RoomSandbox : IRoomService
         _rooms.Add(room.Code, room);
         client.BeginSession(room.Code, preserveLayout: true);
         room.Members.Add(client.Id, new RoomMember(client.Id, client.Name,
-            client.SkinId, client.HeadwearId, client.Reaction, ++_nextPresence, client.ActivitySequence));
+            client.SkinId, client.HeadwearId, client.Reaction, ++_nextPresence, client.ActivitySequence,
+            PawAccessoryId: client.PawAccessoryId));
         Broadcast(room);
         return RoomResult.Success;
     }
@@ -169,7 +170,8 @@ public sealed partial class RoomSandbox : IRoomService
         Leave(client);
         client.BeginSession(room.Code);
         room.Members.Add(client.Id, new RoomMember(client.Id, client.Name,
-            client.SkinId, client.HeadwearId, client.Reaction, ++_nextPresence, client.ActivitySequence));
+            client.SkinId, client.HeadwearId, client.Reaction, ++_nextPresence, client.ActivitySequence,
+            PawAccessoryId: client.PawAccessoryId));
         if (room.GameId != "mischief") room.Companions = room.Companions?.WithHumanCount(room.Members.Count);
         Broadcast(room);
         return RoomResult.Success;
@@ -217,7 +219,7 @@ public sealed partial class RoomSandbox : IRoomService
         if (Settings(client).SendingPaused || !_rooms.TryGetValue(client.JoinedCode, out var room)
             || !room.Members.TryGetValue(client.Id, out var member)) return;
         room.Members[client.Id] = member with { SkinId = client.SkinId,
-            HeadwearId = client.HeadwearId, Reaction = client.Reaction };
+            HeadwearId = client.HeadwearId, Reaction = client.Reaction, PawAccessoryId = client.PawAccessoryId };
         Broadcast(room);
     }
 

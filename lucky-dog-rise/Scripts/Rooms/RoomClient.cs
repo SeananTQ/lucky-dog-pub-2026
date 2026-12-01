@@ -25,6 +25,7 @@ public sealed class RoomClient : IDisposable
     public string Name { get; }
     public int SkinId { get; private set; }
     public int HeadwearId { get; private set; }
+    public int PawAccessoryId { get; private set; }
     public int Reaction { get; private set; } = 1001;
     public string JoinedCode { get; private set; } = "";
     public long Session { get; private set; }
@@ -614,7 +615,8 @@ public sealed class RoomClient : IDisposable
     {
         var arrival = Arrival;
         if (arrival == null) return;
-        var self = new RoomMember(Id, Name, SkinId, HeadwearId, Reaction, Session, ActivitySequence, TongueActive);
+        var self = new RoomMember(Id, Name, SkinId, HeadwearId, Reaction, Session, ActivitySequence, TongueActive,
+            PawAccessoryId: PawAccessoryId);
         var members = new[] { self }.Concat(arrival.Plan.MembersAt(arrival.Plan.StartedAt + (long)arrival.Elapsed)).ToArray();
         ApplySnapshot(new RoomSnapshot(JoinedCode, arrival.Name, "social", arrival.HostMemberId,
             ++_arrivalRevision, members, RoomAccess.InviteOnly));
@@ -636,11 +638,12 @@ public sealed class RoomClient : IDisposable
     }
 #endif
 
-    public void SetAppearance(int skinId, int headwearId, int reaction)
+    public void SetAppearance(int skinId, int headwearId, int reaction, int pawAccessoryId = 0)
     {
         if (_disposed) return;
         SkinId = skinId;
         HeadwearId = headwearId;
+        PawAccessoryId = pawAccessoryId;
         Reaction = reaction;
 #if !DEMO_BUILD && !RECORDING_BUILD
         if (IsLocalArrival)
@@ -654,7 +657,7 @@ public sealed class RoomClient : IDisposable
 
     public void SetReaction(int reaction)
     {
-        if (Reaction != reaction) SetAppearance(SkinId, HeadwearId, reaction);
+        if (Reaction != reaction) SetAppearance(SkinId, HeadwearId, reaction, PawAccessoryId);
     }
 
     public void NotifyInputActivity()

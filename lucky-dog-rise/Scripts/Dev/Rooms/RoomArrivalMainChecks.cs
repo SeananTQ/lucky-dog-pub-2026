@@ -13,6 +13,8 @@ internal static class RoomArrivalMainChecks
 {
     public static async Task Run(ModeManager main, InGameRoomPreview page)
     {
+        if (OperatingSystem.IsWindows() && OS.GetCmdlineUserArgs().Contains("--hide-test-window"))
+            WindowNative.ShowWindow((IntPtr)DisplayServer.WindowGetNativeHandle(DisplayServer.HandleType.WindowHandle), WindowNative.SW_HIDE);
         var tree = main.GetTree();
         var client = page.PreviewClient;
         var second = page.MockClientForSmoke(2);
@@ -32,7 +34,7 @@ internal static class RoomArrivalMainChecks
         { page.AdvancePreview(delta); await Frame(); }
         async Task Capture(string name)
         {
-            if (DisplayServer.GetName() == "headless") return;
+            if (DisplayServer.GetName() == "headless" || OS.GetCmdlineUserArgs().Contains("--rooms-no-capture")) return;
             await main.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             string folder = ProjectSettings.GlobalizePath("res://../.local-build/room-lab");
             Directory.CreateDirectory(folder);
@@ -58,6 +60,10 @@ internal static class RoomArrivalMainChecks
             Check(client.IsLocalArrival && client.Arrival.Presented && !client.IsBusy
                 && client.View.Members.Length == 4 && desktop.RemoteDogs.Count == 3,
                 "first complete frame has four dogs and a presentation-gated local waiting phase");
+            var outfits = RoomBotAppearanceCatalog.BuildPools(LubanData.Tables.TbBotAppearance.DataList);
+            foreach (var member in client.View.Members.Where(member => member.IsCompanion))
+                Check(outfits.Any(pool => pool.Skins.Contains(member.SkinId) && pool.Headwear.Contains(member.HeadwearId)
+                    && pool.PawAccessories.Contains(member.PawAccessoryId)), "production arrival uses one allowed outfit scheme per companion");
             int hostId = client.Arrival.HostMemberId;
             Check(hostId is >= -3 and <= -1 && client.View.OwnerId == hostId,
                 "one of the three companions is the temporary host");

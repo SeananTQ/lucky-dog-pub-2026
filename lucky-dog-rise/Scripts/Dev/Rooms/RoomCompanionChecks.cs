@@ -13,6 +13,7 @@ internal static class RoomCompanionChecks
     public static string Run()
     {
         CheckCreationAndWire();
+        CheckOutfitPools();
         CheckFixedNames();
         CheckRetirements();
         CheckPokerRetirements();
@@ -20,7 +21,37 @@ internal static class RoomCompanionChecks
         CheckSandboxPokerHandoff();
         CheckArrivalHandoff();
         CheckActivity();
-        return "Companion plans: fixed room-owned names and appearances, bounded v3/legacy codec, random-host arrival handoff, monotonic retirements, input-led mood rises and quiet cooldowns passed.";
+        return "Companion plans: fixed outfits with paw accessories, bounded v4/legacy codec, room-owned names, arrival handoff, monotonic retirements and activity passed.";
+    }
+
+    private static void CheckOutfitPools()
+    {
+        RoomCompanionOutfitPool[] pools = [new([1001], [2035], [13001]), new([1002], [2036], [13002])];
+        var seen = new HashSet<int>();
+        for (int seed = 1; seed <= 100; seed++)
+        {
+            var plan = RoomCompanionPlan.CreateFromPools(pools, 100, seed);
+            Check(RoomCompanionPlan.TryRead(plan.ToWire(), out var copy) && plan.SameGeneration(copy),
+                "paw accessories survive plan transfer and participate in generation identity");
+            foreach (var member in copy.MembersAt(500))
+            {
+                Check(member.SkinId == 1001 && member.HeadwearId == 2035 && member.PawAccessoryId == 13001
+                    || member.SkinId == 1002 && member.HeadwearId == 2036 && member.PawAccessoryId == 13002,
+                    "fixed schemes cannot mix hats or paws across outfits");
+                seen.Add(member.PawAccessoryId);
+            }
+            var handoff = copy.ForArrivalHandoff(-1).WithHumanCount(2);
+            Check(handoff.Appearances.SequenceEqual(plan.Appearances), "handoff preserves all outfit slots");
+            var fields = plan.ToWire().Split(':');
+            foreach (string bad in new[] { "-1", "2147483648", "01", "" })
+            {
+                fields[6] = bad;
+                Check(!RoomCompanionPlan.TryRead(string.Join(':', fields), out _), "invalid v4 paw rejected");
+            }
+        }
+        Check(seen.SetEquals(new[] { 13001, 13002 }), "both enabled fixed schemes can be selected");
+        Throws(() => RoomCompanionPlan.CreateFromPools([], 0), "empty scheme collection rejected");
+        Throws(() => RoomCompanionPlan.CreateFromPools([new([1001], [0], [])], 0), "empty paw pool rejected");
     }
 
     private static void CheckCreationAndWire()
@@ -121,7 +152,7 @@ internal static class RoomCompanionChecks
             Throws(() => RoomCompanionPlan.Create([1012], [0], 0, names: [bad, "artist", "designer"]),
                 "invalid names cannot enter a new plan");
         Throws(() => RoomCompanionPlan.Create([1012], [0], 0, names: ["one"]), "missing names rejected");
-        string prefix = string.Join(':', plan.ToWire().Split(':').Take(11));
+        string prefix = string.Join(':', plan.ToWire().Split(':').Take(14));
         foreach (var badWireName in new[] { "", "not-base64", "/w==", "Cg==", Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(new string('x', 65))) })
             Check(!RoomCompanionPlan.TryRead(prefix + ":" + badWireName + ":YQ==:Yg==", out _),
                 "malformed, invalid UTF-8, multiline and oversized wire names fail closed");

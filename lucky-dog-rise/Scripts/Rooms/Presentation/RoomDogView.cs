@@ -63,6 +63,8 @@ public partial class RoomDogView : Node2D
             Dog.SetPreviewAppearance(DogAppearanceSpec.FromDogSkin(LubanData.Tables.TbDogSkin.Get(member.SkinId)));
         if (_member?.HeadwearId != member.HeadwearId || _member?.SkinId != member.SkinId)
             Dog.SetPreviewHeadwear(LubanData.Tables.TbItem.GetOrDefault(member.HeadwearId));
+        if (_member?.PawAccessoryId != member.PawAccessoryId || _member?.SkinId != member.SkinId)
+            Dog.SetPreviewPawAccessory(LubanData.Tables.TbItem.GetOrDefault(member.PawAccessoryId));
         if (_member?.Reaction != member.Reaction || _member?.SkinId != member.SkinId)
             Dog.ApplyReaction((EDogReactionTrigger)member.Reaction);
         Dog.SetRoomTongueActivity(tongueActive);

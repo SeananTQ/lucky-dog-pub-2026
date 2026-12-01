@@ -7,7 +7,7 @@ namespace LuckyDogRise.Rooms;
 // it must never cast a SteamID64 to int or use a local slot as platform identity.
 public sealed record RoomMember(int Id, string Name, int SkinId, int HeadwearId,
     int Reaction, long Presence, long ActivitySequence = 0, bool TongueActive = false,
-    bool IsCompanion = false);
+    bool IsCompanion = false, int PawAccessoryId = 0);
 // Count is the number of visible characters. Only real Steam members consume
 // admission slots; older development providers without companions can omit HumanCount.
 public sealed record RoomListing(string Code, string Name, string GameId, int Count, int Capacity,

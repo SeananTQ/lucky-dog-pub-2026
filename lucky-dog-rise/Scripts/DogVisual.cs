@@ -40,6 +40,8 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     private DogAppearanceSpec _dogSkin = null!;
     private DogAppearanceSpec _previewAppearance = null!;
     private Item _previewHeadwear = null!;
+    private Item _previewPawAccessory = null!;
+    private bool _hasPreviewPawAccessory;
     private EDogReactionTrigger _currentReaction = EDogReactionTrigger.Default;
     public EDogReactionTrigger CurrentReaction => _currentReaction;
 #if !DEMO_BUILD && !RECORDING_BUILD
@@ -481,6 +483,14 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
             ReapplyCurrentReaction();
     }
 
+    /// <summary>Display a room member's paw accessory without changing local inventory.</summary>
+    public void SetPreviewPawAccessory(Item item)
+    {
+        _hasPreviewPawAccessory = true;
+        _previewPawAccessory = item;
+        if (IsNodeReady()) RefreshEquippedPawAccessory();
+    }
+
     public void PlayTemporaryReaction(EDogReactionTrigger trigger, double seconds = 0.9)
     {
         if (!IsNodeReady()) return;
@@ -641,14 +651,14 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
 
     private void RefreshEquippedPawAccessory()
     {
-        var item = _gameData?.Inventory.GetEquipped(EItemType.PawAccessory);
+        var item = _hasPreviewPawAccessory ? _previewPawAccessory : _gameData?.Inventory.GetEquipped(EItemType.PawAccessory);
         _pawAccessory.ZIndex = _pawAccessoryBaseZIndex;
         if (item == null || item.AssetPathList.Count == 0)
         {
             StopPawAccessoryDropAnimation();
             _equippedPawAccessoryAssetPath = "";
             // _Ready can run before GameData is bound; that is not an equipment change.
-            _pawAccessoryStateInitialized = _gameData != null;
+            _pawAccessoryStateInitialized = _gameData != null || _hasPreviewPawAccessory;
             _pawAccessory.Texture = null;
             _pawAccessory.Visible = false;
             return;

@@ -16,9 +16,9 @@ public sealed record SteamRoomGameState(long Revision, string Game, SteamRoomGam
 // A lobby id is encoded losslessly, without a mapping server or collision-prone short hash.
 public static class SteamRoomProtocol
 {
-    // Companion names are room-owned v3 data. Older clients would discard the
-    // plan or translate the names again; they cannot share this room protocol.
-    public const string Version = "lucky-dog-room-8";
+    // Paw accessories travel in member appearance v2 and companion plan v4.
+    // Older clients cannot display the same room-owned outfits.
+    public const string Version = "lucky-dog-room-9";
     public const string ProtocolKey = "ld_protocol";
     public const string NameKey = "ld_name";
     public const string GameKey = "ld_game";
@@ -283,18 +283,23 @@ public static class SteamRoomProtocol
     public static bool IsGameValid(string game) => !string.IsNullOrEmpty(game)
         && game.Length <= 32 && game.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-');
 
-    public static string EncodeAppearance(int skin, int headwear, int reaction)
-        => string.Create(CultureInfo.InvariantCulture, $"1:{skin}:{headwear}:{reaction}");
+    public static string EncodeAppearance(int skin, int headwear, int reaction, int pawAccessory = 0)
+        => string.Create(CultureInfo.InvariantCulture, $"2:{skin}:{headwear}:{reaction}:{pawAccessory}");
 
     public static bool TryDecodeAppearance(string value, out int skin, out int headwear, out int reaction)
+        => TryDecodeAppearance(value, out skin, out headwear, out reaction, out _);
+
+    public static bool TryDecodeAppearance(string value, out int skin, out int headwear, out int reaction, out int pawAccessory)
     {
-        skin = headwear = reaction = 0;
+        skin = headwear = reaction = pawAccessory = 0;
         if (value == null || value.Length > 64) return false;
         var parts = value.Split(':');
-        return parts.Length == 4 && parts[0] == "1"
+        bool legacy = parts.Length == 4 && parts[0] == "1";
+        return (legacy || parts.Length == 5 && parts[0] == "2")
             && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out skin) && skin > 0
             && int.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture, out headwear)
-            && int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out reaction) && reaction > 0;
+            && int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out reaction) && reaction > 0
+            && (legacy || int.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out pawAccessory));
     }
 
     public static string SafePersonaName(string value)

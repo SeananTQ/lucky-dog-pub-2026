@@ -90,6 +90,7 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
     private readonly int _defaultSkin;
     private readonly Func<int, bool> _validSkin;
     private readonly Func<int, bool> _validHeadwear;
+    private readonly Func<int, bool> _validPawAccessory;
     private readonly Func<int, bool> _validReaction;
     private readonly Func<double> _now;
     private readonly Action<string, object> _diagnostics;
@@ -179,7 +180,7 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
         Func<int, bool> validSkin, Func<int, bool> validHeadwear, Func<int, bool> validReaction,
         Func<double> now = null, SteamRoomInviteInbox invitations = null,
         Func<long, RoomCompanionPlan> companions = null, RoomReconnectContext reconnect = null, uint appId = 0,
-        Action<string, object> diagnostics = null)
+        Action<string, object> diagnostics = null, Func<int, bool> validPawAccessory = null)
     {
         _transport = transport;
         _reconnect = reconnect ?? new RoomReconnectContext(now);
@@ -188,6 +189,7 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
         _defaultSkin = defaultSkin;
         _validSkin = validSkin;
         _validHeadwear = validHeadwear;
+        _validPawAccessory = validPawAccessory ?? (_ => false);
         _validReaction = validReaction;
         _createCompanions = companions;
         _now = now ?? (() => (double)Stopwatch.GetTimestamp() / Stopwatch.Frequency);
@@ -835,7 +837,8 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
     private string AppearanceOf(RoomClient client) => SteamRoomProtocol.EncodeAppearance(
         _validSkin(client.SkinId) ? client.SkinId : _defaultSkin,
         client.HeadwearId == 0 || _validHeadwear(client.HeadwearId) ? client.HeadwearId : 0,
-        _validReaction(client.Reaction) ? client.Reaction : 1001);
+        _validReaction(client.Reaction) ? client.Reaction : 1001,
+        client.PawAccessoryId == 0 || _validPawAccessory(client.PawAccessoryId) ? client.PawAccessoryId : 0);
 
     public void UpdateAppearance(RoomClient client)
     {
@@ -1455,7 +1458,7 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
             // A newly joined member may not have published metadata yet. Invalid/untrusted
             // item ids are resolved to local safe defaults; they never become owned items.
             var appearance = raw.SteamId == _transport.LocalSteamId ? AppearanceOf(_client) : raw.Appearance;
-            var valid = SteamRoomProtocol.TryDecodeAppearance(appearance, out var skin, out var hat, out var reaction);
+            var valid = SteamRoomProtocol.TryDecodeAppearance(appearance, out var skin, out var hat, out var reaction, out var paw);
             var activity = raw.SteamId == _transport.LocalSteamId ? ActivityOf(_client) : raw.Activity;
             bool validActivity = SteamRoomProtocol.TryDecodeActivity(activity, out var sequence, out var active);
             var visibleName = new string((raw.Name ?? "").Where(c => !char.IsControl(c)).Take(64).ToArray());
@@ -1465,7 +1468,8 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
                 valid && _validSkin(skin) ? skin : _defaultSkin,
                 valid && (hat == 0 || _validHeadwear(hat)) ? hat : 0,
                 valid && _validReaction(reaction) ? reaction : 1001, identity.Presence,
-                validActivity ? sequence : 0, validActivity && active));
+                validActivity ? sequence : 0, validActivity && active,
+                PawAccessoryId: valid && (paw == 0 || _validPawAccessory(paw)) ? paw : 0));
         }
         var owner = _identities.TryGetValue(data.OwnerId, out var ownerIdentity) ? ownerIdentity.Id : 0;
         var displayed = members.OrderBy(m => m.Id).ToList();
@@ -1479,6 +1483,7 @@ public sealed class SteamRoomService : IRoomService, IRoomInviteService, IRoomRe
                 {
                     SkinId = _validSkin(member.SkinId) ? member.SkinId : _defaultSkin,
                     HeadwearId = member.HeadwearId == 0 || _validHeadwear(member.HeadwearId) ? member.HeadwearId : 0,
+                    PawAccessoryId = member.PawAccessoryId == 0 || _validPawAccessory(member.PawAccessoryId) ? member.PawAccessoryId : 0,
                     Reaction = _validReaction(member.Reaction) ? member.Reaction : 1001
                 });
             }

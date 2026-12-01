@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dev/Rooms/RoomBotAppearanceSmoke.cs" id="script"]
+
+[node name="RoomBotAppearanceSmoke" type="Node"]
+script = ExtResource("script")
