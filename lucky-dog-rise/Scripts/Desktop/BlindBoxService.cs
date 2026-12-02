@@ -295,7 +295,7 @@ public sealed class BlindBoxService
     {
         var changed = EnsureLoopStageInitialized(runtimeState);
         if (runtimeState.LockedPresentation != null)
-            return changed;
+            return RepairExhaustedDemoPresentation(runtimeState) || changed;
 
         var schedule = GetCurrentSequenceSchedule(runtimeState);
         if (schedule != null)
@@ -358,6 +358,7 @@ public sealed class BlindBoxService
         if (runtimeState.LockedPresentation == null)
             return changed;
 
+        RepairExhaustedDemoPresentation(runtimeState);
         if (schedule.IsLoopTrack)
         {
             var interval = GetLoopIntervalScheduleSeconds();
@@ -367,6 +368,50 @@ public sealed class BlindBoxService
             } while (runtimeState.NextLoopPresentationSeconds <= runtimeState.ScheduleSeconds);
         }
         return true;
+    }
+
+    // Historical Demo saves can have exhausted a pool earlier than today's schedule.
+    // Keep the same presentation/checkpoint; only replace its empty local reward pool.
+    private bool RepairExhaustedDemoPresentation(BlindBoxRuntimeState runtimeState)
+    {
+        if (GetCurrentScheduleChannelMask() != EBuildChannelMask.Demo
+            || !TryGetLockedPresentation(runtimeState, out var schedule, out var box, out var presentation)
+            || presentation!.Kind != LockedBlindBoxPresentationKind.ScheduledLocal
+            || schedule!.IsLoopTrack || schedule.SteamPlaytimeGeneratorItemDefId != 0
+            || (schedule.BuildChannelMask & EBuildChannelMask.Demo) == 0
+            || !IsDemoCollectionBox(box) || HasUndrawnReward(box!, runtimeState))
+            return false;
+
+        var replacement = GetSequenceSchedules()
+            .Where(entry => entry.SteamPlaytimeGeneratorItemDefId == 0)
+            .Select(entry => entry.BlindBoxId)
+            .Distinct()
+            .Where(id => id != box!.Id)
+            .Select(id => LubanData.Tables.TbBlindBox.GetOrDefault(id))
+            .FirstOrDefault(candidate => IsDemoCollectionBox(candidate)
+                && HasUndrawnReward(candidate!, runtimeState));
+        if (replacement == null)
+            return false; // Do not repeat rewards or invent a prize when every pool is empty.
+
+        presentation.BlindBoxId = replacement.Id;
+        GD.Print($"[BlindBox] Demo 奖池兼容：Schedule={schedule.Id}, 已抽空={box!.Id}, 改用={replacement.Id}；保留计时与价格。");
+        return true;
+    }
+
+    private static bool IsDemoCollectionBox(BlindBox? box) => box is
+        {
+            IsEnabled: true,
+            IsPlatformInventoryRequired: false,
+            BoxType: EBlindBoxType.Decoration,
+            RewardSelectionMode: ERewardSelectionMode.ExcludeDrawnInThisBox,
+        } && (box.BuildChannelMask & EBuildChannelMask.Demo) != 0;
+
+    private static bool HasUndrawnReward(BlindBox box, BlindBoxRuntimeState state)
+    {
+        var excluded = state.DrawnItemIdsByBlindBoxId?.GetValueOrDefault(box.Id)?.ToHashSet();
+        return LubanData.Tables.TbBlindBoxRarityRate.DataList
+            .Where(rate => rate.IsEnabled && rate.BlindBoxId == box.Id && rate.Weight > 0)
+            .Any(rate => GetRewardCandidates(box, rate.Rarity, excluded).Count > 0);
     }
 
     public BlindBox? GetNextAvailableBox(
@@ -510,6 +555,15 @@ public sealed class BlindBoxService
         BlindBox box,
         bool useScheduleOverride)
     {
+        // A Demo compatibility replacement changes the prize pool, not the advertised price.
+        if (useScheduleOverride && GetCurrentScheduleChannelMask() == EBuildChannelMask.Demo
+            && !schedule.IsLoopTrack && schedule.SteamPlaytimeGeneratorItemDefId == 0
+            && (schedule.BuildChannelMask & EBuildChannelMask.Demo) != 0
+            && schedule.BlindBoxId != box.Id && IsDemoCollectionBox(box)
+            && LubanData.Tables.TbBlindBox.GetOrDefault(schedule.BlindBoxId) is { } configuredBox
+            && IsDemoCollectionBox(configuredBox))
+            box = configuredBox;
+
         var scale = GetCostScale();
         if (useScheduleOverride && schedule.CostChipsOverride < 0)
         {
