@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-11-23
+last_edit: 2026-12-03
 status: draft
 ---
 
@@ -17,6 +17,8 @@ status: draft
 `BlindBox` 保留默认支付规则，`BlindBoxSchedule.CostChipsOverride` 只覆盖特殊展示机会：正数覆盖成本，`0` 继承，负数表示免费并以绝对值作为删除线参考价格。Schedule 1001 配置为 `-1000`，其正常装扮和本地 Refreshment Fallback 均免费显示删除线 1000；迟到装扮使用 BlindBox 默认价格。
 
 ## 功能定位
+
+回收实验：转换器已支持 `Exchange`（兑换材料配方）和 `Tags`（定义标签），两列及 9 条 Playtest 实验定义已合入正式 Excel，完成 Luban 导出及 schema 上传；2026-12-03 独立场景第一阶段 9 项真实兑换检查通过，旧实例后补标签仍待第二阶段验证。普通物品回收标签使用 `Item.SteamTags`，不在此表复制正式物品。范围与待验证项见 [Steam 回收配方实验](../guide/steam-recycling-experiment.md)。
 
 `SteamItemDef` 表是 Lucky Dog Rise 的 Steam Inventory 平台规则源。它主要描述没有对应本地 `Item` 行的回执、Bundle、Generator、PlaytimeGenerator，以及必须保留的历史定义。
 

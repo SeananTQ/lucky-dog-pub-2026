@@ -8,16 +8,17 @@
     "blindBoxRarityRate": "lucky-dog-rise/Data/Json/tbblindboxrarityrate.json",
     "blindBoxItemWeight": "lucky-dog-rise/Data/Json/tbblindboxitemweight.json",
     "gameDevelopConfig": "lucky-dog-rise/Data/Json/tbgamedevelopconfig.json",
-    "steamItemDefIdRange": "lucky-dog-rise/Data/Json/tbsteamitemdefidrange.json"
+    "steamItemDefIdRange": "lucky-dog-rise/Data/Json/tbsteamitemdefidrange.json",
+    "equipmentSlotConfig": "lucky-dog-rise/Data/Json/tbequipmentslotconfig.json"
   },
-  "sourceItemDefCount": 87,
+  "sourceItemDefCount": 96,
   "sourceGameItemCount": 151,
   "sourceBlindBoxCount": 8,
   "sourceBlindBoxScheduleCount": 29,
   "sourceBlindBoxRarityRateCount": 43,
   "sourceBlindBoxItemWeightCount": 270,
   "exportedItemDefCountByChannel": {
-    "playtest": 225,
+    "playtest": 234,
     "release": 187
   },
   "checkedLinkTreeReferenceCount": 10,

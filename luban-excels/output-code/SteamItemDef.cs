@@ -33,6 +33,8 @@ public sealed partial class SteamItemDef : Luban.BeanBase
         { if(!_buf["IsEnabled"].IsBoolean) { throw new SerializationException(); }  IsEnabled = _buf["IsEnabled"]; }
         { if(!_buf["SteamUseDropLimit"].IsBoolean) { throw new SerializationException(); }  SteamUseDropLimit = _buf["SteamUseDropLimit"]; }
         { if(!_buf["SteamDropLimit"].IsNumber) { throw new SerializationException(); }  SteamDropLimit = _buf["SteamDropLimit"]; }
+        { if(!_buf["Exchange"].IsString) { throw new SerializationException(); }  Exchange = _buf["Exchange"]; }
+        { if(!_buf["Tags"].IsString) { throw new SerializationException(); }  Tags = _buf["Tags"]; }
     }
 
     public static SteamItemDef DeserializeSteamItemDef(JSONNode _buf)
@@ -104,6 +106,14 @@ public sealed partial class SteamItemDef : Luban.BeanBase
     /// Steam 永久投放上限；退役 PlaytimeGenerator 填 0
     /// </summary>
     public readonly int SteamDropLimit;
+    /// <summary>
+    /// 兑换所需材料；留空无兑换配方。指定ID用411001x10；标签用recycle_test:rare*10。英文逗号表示多组材料，分号表示任选配方，不是同一材料的多个标签筛选。
+    /// </summary>
+    public readonly string Exchange;
+    /// <summary>
+    /// 本定义的分类标签，英文分号分隔。实验物品使用recycle_test:rare，与普通装扮recycle:rare隔离。注意：Generator/Bundle上的标签可能继承给结果，本实验只给具体Item填标签。
+    /// </summary>
+    public readonly string Tags;
    
     public const int __ID__ = -1587784542;
     public override int GetTypeId() => __ID__;
@@ -131,6 +141,8 @@ public sealed partial class SteamItemDef : Luban.BeanBase
         + "IsEnabled:" + IsEnabled + ","
         + "SteamUseDropLimit:" + SteamUseDropLimit + ","
         + "SteamDropLimit:" + SteamDropLimit + ","
+        + "Exchange:" + Exchange + ","
+        + "Tags:" + Tags + ","
         + "}";
     }
 }

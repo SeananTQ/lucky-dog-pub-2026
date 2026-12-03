@@ -75,7 +75,7 @@ Start-SteamItemDefTool.cmd
 
 页面每 30 秒向本地服务发送一次心跳。关闭所有工具页面后，服务会在连续空闲 10 分钟后自动退出；也可以点击右上角“关闭工具”立即退出。10 分钟内重新双击启动器会复用现有服务。
 
-网页不接受任意文件路径；服务只读取项目内固定的九份 Luban JSON，并只写入本目录的 `generated`。生成和打开目录等操作要求工具页面发送专用请求头，普通外部网页无法直接调用写操作。
+网页不接受任意文件路径；服务只读取项目内固定的十份 Luban JSON，并只写入本目录的 `generated`。生成和打开目录等操作要求工具页面发送专用请求头，普通外部网页无法直接调用写操作。
 
 ## 运行
 
@@ -97,6 +97,7 @@ lucky-dog-rise/Data/Json/tbblindboxrarityrate.json
 lucky-dog-rise/Data/Json/tbblindboxitemweight.json
 lucky-dog-rise/Data/Json/tbgamedevelopconfig.json
 lucky-dog-rise/Data/Json/tbsteamitemdefidrange.json
+lucky-dog-rise/Data/Json/tbequipmentslotconfig.json
 ```
 
 默认生成：
@@ -164,6 +165,16 @@ node lucky-steamworks/steam-item-def/build-steam-item-defs.js --help
 `BlindBoxItemWeight` 只保存 `BlindBoxId / ItemId / Weight / IsEnabled`；品质与获取类型继续以 `Item` 为准。生成权重统一缩放到 `1000000`，并进行整数舍入和约分。没有候选物品的品质不会被静默转移给其它品质，也不会回退到获取类型不匹配的物品，而是使转换失败，避免 Steam 实际概率与策划表不一致。
 
 `Item.ItemRarity` 会自动生成小写的 Steam `rarity:` 标签；`Item.SteamTags` 仅填写其它自定义标签，不要重复填写 `rarity:`。
+
+### 回收标签与兑换实验
+
+转换器支持 `SteamItemDef.Exchange` 和 `SteamItemDef.Tags`，分别输出 `exchange` 和 `tags`；旧导出尚无这两列时视为空。对应 Excel 新列及实验行已于 2026-12-02 合入正式表，完成 Luban 导出及 schema 生成，当前等待 Playtest 上传与真实兑换验证。
+
+`Item.SteamTags` 可填写 `recycle:rare` 等回收标签；标签值必须与 `ItemRarity` 一致。装备类型以 `EquipmentSlotConfig` 为准，排除 Refreshment；仅允许装扮盲盒或活动产出的普通品质装扮，初始、已下架、仅调试、最高普通品质与特殊品质不得设置。空值表示未开放回收，不自动补标签。修改物品品质时须同步更新该标签，转换器会拦截不一致。
+
+兑换配方中，指定 ID 使用 `411001x10`，标签使用 `recycle_test:rare*10`；逗号连接多组材料，分号连接备选配方。转换器检查格式、数量、显式 ID 引用和目标类型，并在剔除 Playtest 定义后重新校验 Release 引用。2026-12-03 独立场景已验证新材料按标签兑换、跨品种/堆叠投入及无效材料排除；旧实例后补标签效果仍待第二阶段实测，本地校验不能替代平台验证。
+
+实验仅分配 `411001–411005`、`411011–411012` 和 `411101–411102`，使用独立 `recycle_test` 标签，输出也都是测试物品。不会进入 Release 或现有盲盒、礼包。材料、配方与两阶段验证步骤见 [Steam 回收配方实验](../../docs/guide/steam-recycling-experiment.md)。
 
 ### PlaytimeGenerator 投放
 

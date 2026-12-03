@@ -11,7 +11,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 101003,
@@ -23,7 +23,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 101004,
@@ -35,7 +35,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 101005,
@@ -47,7 +47,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101006,
@@ -59,7 +59,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101007,
@@ -71,7 +71,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101008,
@@ -83,7 +83,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101009,
@@ -95,7 +95,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101010,
@@ -107,7 +107,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101011,
@@ -131,7 +131,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101013,
@@ -143,7 +143,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101014,
@@ -155,7 +155,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101015,
@@ -167,7 +167,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 101016,
@@ -179,7 +179,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101017,
@@ -191,7 +191,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101018,
@@ -203,7 +203,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101019,
@@ -215,7 +215,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101020,
@@ -251,7 +251,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101023,
@@ -263,7 +263,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101024,
@@ -299,7 +299,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101027,
@@ -311,7 +311,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101028,
@@ -323,7 +323,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 101029,
@@ -335,7 +335,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 101030,
@@ -347,7 +347,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101031,
@@ -359,7 +359,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 101032,
@@ -371,7 +371,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101033,
@@ -383,7 +383,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 101034,
@@ -395,7 +395,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 101035,
@@ -407,7 +407,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101036,
@@ -419,7 +419,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 101037,
@@ -431,7 +431,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102001,
@@ -443,7 +443,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102002,
@@ -455,7 +455,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102003,
@@ -467,7 +467,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102004,
@@ -479,7 +479,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102005,
@@ -491,7 +491,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102006,
@@ -503,7 +503,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102007,
@@ -515,7 +515,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102008,
@@ -527,7 +527,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102009,
@@ -539,7 +539,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102010,
@@ -551,7 +551,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102011,
@@ -563,7 +563,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102012,
@@ -575,7 +575,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102013,
@@ -587,7 +587,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102014,
@@ -599,7 +599,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102015,
@@ -611,7 +611,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102016,
@@ -671,7 +671,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102021,
@@ -683,7 +683,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102022,
@@ -695,7 +695,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102023,
@@ -707,7 +707,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102024,
@@ -719,7 +719,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102025,
@@ -731,7 +731,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 102026,
@@ -743,7 +743,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102027,
@@ -755,7 +755,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102028,
@@ -767,7 +767,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102029,
@@ -779,7 +779,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102030,
@@ -791,7 +791,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102031,
@@ -803,7 +803,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102032,
@@ -815,7 +815,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102033,
@@ -827,7 +827,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 102034,
@@ -851,7 +851,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102036,
@@ -863,7 +863,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 102037,
@@ -875,7 +875,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 104001,
@@ -959,7 +959,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 105002,
@@ -971,7 +971,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 105003,
@@ -983,7 +983,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 105004,
@@ -995,7 +995,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 105005,
@@ -1007,7 +1007,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 105006,
@@ -1019,7 +1019,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 105007,
@@ -1031,7 +1031,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 105008,
@@ -1043,7 +1043,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 106001,
@@ -1067,7 +1067,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 106003,
@@ -1079,7 +1079,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 106004,
@@ -1091,7 +1091,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 106005,
@@ -1103,7 +1103,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 106006,
@@ -1115,7 +1115,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 106007,
@@ -1139,7 +1139,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 106009,
@@ -1151,7 +1151,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 106010,
@@ -1163,7 +1163,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 106011,
@@ -1175,7 +1175,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 107001,
@@ -1187,7 +1187,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107002,
@@ -1199,7 +1199,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107003,
@@ -1211,7 +1211,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107004,
@@ -1235,7 +1235,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107006,
@@ -1247,7 +1247,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107007,
@@ -1259,7 +1259,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107008,
@@ -1271,7 +1271,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107009,
@@ -1283,7 +1283,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107010,
@@ -1307,7 +1307,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107012,
@@ -1319,7 +1319,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:legendary"
+      "tags": "rarity:legendary;recycle:legendary"
     },
     {
       "itemdefid": 107013,
@@ -1331,7 +1331,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107014,
@@ -1343,7 +1343,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107015,
@@ -1355,7 +1355,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107016,
@@ -1367,7 +1367,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107017,
@@ -1379,7 +1379,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 107018,
@@ -1391,7 +1391,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107019,
@@ -1403,7 +1403,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 108001,
@@ -1415,7 +1415,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 108003,
@@ -1427,7 +1427,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 108004,
@@ -1439,7 +1439,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:epic"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 108005,
@@ -1451,7 +1451,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 108007,
@@ -1487,7 +1487,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 108010,
@@ -1499,7 +1499,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 108011,
@@ -1523,7 +1523,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 108013,
@@ -1715,7 +1715,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 112002,
@@ -1727,7 +1727,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 113001,

@@ -15,7 +15,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401002,
@@ -33,7 +35,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401003,
@@ -51,7 +55,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401004,
@@ -69,7 +75,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401005,
@@ -87,7 +95,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401006,
@@ -105,7 +115,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401007,
@@ -123,7 +135,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 401008,
@@ -141,7 +155,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410001,
@@ -159,7 +175,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410002,
@@ -177,7 +195,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410003,
@@ -195,7 +215,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410004,
@@ -213,7 +235,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410101,
@@ -231,7 +255,9 @@
     "Bundle": "410001x1;151001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410102,
@@ -249,7 +275,9 @@
     "Bundle": "410002x1;151001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410103,
@@ -267,7 +295,9 @@
     "Bundle": "410003x1;151001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410104,
@@ -285,7 +315,9 @@
     "Bundle": "410004x1;151001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 402001,
@@ -303,7 +335,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 402002,
@@ -321,7 +355,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 402003,
@@ -339,7 +375,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 403001,
@@ -357,7 +395,9 @@
     "Bundle": "101002x1;101003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 403002,
@@ -375,7 +415,9 @@
     "Bundle": "@AUTO",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 403003,
@@ -393,7 +435,9 @@
     "Bundle": "@AUTO",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404001,
@@ -411,7 +455,9 @@
     "Bundle": "402001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404002,
@@ -429,7 +475,9 @@
     "Bundle": "402003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404004,
@@ -447,7 +495,9 @@
     "Bundle": "402002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404005,
@@ -465,7 +515,9 @@
     "Bundle": "402003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404007,
@@ -483,7 +535,9 @@
     "Bundle": "402002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404008,
@@ -501,7 +555,9 @@
     "Bundle": "402003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404010,
@@ -519,7 +575,9 @@
     "Bundle": "402002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404011,
@@ -537,7 +595,9 @@
     "Bundle": "402003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 404013,
@@ -555,7 +615,9 @@
     "Bundle": "402002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 405001,
@@ -573,7 +635,9 @@
     "Bundle": "402002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 406005,
@@ -591,7 +655,9 @@
     "Bundle": "401005x1;192005x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 406006,
@@ -609,7 +675,9 @@
     "Bundle": "401006x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 406007,
@@ -627,7 +695,9 @@
     "Bundle": "401007x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 406008,
@@ -645,7 +715,9 @@
     "Bundle": "401008x1;191012x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 201001,
@@ -663,7 +735,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 201002,
@@ -681,7 +755,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 204001,
@@ -699,7 +775,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 301001,
@@ -717,7 +795,9 @@
     "Bundle": "@AUTO",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 301002,
@@ -735,7 +815,9 @@
     "Bundle": "@AUTO",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 500005,
@@ -753,7 +835,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 500012,
@@ -771,7 +855,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501001,
@@ -789,7 +875,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501002,
@@ -807,7 +895,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501003,
@@ -825,7 +915,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501004,
@@ -843,7 +935,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501005,
@@ -861,7 +955,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501006,
@@ -879,7 +975,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501007,
@@ -897,7 +995,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601001,
@@ -915,7 +1015,9 @@
     "Bundle": "501001x1;192005x1",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601002,
@@ -933,7 +1035,9 @@
     "Bundle": "501002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601003,
@@ -951,7 +1055,9 @@
     "Bundle": "501003x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601004,
@@ -969,7 +1075,9 @@
     "Bundle": "501004x1;191012x1",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601005,
@@ -987,7 +1095,9 @@
     "Bundle": "501005x1;152001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601006,
@@ -1005,7 +1115,9 @@
     "Bundle": "501006x1;153001x1",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601007,
@@ -1023,7 +1135,9 @@
     "Bundle": "501007x1;151001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700001,
@@ -1041,7 +1155,9 @@
     "Bundle": "204001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700002,
@@ -1059,7 +1175,9 @@
     "Bundle": "201002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700004,
@@ -1077,7 +1195,9 @@
     "Bundle": "201001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700005,
@@ -1095,7 +1215,9 @@
     "Bundle": "201002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700007,
@@ -1113,7 +1235,9 @@
     "Bundle": "201001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700008,
@@ -1131,7 +1255,9 @@
     "Bundle": "201002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700010,
@@ -1149,7 +1275,9 @@
     "Bundle": "201001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700011,
@@ -1167,7 +1295,9 @@
     "Bundle": "201002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700101,
@@ -1185,7 +1315,9 @@
     "Bundle": "301001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700102,
@@ -1203,7 +1335,9 @@
     "Bundle": "301002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700104,
@@ -1221,7 +1355,9 @@
     "Bundle": "301001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700105,
@@ -1239,7 +1375,9 @@
     "Bundle": "301002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700107,
@@ -1257,7 +1395,9 @@
     "Bundle": "301001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700108,
@@ -1275,7 +1415,9 @@
     "Bundle": "301002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700110,
@@ -1293,7 +1435,9 @@
     "Bundle": "301001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 700111,
@@ -1311,7 +1455,9 @@
     "Bundle": "301002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 701001,
@@ -1329,7 +1475,9 @@
     "Bundle": "201001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": true,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 701101,
@@ -1347,7 +1495,9 @@
     "Bundle": "301001x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501012,
@@ -1365,7 +1515,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601012,
@@ -1383,7 +1535,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 501013,
@@ -1401,7 +1555,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 601013,
@@ -1419,7 +1575,9 @@
     "Bundle": "",
     "IsEnabled": false,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 503001,
@@ -1437,7 +1595,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 603001,
@@ -1455,7 +1615,9 @@
     "Bundle": "503001x1;102035x1;113001x1;101008x1;101011x1;101013x1;102003x1;102009x1;102013x1;102022x1;102029x1;102032x1;105004x1;106006x1;106008x1;107008x1;108005x1;108012x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 503002,
@@ -1473,7 +1635,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 603002,
@@ -1491,7 +1655,9 @@
     "Bundle": "503002x1;113002x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410005,
@@ -1509,7 +1675,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410006,
@@ -1527,7 +1695,9 @@
     "Bundle": "",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410105,
@@ -1545,7 +1715,9 @@
     "Bundle": "410005x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
   },
   {
     "Id": 410106,
@@ -1563,6 +1735,188 @@
     "Bundle": "410006x1",
     "IsEnabled": true,
     "SteamUseDropLimit": false,
-    "SteamDropLimit": 0
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": ""
+  },
+  {
+    "Id": 411001,
+    "Key": "RecycleTestRareA",
+    "Type": 1,
+    "Name": "Recycle test rare material A",
+    "Description": "Non-stackable rare test material.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:rare;recycle_test:rare"
+  },
+  {
+    "Id": 411002,
+    "Key": "RecycleTestRareB",
+    "Type": 1,
+    "Name": "Recycle test rare material B",
+    "Description": "Stackable rare test material.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": true,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:rare;recycle_test:rare"
+  },
+  {
+    "Id": 411003,
+    "Key": "RecycleTestCommon",
+    "Type": 1,
+    "Name": "Recycle test common material",
+    "Description": "Wrong-rarity control.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:common;recycle_test:common"
+  },
+  {
+    "Id": 411004,
+    "Key": "RecycleTestExcludedRare",
+    "Type": 1,
+    "Name": "Recycle test excluded rare material",
+    "Description": "Rare control without recycling eligibility.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:rare"
+  },
+  {
+    "Id": 411005,
+    "Key": "RecycleTestLegacyRare",
+    "Type": 1,
+    "Name": "Recycle test legacy rare material",
+    "Description": "Obtain before adding the recycling tag; retain the same instance IDs.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:rare"
+  },
+  {
+    "Id": 411011,
+    "Key": "RecycleTestEpicA",
+    "Type": 1,
+    "Name": "Recycle test epic result A",
+    "Description": "Epic test result A.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:epic"
+  },
+  {
+    "Id": 411012,
+    "Key": "RecycleTestEpicB",
+    "Type": 1,
+    "Name": "Recycle test epic result B",
+    "Description": "Epic test result B.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "",
+    "Tags": "rarity:epic"
+  },
+  {
+    "Id": 411101,
+    "Key": "RecycleTestRareToEpicByTag",
+    "Type": 3,
+    "Name": "Recycle test rare to epic by tag",
+    "Description": "Exchange ten eligible rare test materials for one random epic test result.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "411011x1;411012x1",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "recycle_test:rare*10",
+    "Tags": ""
+  },
+  {
+    "Id": 411102,
+    "Key": "RecycleTestRareToEpicById",
+    "Type": 3,
+    "Name": "Recycle test rare to epic by ID",
+    "Description": "Control recipe using an explicit material definition.",
+    "PromoRule": "",
+    "GrantedManually": false,
+    "Tradable": false,
+    "Marketable": false,
+    "GameOnly": true,
+    "StoreHidden": true,
+    "AutoStack": false,
+    "Bundle": "411011x1;411012x1",
+    "IsEnabled": true,
+    "SteamUseDropLimit": false,
+    "SteamDropLimit": 0,
+    "Exchange": "411001x10",
+    "Tags": ""
   }
 ]

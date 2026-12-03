@@ -22,6 +22,7 @@ const BLIND_BOX_RARITY_RATE_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "D
 const BLIND_BOX_ITEM_WEIGHT_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "Data", "Json", "tbblindboxitemweight.json");
 const GAME_DEVELOP_CONFIG_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "Data", "Json", "tbgamedevelopconfig.json");
 const ITEM_DEF_ID_RANGE_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "Data", "Json", "tbsteamitemdefidrange.json");
+const EQUIPMENT_SLOT_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "Data", "Json", "tbequipmentslotconfig.json");
 const DEFAULT_PORT = 43117;
 const DEFAULT_IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -72,6 +73,7 @@ function loadPreview() {
         gameDevelopConfigRecords,
         itemDefIdRangeRecords,
         blindBoxItemWeightRecords,
+        readJsonArray(EQUIPMENT_SLOT_INPUT),
     );
     const linkTreesByItemDef = new Map();
     const blindBoxesByItemDef = new Map();

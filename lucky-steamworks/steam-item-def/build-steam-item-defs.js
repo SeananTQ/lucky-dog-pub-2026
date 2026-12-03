@@ -71,6 +71,7 @@ const DEFAULT_ITEM_DEF_ID_RANGE_INPUT = path.join(
     "tbsteamitemdefidrange.json",
 );
 const DEFAULT_OUTPUT_ROOT = path.join(TOOL_ROOT, "generated");
+const DEFAULT_EQUIPMENT_SLOT_INPUT = path.join(PROJECT_ROOT, "lucky-dog-rise", "Data", "Json", "tbequipmentslotconfig.json");
 const AUTO_BUNDLE_MARKER = "@AUTO";
 const AUTO_GENERATOR_WEIGHT_SCALE = 1000000;
 
@@ -145,6 +146,7 @@ function parseArguments(argv) {
         blindBoxItemWeightInput: DEFAULT_BLIND_BOX_ITEM_WEIGHT_INPUT,
         gameDevelopConfigInput: DEFAULT_GAME_DEVELOP_CONFIG_INPUT,
         itemDefIdRangeInput: DEFAULT_ITEM_DEF_ID_RANGE_INPUT,
+        equipmentSlotInput: DEFAULT_EQUIPMENT_SLOT_INPUT,
         outputRoot: DEFAULT_OUTPUT_ROOT,
         channels: Object.keys(CHANNELS),
     };
@@ -196,6 +198,9 @@ function parseArguments(argv) {
             case "--output-root":
                 options.outputRoot = path.resolve(value);
                 break;
+            case "--equipment-slot-input":
+                options.equipmentSlotInput = path.resolve(value);
+                break;
             case "--channel": {
                 const normalized = value.toLowerCase();
                 if (normalized === "both") {
@@ -229,6 +234,7 @@ function printUsage() {
   --blind-box-item-weight-input <file> Luban 导出的 tbblindboxitemweight.json
   --game-develop-config-input <file> Luban 导出的 tbgamedevelopconfig.json
   --item-def-id-range-input <file> Luban 导出的 tbsteamitemdefidrange.json
+  --equipment-slot-input <file> Luban 导出的 tbequipmentslotconfig.json
   --output-root <dir>      输出目录
   --channel <value>        both（默认）、playtest 或 release
   -h, --help               显示本帮助
@@ -448,19 +454,37 @@ function allocateGeneratorWeights(entries) {
         .sort((left, right) => left.itemDefId - right.itemDefId);
 }
 
-function buildSteamTags(record, label, errors) {
+function parseSteamTags(value, label, errors) {
+    const tags = value.split(";").map(tag => tag.trim()).filter(Boolean);
+    for (const tag of tags) {
+        if (!/^[a-z][a-z0-9_]*:[a-z0-9_]+$/.test(tag)) {
+            errors.push(`${label}：标签 ${tag} 必须使用小写 category:value，多个标签用英文分号分隔。`);
+        }
+    }
+    if (new Set(tags).size !== tags.length) errors.push(`${label}：存在重复标签。`);
+    return tags;
+}
+
+function buildSteamTags(record, label, errors, equipmentTypes) {
     const rarityTag = RARITY_TAGS[record.ItemRarity];
     if (!rarityTag) {
         errors.push(`${label}：ItemRarity ${record.ItemRarity} 没有对应的 Steam rarity 标签。`);
         return "";
     }
 
-    const customTags = optionalString(record, "SteamTags", label, errors)
-        .split(";")
-        .map(tag => tag.trim())
-        .filter(Boolean);
+    const customTags = parseSteamTags(optionalString(record, "SteamTags", label, errors), label, errors);
     if (customTags.some(tag => tag.toLowerCase().startsWith("rarity:"))) {
         errors.push(`${label}：SteamTags 不应手填 rarity 标签；该标签由 ItemRarity 自动生成。`);
+    }
+    const recycleTags = customTags.filter(tag => tag.startsWith("recycle:"));
+    if (recycleTags.length > 0) {
+        const eligible = equipmentTypes.has(record.ItemType) && record.ItemType !== 9
+            && [2, 4].includes(record.AcquisitionType)
+            && [2, 3, 4, 5, 6].includes(record.ItemRarity);
+        if (!eligible) errors.push(`${label}：只有非初始的有效普通品质装扮可以填写 recycle 标签；饮品、已下架、仅调试、最高品质及特殊品质不允许。`);
+        if (recycleTags.length !== 1 || recycleTags[0] !== `recycle:${rarityTag}`) {
+            errors.push(`${label}：recycle 标签必须唯一且与 ItemRarity 一致，应为 recycle:${rarityTag}。`);
+        }
     }
     return [`rarity:${rarityTag}`, ...customTags].join(";");
 }
@@ -509,6 +533,9 @@ function validateAndBuildItemDefs(records) {
         const description = optionalString(record, "Description", label, errors);
         const promo = optionalString(record, "PromoRule", label, errors);
         const bundle = optionalString(record, "Bundle", label, errors);
+        // Optional during the Excel migration: older exports must keep producing identical schemas.
+        const exchange = optionalString({ Exchange: "", ...record }, "Exchange", label, errors);
+        const tags = parseSteamTags(optionalString({ Tags: "", ...record }, "Tags", label, errors), label, errors).join(";");
         const grantedManually = requiredBoolean(record, "GrantedManually", label, errors);
         const tradable = requiredBoolean(record, "Tradable", label, errors);
         const marketable = requiredBoolean(record, "Marketable", label, errors);
@@ -547,6 +574,9 @@ function validateAndBuildItemDefs(records) {
         if (record.Type === 5) {
             errors.push(`${label}：当前表缺少 tag_generator 所需字段，转换器暂不支持该类型。`);
         }
+        if (exchange && ![1, 2, 3].includes(record.Type)) {
+            errors.push(`${label}：Exchange 仅支持 Item、Bundle 或 Generator 兑换目标。`);
+        }
 
         if (!isEnabled) {
             warnings.push(
@@ -573,6 +603,8 @@ function validateAndBuildItemDefs(records) {
         item.store_hidden = storeHidden;
         item.auto_stack = autoStack;
         if (bundle) item.bundle = bundle;
+        if (exchange) item.exchange = exchange;
+        if (tags) item.tags = tags;
         if (steamUseDropLimit === true) {
             item.use_drop_limit = true;
             item.drop_limit = steamDropLimit;
@@ -591,13 +623,14 @@ function validateAndBuildItemDefs(records) {
     return { items, definitions, allById, enabledById, errors, warnings };
 }
 
-function validateAndBuildGameItems(records) {
+function validateAndBuildGameItems(records, equipmentSlotRecords) {
     const errors = [];
     const warnings = [];
     const allById = new Map();
     const enabledById = new Map();
     const items = [];
     const definitions = [];
+    const equipmentTypes = new Set(equipmentSlotRecords.map(slot => slot.ItemType));
 
     for (const record of records) {
         const localItemId = record.Id;
@@ -628,7 +661,7 @@ function validateAndBuildGameItems(records) {
         const autoStack = requiredBoolean(record, "SteamAutoStack", label, errors);
         const hidden = requiredBoolean(record, "SteamHidden", label, errors);
         const displayType = optionalString(record, "SteamDisplayType", label, errors);
-        const tags = buildSteamTags(record, label, errors);
+        const tags = buildSteamTags(record, label, errors, equipmentTypes);
         const iconUrl = optionalString(record, "SteamIconUrl", label, errors);
         const iconUrlLarge = optionalString(record, "SteamIconUrlLarge", label, errors);
 
@@ -1000,6 +1033,40 @@ function validateBundleReferences(definitions, enabledById) {
         }
     }
 
+    return errors;
+}
+
+function validateExchangeReferences(definitions, enabledById) {
+    const errors = [];
+    for (const definition of definitions) {
+        const exchange = definition.schemaItem.exchange;
+        if (!exchange) continue;
+        for (const recipe of exchange.split(";")) {
+            for (const rawMaterial of recipe.split(",")) {
+                const material = rawMaterial.trim();
+                const explicit = /^(\d+)(?:x(\d+))?$/.exec(material);
+                const tagged = /^([a-z][a-z0-9_]*):([a-z0-9_]+)(?:\*(\d+))?$/.exec(material);
+                if (!explicit && !tagged) {
+                    errors.push(`${definition.key}：Exchange 材料 ${material || "<空>"} 格式无效；物品 ID 用 x数量，标签用 *数量。`);
+                    continue;
+                }
+                const quantity = Number((explicit ? explicit[2] : tagged[3]) ?? 1);
+                if (tagged && ["recycle", "recycle_test"].includes(tagged[1])
+                    && !["common", "uncommon", "rare", "epic", "legendary"].includes(tagged[2])) {
+                    errors.push(`${definition.key}：Exchange 回收标签 ${tagged[1]}:${tagged[2]} 不是可投入的普通品质。数量请用 * 分隔。`);
+                }
+                if (!Number.isSafeInteger(quantity) || quantity <= 0 || quantity > 0xffffffff) {
+                    errors.push(`${definition.key}：Exchange 材料 ${material} 的数量必须是 1..4294967295 的整数。`);
+                }
+                if (explicit) {
+                    const id = Number(explicit[1]);
+                    const referenced = enabledById.get(id);
+                    if (!referenced) errors.push(`${definition.key}：Exchange 引用的 Steam ItemDef ${id} 未导出（检查渠道或启用状态）。`);
+                    else if (referenced.schemaItem.type !== "item") errors.push(`${definition.key}：Exchange 材料 ${id} 必须是实际库存 Item，不能是 Generator 或 Bundle。`);
+                }
+            }
+        }
+    }
     return errors;
 }
 
@@ -1426,12 +1493,13 @@ function buildArtifacts(
     gameDevelopConfigRecords = [],
     itemDefIdRangeRecords = [],
     blindBoxItemWeightRecords = [],
+    equipmentSlotRecords = [],
 ) {
     const idRangePlan = itemDefIdRangeRecords.length > 0
         ? buildIdRangePlan(itemDefIdRangeRecords)
         : null;
     const itemDefs = validateAndBuildItemDefs(itemDefRecords);
-    const gameItems = validateAndBuildGameItems(itemRecords);
+    const gameItems = validateAndBuildGameItems(itemRecords, equipmentSlotRecords);
     const merged = mergeDefinitions(itemDefs, gameItems);
     const blindBoxItemWeightErrors = validateBlindBoxItemWeights(
         blindBoxItemWeightRecords,
@@ -1453,6 +1521,7 @@ function buildArtifacts(
         merged,
     );
     const bundleErrors = validateBundleReferences(merged.definitions, merged.enabledById);
+    const exchangeErrors = validateExchangeReferences(merged.definitions, merged.enabledById);
     const linkTree = validateLinkTree(linkTreeRecords, itemDefs, itemRecords);
     const completionReceipts = validateBlindBoxCompletionReceipts(
         blindBoxScheduleRecords,
@@ -1511,6 +1580,7 @@ function buildArtifacts(
             ...blindBoxes.errors,
             ...playtime.errors,
             ...bundleErrors,
+            ...exchangeErrors,
             ...linkTree.errors,
             ...completionReceipts.errors,
             ...idPlanningErrors,
@@ -1547,6 +1617,7 @@ function buildChannelArtifact(result, channel) {
         }
     }
     errors.push(...validateBundleReferences(definitions, enabledById));
+    errors.push(...validateExchangeReferences(definitions, enabledById));
     return {
         items: definitions.map(definition => definition.schemaItem),
         definitions,
@@ -1575,6 +1646,7 @@ function main(argv = process.argv.slice(2)) {
     const blindBoxItemWeightRecords = readJsonArray(options.blindBoxItemWeightInput, "BlindBoxItemWeight JSON");
     const gameDevelopConfigRecords = readJsonArray(options.gameDevelopConfigInput, "GameDevelopConfig JSON");
     const itemDefIdRangeRecords = readJsonArray(options.itemDefIdRangeInput, "SteamItemDefIdRange JSON");
+    const equipmentSlotRecords = readJsonArray(options.equipmentSlotInput, "EquipmentSlotConfig JSON");
     const result = buildArtifacts(
         itemDefRecords,
         linkTreeRecords,
@@ -1585,6 +1657,7 @@ function main(argv = process.argv.slice(2)) {
         gameDevelopConfigRecords,
         itemDefIdRangeRecords,
         blindBoxItemWeightRecords,
+        equipmentSlotRecords,
     );
     const channelResults = new Map(options.channels.map(channel => [
         channel,
@@ -1609,6 +1682,7 @@ function main(argv = process.argv.slice(2)) {
             blindBoxItemWeight: projectRelative(options.blindBoxItemWeightInput),
             gameDevelopConfig: projectRelative(options.gameDevelopConfigInput),
             steamItemDefIdRange: projectRelative(options.itemDefIdRangeInput),
+            equipmentSlotConfig: projectRelative(options.equipmentSlotInput),
         },
         sourceItemDefCount: itemDefRecords.length,
         sourceGameItemCount: itemRecords.length,

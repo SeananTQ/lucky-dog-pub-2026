@@ -109,6 +109,9 @@ public partial class SteamInventoryTestController : Control
         PopulatePlaytimeGeneratorOptions();
         PopulateMaintenanceItemOptions();
         InitializeSteamworks();
+        SetupRecycling();
+        if (OS.GetCmdlineUserArgs().Contains("--recycling-check"))
+            CheckRecyclingDefinitions();
     }
 
     public override void _Process(double delta)
@@ -119,12 +122,15 @@ public partial class SteamInventoryTestController : Control
 
     public override void _ExitTree()
     {
+        ShutdownRecycling();
         ShutdownSteamworks();
     }
 
     private void InitializeSteamworks()
     {
+        if (_recyclingBusy) return;
         ShutdownSteamworks();
+        _recyclingOwnedHandles.Clear();
         _definitionsLoaded = false;
         _definitionLoadPending = false;
         _inventoryLoaded = false;
@@ -597,6 +603,7 @@ public partial class SteamInventoryTestController : Control
     private void OnFullInventoryUpdated(SteamInventoryFullUpdate_t callback)
     {
         var handleValue = HandleValue(callback.m_handle);
+        if (_recyclingOwnedHandles.Contains(handleValue)) return;
         if (!_pendingRequests.ContainsKey(handleValue))
             TrackRequest(callback.m_handle, InventoryRequestKind.FullInventory);
         AppendLog($"SteamInventoryFullUpdate_t：Handle={handleValue}");
@@ -606,6 +613,7 @@ public partial class SteamInventoryTestController : Control
     {
         var handle = callback.m_handle;
         var handleValue = HandleValue(handle);
+        if (_recyclingOwnedHandles.Contains(handleValue)) return;
         var knownRequest = _pendingRequests.Remove(handleValue, out var requestKind);
 
         try
@@ -811,16 +819,16 @@ public partial class SteamInventoryTestController : Control
         var hasPlaytimeOptions = _playtimeGeneratorOption.ItemCount > 0;
         var hasMaintenanceOptions = _maintenanceItemOption.ItemCount > 0;
         var playtimeDropPending = HasPendingRequest(InventoryRequestKind.TriggerPlaytimeDrop);
-        var anyRequestPending = _pendingRequests.Count > 0 || _promoInventoryBaseline != null;
+        var anyRequestPending = _pendingRequests.Count > 0 || _promoInventoryBaseline != null || _recyclingBusy;
         var selectedItemDefId = GetSelectedMaintenanceItemDefId();
         var selectedItemOwned = selectedItemDefId > 0 && _lastInventoryItems.Any(item =>
             (int)item.m_iDefinition == selectedItemDefId && item.m_unQuantity > 0);
 
         _loadDefinitionsButton.Disabled = !available || anyRequestPending;
-        _refreshInventoryButton.Disabled = !available || _pendingRequests.Count > 0;
+        _refreshInventoryButton.Disabled = !available || _pendingRequests.Count > 0 || _recyclingBusy;
         _testPromoOnlyCheck.Disabled = anyRequestPending;
         _promoItemOption.Disabled = !hasPromoOptions || anyRequestPending;
-        _playtimeGeneratorOption.Disabled = !available || !hasPlaytimeOptions || playtimeDropPending;
+        _playtimeGeneratorOption.Disabled = !available || !hasPlaytimeOptions || playtimeDropPending || _recyclingBusy;
         _maintenanceItemOption.Disabled = !available || !hasMaintenanceOptions || anyRequestPending;
         _enableGrantCheck.Disabled = !available || !IsSelectedPromoDefinitionLoaded()
             || !_inventoryLoaded || anyRequestPending;
@@ -850,6 +858,7 @@ public partial class SteamInventoryTestController : Control
             || anyRequestPending;
         UpdatePlaytimeDropStatus();
         UpdatePromoItemStatus();
+        UpdateRecyclingControls(available, anyRequestPending);
     }
 
     private PlaytimeGeneratorTestOption GetSelectedPlaytimeGenerator()
@@ -903,6 +912,8 @@ public partial class SteamInventoryTestController : Control
 
     private void TrackRequest(SteamInventoryResult_t handle, InventoryRequestKind requestKind)
     {
+        // Steam reuses handle numbers. A later ordinary request owns this number again.
+        _recyclingOwnedHandles.Remove(HandleValue(handle));
         _pendingRequests[HandleValue(handle)] = requestKind;
     }
 

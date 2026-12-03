@@ -124,7 +124,7 @@ public sealed partial class Item : Luban.BeanBase
     /// </summary>
     public readonly string SteamDisplayType;
     /// <summary>
-    /// 稀有度标签由转换器填写；<br/>自定义标签填写英文小写字母例如color:red;
+    /// rarity 标签由转换器按品质自动生成，不要手填。其他标签用英文分号分隔，如 color:red。回收资格填 recycle:common/uncommon/rare/epic/legendary，须与品质一致；仅用于非初始的有效装扮。饮品、已下架、仅调试、最高普通品质、特殊1/特殊2留空。改品质时同步修改此标签；填空不参与回收。
     /// </summary>
     public readonly string SteamTags;
     /// <summary>
