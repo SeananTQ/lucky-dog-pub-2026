@@ -16,6 +16,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private BlindBoxOption? _selectedBlindBox;
     private ItemRow? _selectedItem;
     private string _searchText = string.Empty;
+    private int _selectedItemType;
     private string _statusText = "尚未加载数据";
     private ImageSource? _randomResultIcon;
     private ItemRow? _randomResultItem;
@@ -51,6 +52,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public IReadOnlyList<BlindBoxOption> BlindBoxes { get; private set; } = Array.Empty<BlindBoxOption>();
     public IReadOnlyList<EnumChoice<ERarity>> RarityOptions { get; }
     public IReadOnlyList<EnumChoice<EAcquisitionType>> AcquisitionOptions { get; }
+    public IReadOnlyList<EnumChoice<int>> ItemTypeOptions { get; private set; } = Array.Empty<EnumChoice<int>>();
+
+    public int SelectedItemType
+    {
+        get => _selectedItemType;
+        set
+        {
+            if (SetField(ref _selectedItemType, value))
+                ItemsView.Refresh();
+        }
+    }
 
     public string SearchText
     {
@@ -173,6 +185,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private void LoadStore(LootDataStore store, int? selectedBlindBoxId)
     {
         _store = store;
+        ItemTypeOptions = new[] { new EnumChoice<int>(0, "全部类型") }
+            .Concat(Enum.GetValues<EItemType>().Select(type => (int)type)
+                .Concat(store.Items.Select(item => item.ItemTypeValue))
+                .Where(type => type != 0).Distinct().OrderBy(type => type)
+                .Select(type => new EnumChoice<int>(type, ItemTypeLabels.Get((EItemType)type))))
+            .ToList();
+        OnPropertyChanged(nameof(ItemTypeOptions));
+        if (!ItemTypeOptions.Any(option => option.Value == SelectedItemType))
+            SelectedItemType = 0;
         foreach (var item in Items)
             item.PropertyChanged -= ItemOnPropertyChanged;
         Items.Clear();
@@ -380,10 +401,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         if (obj is not ItemRow item)
             return false;
+        if (SelectedItemType != 0 && item.ItemTypeValue != SelectedItemType)
+            return false;
         if (string.IsNullOrWhiteSpace(SearchText))
             return true;
         return item.Id.ToString().Contains(SearchText, StringComparison.OrdinalIgnoreCase)
             || item.Name.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            || item.Alias.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            || item.ItemTypeLabel.Contains(SearchText, StringComparison.OrdinalIgnoreCase)
+            || ((EItemType)item.ItemTypeValue).ToString().Contains(SearchText, StringComparison.OrdinalIgnoreCase)
             || item.IconPath.Contains(SearchText, StringComparison.OrdinalIgnoreCase);
     }
 

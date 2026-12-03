@@ -43,6 +43,7 @@ public sealed class ItemRow : INotifyPropertyChanged
     public string Name { get; }
     public string Alias { get; }
     public int ItemTypeValue { get; }
+    public string ItemTypeLabel => ItemTypeLabels.Get((EItemType)ItemTypeValue);
     public string IconPath { get; }
     public ImageSource? Icon { get; }
     public ImageSource? RarityPlate => _rarityPlate;

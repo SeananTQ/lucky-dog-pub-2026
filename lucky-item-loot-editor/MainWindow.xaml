@@ -46,6 +46,10 @@
     </DockPanel>
 
     <Grid Grid.Row="1" Margin="0,14,0,10">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="340" />
@@ -62,6 +66,13 @@
       <TextBlock Grid.Column="4" Margin="18,0,0,0" VerticalAlignment="Center" Style="{StaticResource MutedText}"
                  Text="{Binding SelectedWeightFieldLabel, StringFormat=当前编辑奖池：{0}}" />
       <Button Grid.Column="5" Width="100" Padding="8,5" Click="RandomButton_Click">随机一次</Button>
+      <StackPanel Grid.Row="1" Grid.ColumnSpan="6" Orientation="Horizontal" Margin="0,8,0,0">
+        <TextBlock VerticalAlignment="Center" Margin="0,0,8,0">物品类型</TextBlock>
+        <ComboBox Width="170" ItemsSource="{Binding ItemTypeOptions}" DisplayMemberPath="Label"
+                  SelectedValuePath="Value" SelectedValue="{Binding SelectedItemType}" />
+        <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource MutedText}"
+                   Text="支持中文别名、类型、名称和路径搜索；筛选仅影响列表，不改变奖池概率或导出范围。" />
+      </StackPanel>
     </Grid>
 
     <Grid Grid.Row="2">
@@ -152,7 +163,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="类型" Binding="{Binding ItemTypeValue}" Width="45" IsReadOnly="True" />
+          <DataGridTextColumn Header="类型" Binding="{Binding ItemTypeLabel}" Width="115" IsReadOnly="True" />
         </DataGrid.Columns>
       </DataGrid>
 
@@ -167,6 +178,7 @@
                 <Image Source="{Binding SelectedItem.RarityFrame}" Width="150" Height="150" Stretch="Uniform" />
               </Grid>
               <TextBlock Text="{Binding SelectedItem.Alias}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Margin="0,5,0,0" Text="{Binding SelectedItem.ItemTypeLabel, StringFormat=类型：{0}}" />
               <TextBlock Margin="0,5,0,0" Style="{StaticResource MutedText}"
                          Text="{Binding SelectedItem.IconPath}" TextWrapping="Wrap" />
               <Separator Margin="0,12" />
