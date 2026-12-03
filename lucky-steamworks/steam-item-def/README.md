@@ -168,11 +168,11 @@ node lucky-steamworks/steam-item-def/build-steam-item-defs.js --help
 
 ### 回收标签与兑换实验
 
-转换器支持 `SteamItemDef.Exchange` 和 `SteamItemDef.Tags`，分别输出 `exchange` 和 `tags`；旧导出尚无这两列时视为空。对应 Excel 新列及实验行已于 2026-12-02 合入正式表，完成 Luban 导出及 schema 生成，当前等待 Playtest 上传与真实兑换验证。
+转换器支持 `SteamItemDef.Exchange` 和 `SteamItemDef.Tags`，分别输出 `exchange` 和 `tags`；旧导出尚无这两列时视为空。对应 Excel 新列及实验行已合入正式表；2026-12-03 第一阶段 9 项真实兑换检查通过。第二阶段给 `411005` 追加标签后的上传提示为 `Modified 1/234 item definitions. Flushed Econ caches: yes.`；原始旧实例与新增实例对照均兑换成功，本地上传基线已同步。正式玩家回收功能尚未接入。
 
 `Item.SteamTags` 可填写 `recycle:rare` 等回收标签；标签值必须与 `ItemRarity` 一致。装备类型以 `EquipmentSlotConfig` 为准，排除 Refreshment；仅允许装扮盲盒或活动产出的普通品质装扮，初始、已下架、仅调试、最高普通品质与特殊品质不得设置。空值表示未开放回收，不自动补标签。修改物品品质时须同步更新该标签，转换器会拦截不一致。
 
-兑换配方中，指定 ID 使用 `411001x10`，标签使用 `recycle_test:rare*10`；逗号连接多组材料，分号连接备选配方。转换器检查格式、数量、显式 ID 引用和目标类型，并在剔除 Playtest 定义后重新校验 Release 引用。2026-12-03 独立场景已验证新材料按标签兑换、跨品种/堆叠投入及无效材料排除；旧实例后补标签效果仍待第二阶段实测，本地校验不能替代平台验证。
+兑换配方中，指定 ID 使用 `411001x10`，标签使用 `recycle_test:rare*10`；逗号连接多组材料，分号连接备选配方。转换器检查格式、数量、显式 ID 引用和目标类型，并在剔除 Playtest 定义后重新校验 Release 引用。2026-12-03 独立场景已验证按标签兑换、跨品种/堆叠投入、无效材料排除，以及定义后补标签对原始旧实例生效；实测范围和库存证据见实验文档，本地校验不能替代平台验证。
 
 实验仅分配 `411001–411005`、`411011–411012` 和 `411101–411102`，使用独立 `recycle_test` 标签，输出也都是测试物品。不会进入 Release 或现有盲盒、礼包。材料、配方与两阶段验证步骤见 [Steam 回收配方实验](../../docs/guide/steam-recycling-experiment.md)。
 

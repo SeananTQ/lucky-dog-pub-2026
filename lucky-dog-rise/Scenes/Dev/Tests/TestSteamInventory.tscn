@@ -35,7 +35,7 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="TestSteamInventory" type="Control" node_paths=PackedStringArray("_statusLabel", "_identityLabel", "_definitionStatusLabel", "_inventoryStatusLabel", "_promoItemOption", "_testPromoOnlyCheck", "_promoItemStatusLabel", "_playtimeGeneratorOption", "_maintenanceItemOption", "_enableGrantCheck", "_enablePlaytimeDropCheck", "_enableMaintenanceCheck", "_loadDefinitionsButton", "_refreshInventoryButton", "_addPromoItemButton", "_triggerPlaytimeDropButton", "_consumeItemButton", "_generateItemButton", "_playtimeDropStatusLabel", "_retryButton", "_quitButton", "_operationLog", "_recyclingInventoryButton", "_recyclingPrepareButton", "_recyclingRunButton", "_enableRecyclingCheck", "_recyclingStatusLabel", "_recyclingReconcileButton")]
+[node name="TestSteamInventory" type="Control" node_paths=PackedStringArray("_statusLabel", "_identityLabel", "_definitionStatusLabel", "_inventoryStatusLabel", "_promoItemOption", "_testPromoOnlyCheck", "_promoItemStatusLabel", "_playtimeGeneratorOption", "_maintenanceItemOption", "_enableGrantCheck", "_enablePlaytimeDropCheck", "_enableMaintenanceCheck", "_loadDefinitionsButton", "_refreshInventoryButton", "_addPromoItemButton", "_triggerPlaytimeDropButton", "_consumeItemButton", "_generateItemButton", "_playtimeDropStatusLabel", "_retryButton", "_quitButton", "_operationLog", "_recyclingInventoryButton", "_recyclingPrepareButton", "_recyclingRunButton", "_enableRecyclingCheck", "_recyclingStatusLabel", "_recyclingReconcileButton", "_recyclingPhaseTwoButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -71,6 +71,7 @@ _recyclingRunButton = NodePath("Center/Panel/Margin/Content/RecyclingTest/Button
 _enableRecyclingCheck = NodePath("Center/Panel/Margin/Content/RecyclingTest/EnableRecycling")
 _recyclingStatusLabel = NodePath("Center/Panel/Margin/Content/RecyclingTest/Status")
 _recyclingReconcileButton = NodePath("Center/Panel/Margin/Content/RecyclingTest/Reconcile")
+_recyclingPhaseTwoButton = NodePath("Center/Panel/Margin/Content/RecyclingTest/PhaseTwo")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -173,7 +174,7 @@ vertical_alignment = 1
 
 [node name="Description" type="Label" parent="Center/Panel/Margin/Content/RecyclingTest"]
 layout_mode = 2
-text = "仅使用 411001–411005 实验材料，结果限 411011/411012。\n准备材料需开发者权限；执行 9 项兑换检查，保留 10 件 411005 供下一阶段使用。\n按具体实例核对完整库存；结果未知时停止，不重试写操作。"
+text = "第一阶段：准备实验材料，执行 9 项检查并保留原始 411005。\n第二阶段：上传新标签后，先用这 10 件旧实例兑换，再生成 10 件新实例对照。\n仅消耗实验材料，结果限 411011/411012。按实例核对库存，未决请求不重发。"
 autowrap_mode = 2
 
 [node name="EnableRecycling" type="CheckButton" parent="Center/Panel/Margin/Content/RecyclingTest"]
@@ -200,6 +201,12 @@ custom_minimum_size = Vector2(230, 44)
 layout_mode = 2
 disabled = true
 text = "执行第一阶段兑换"
+
+[node name="PhaseTwo" type="Button" parent="Center/Panel/Margin/Content/RecyclingTest"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+disabled = true
+text = "第二阶段：验证旧实例补标签 + 新实例对照"
 
 [node name="Reconcile" type="Button" parent="Center/Panel/Margin/Content/RecyclingTest"]
 custom_minimum_size = Vector2(0, 40)

@@ -24,9 +24,18 @@ public partial class SteamInventoryTestController
             if (_runtime?.IsInitialized != true || _runtime.AppId != 4972240)
                 throw new InvalidOperationException("Recycling preflight requires initialized Playtest AppID 4972240.");
 
+            // Cached IDs may be readable immediately. Keep the callback pump alive until
+            // LoadItemDefinitions has refreshed them; cached availability is not a refresh.
+            var refreshed = false;
+            using var refreshCallback = Callback<SteamInventoryDefinitionUpdate_t>.Create(_ => refreshed = true);
             LoadDefinitions();
-            while (_definitionLoadPending)
+            var deadline = Time.GetTicksMsec() + 15000;
+            while (!refreshed && Time.GetTicksMsec() < deadline)
                 await ToSignal(GetTree().CreateTimer(0.1), SceneTreeTimer.SignalName.Timeout);
+            // A callback can be absent when the definitions are unchanged. In that case
+            // still compare every required property; never authorize a write by ID presence alone.
+            if (!refreshed)
+                AppendLog("Recycling: 未收到定义更新回调，继续核对当前属性；任何配置不一致仍会阻止写入。");
 
             var ids = SteamRecyclingExperiment.Definitions;
             var missing = ids.Where(id => !_serverDefinitionIds.Contains(id)).ToArray();
@@ -63,7 +72,7 @@ public partial class SteamInventoryTestController
             AppendLog("RecyclingPreflight=" + JsonSerializer.Serialize(new
             {
                 appId = _runtime.AppId, steamId = _runtime.SteamId.ToString(), player = _runtime.PersonaName,
-                missing, mismatches, unavailable, definitions, inventoryWrites = 0,
+                missing, mismatches, unavailable, definitions, refreshCallbackReceived = refreshed, inventoryWrites = 0,
             }));
             exitCode = missing.Length == 0 && mismatches.Count == 0
                 && unavailable.All(property => property.EndsWith(".bundle", StringComparison.Ordinal)) ? 0 : 1;

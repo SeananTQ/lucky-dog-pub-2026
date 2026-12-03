@@ -18,7 +18,7 @@ status: draft
 
 ## 功能定位
 
-回收实验：转换器已支持 `Exchange`（兑换材料配方）和 `Tags`（定义标签），两列及 9 条 Playtest 实验定义已合入正式 Excel，完成 Luban 导出及 schema 上传；2026-12-03 独立场景第一阶段 9 项真实兑换检查通过，旧实例后补标签仍待第二阶段验证。普通物品回收标签使用 `Item.SteamTags`，不在此表复制正式物品。范围与待验证项见 [Steam 回收配方实验](../guide/steam-recycling-experiment.md)。
+回收实验：转换器已支持 `Exchange`（兑换材料配方）和 `Tags`（定义标签），两列及 9 条 Playtest 实验定义已合入正式 Excel，完成 Luban 导出及两轮 schema 上传；2026-12-03 第一阶段 9 项真实兑换检查通过，第二阶段为 `411005` 追加标签后，原始旧实例与新增实例对照也均兑换成功。普通物品回收标签使用 `Item.SteamTags`，不在此表复制正式物品。上述结果不代表正式回收功能已经开放；实测范围和库存证据见 [Steam 回收配方实验](../guide/steam-recycling-experiment.md)。
 
 `SteamItemDef` 表是 Lucky Dog Rise 的 Steam Inventory 平台规则源。它主要描述没有对应本地 `Item` 行的回执、Bundle、Generator、PlaytimeGenerator，以及必须保留的历史定义。
 

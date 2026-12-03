@@ -2446,7 +2446,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "tags": "rarity:rare"
+      "tags": "rarity:rare;recycle_test:rare"
     },
     {
       "itemdefid": 411011,

@@ -1837,7 +1837,7 @@
     "SteamUseDropLimit": false,
     "SteamDropLimit": 0,
     "Exchange": "",
-    "Tags": "rarity:rare"
+    "Tags": "rarity:rare;recycle_test:rare"
   },
   {
     "Id": 411011,

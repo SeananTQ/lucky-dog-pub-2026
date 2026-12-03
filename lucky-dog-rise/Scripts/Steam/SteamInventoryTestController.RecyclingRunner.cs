@@ -17,6 +17,7 @@ public partial class SteamInventoryTestController
     [Export] private Button _recyclingPrepareButton = null!;
     [Export] private Button _recyclingRunButton = null!;
     [Export] private Button _recyclingReconcileButton = null!;
+    [Export] private Button _recyclingPhaseTwoButton = null!;
     [Export] private CheckButton _enableRecyclingCheck = null!;
     [Export] private Label _recyclingStatusLabel = null!;
 
@@ -37,6 +38,7 @@ public partial class SteamInventoryTestController
         _recyclingInventoryButton.Pressed += () => RunRecycling("inventory", false, _runtime?.SteamId ?? 0);
         _recyclingPrepareButton.Pressed += () => StartRecyclingFromUi("prepare");
         _recyclingRunButton.Pressed += () => StartRecyclingFromUi("test");
+        _recyclingPhaseTwoButton.Pressed += () => StartRecyclingFromUi("phase2");
         _recyclingReconcileButton.Pressed += () => RunRecycling("reconcile", false, _runtime?.SteamId ?? 0);
         var args = OS.GetCmdlineUserArgs();
         if (args.Contains("--recycling-self-test"))
@@ -78,6 +80,7 @@ public partial class SteamInventoryTestController
         _enableRecyclingCheck.Disabled = !ready;
         _recyclingPrepareButton.Disabled = !ready || !_enableRecyclingCheck.ButtonPressed;
         _recyclingRunButton.Disabled = !ready || !_enableRecyclingCheck.ButtonPressed;
+        _recyclingPhaseTwoButton.Disabled = !ready || !_enableRecyclingCheck.ButtonPressed;
         _retryButton.Disabled = _recyclingBusy;
         _quitButton.Disabled = _recyclingBusy;
     }
@@ -120,7 +123,7 @@ public partial class SteamInventoryTestController
 #if !DEBUG
             throw new InvalidOperationException("Recycling experiment is Dev only");
 #endif
-            Require(action is "inventory" or "prepare" or "test" or "reconcile", "Unknown recycling action");
+            Require(action is "inventory" or "prepare" or "test" or "reconcile" or "phase2", "Unknown recycling action");
             Require(expectedSteamId != 0, "Specify --recycling-steamid to pin the intended account");
             CheckRecyclingIdentity();
             var directory = Path.GetFullPath(Path.Combine(ProjectSettings.GlobalizePath("res://"),
@@ -139,6 +142,11 @@ public partial class SteamInventoryTestController
             else if (action == "reconcile")
             {
                 ReconcileRecyclingPending(inventory);
+            }
+            else if (action == "phase2")
+            {
+                Require(!IOFile.Exists(_recyclingPendingPath), "Unresolved write: use read-only reconciliation first");
+                await RunRecyclingPhaseTwo(inventory);
             }
             else
             {
@@ -228,6 +236,17 @@ public partial class SteamInventoryTestController
                 items, raw = raw?.Select(s => new { instance = ((ulong)s.m_itemId).ToString(),
                     definition = (int)s.m_iDefinition, quantity = s.m_unQuantity, flags = s.m_unFlags }),
             });
+            if (raw != null)
+            {
+                // Instance-level tags may omit definition tags; absence is evidence, not a failed recipe.
+                for (uint index = 0; index < raw.Length; index++)
+                {
+                    if ((int)raw[index].m_iDefinition != 411005) continue;
+                    uint size = 16384;
+                    var readable = SteamInventory.GetResultItemProperty(handle, index, "tags", out var tags, ref size);
+                    RecordRecycling("instanceTags", new { instance = ((ulong)raw[index].m_itemId).ToString(), readable, tags });
+                }
+            }
             Require(status != EResult.k_EResultOK || (owner && raw != null), "Successful result could not be verified");
             return new(accepted, status, owner, timestamp, items);
         }
@@ -286,6 +305,11 @@ public partial class SteamInventoryTestController
         var root = journal.RootElement;
         Require(root.GetProperty("appId").GetUInt32() == 4972240
             && root.GetProperty("steamId").GetString() == _recyclingSteamId.ToString(), "Pending request identity mismatch");
+        if (root.GetProperty("request").TryGetProperty("phaseTwoStep", out _))
+        {
+            ReconcileRecyclingPhaseTwo(root, inventory);
+            return;
+        }
         var before = root.GetProperty("before").Deserialize<RecyclingResult>();
         var name = root.GetProperty("name").GetString();
         bool matched;
