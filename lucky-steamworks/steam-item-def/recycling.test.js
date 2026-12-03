@@ -26,7 +26,7 @@ function outfit(overrides = {}) {
         SteamItemDefId: 101002, SteamItemDefType: 1, SteamDescription: "",
         SteamGameOnly: true, SteamTradable: false, SteamMarketable: false,
         SteamAutoStack: false, SteamHidden: false, SteamDisplayType: "",
-        SteamTags: "recycle:rare", SteamIconUrl: "", SteamIconUrlLarge: "", ...overrides,
+        SteamTags: "", SteamIconUrl: "", SteamIconUrlLarge: "", ...overrides,
     };
 }
 
@@ -67,28 +67,44 @@ test("explicit exchange materials must exist and be concrete inventory items", (
     assert.ok(buildArtifacts(disabled, []).errors.some(e => e.includes("411001") && e.includes("未导出")));
 });
 
-test("recycling eligibility rejects drinks, initial, retired, debug, special and top rarity", () => {
+test("recycling tags are generated for every eligible rarity and equipment slot, including paws", () => {
+    for (const [ItemRarity, tag] of [[6, "common"], [5, "uncommon"], [4, "rare"], [3, "epic"], [2, "legendary"]]) {
+        for (const AcquisitionType of [2, 4]) {
+            for (const ItemType of slots.map(slot => slot.ItemType).filter(type => type !== 9)) {
+                const result = buildArtifacts([], [], [outfit({ ItemType, ItemRarity, AcquisitionType })]);
+                assert.deepEqual(result.errors, []);
+                assert.equal(result.items[0].tags, `rarity:${tag};recycle:${tag}`);
+            }
+        }
+    }
+});
+
+test("recycling generation excludes drinks, initial, retired, debug, special and top rarity", () => {
     for (const overrides of [
         { ItemType: 9 }, { ItemType: 14 }, { AcquisitionType: 1 },
         { AcquisitionType: 3 }, { AcquisitionType: 5 }, { AcquisitionType: 6 },
-        { ItemRarity: 1, SteamTags: "recycle:mythic" },
-        { ItemRarity: 21, SteamTags: "recycle:special_1" },
-        { ItemRarity: 22, SteamTags: "recycle:special_2" },
+        { ItemRarity: 1 }, { ItemRarity: 21 }, { ItemRarity: 22 },
     ]) {
-        assert.ok(buildArtifacts([], [], [outfit(overrides)]).errors.some(e => e.includes("recycle")), JSON.stringify(overrides));
+        const result = buildArtifacts([], [], [outfit(overrides)]);
+        assert.deepEqual(result.errors, []);
+        assert.ok(!result.items[0].tags.includes("recycle:"), JSON.stringify(overrides));
     }
-    assert.deepEqual(buildArtifacts([], [], [outfit({ ItemType: 13 })]).errors, []);
-    assert.deepEqual(buildArtifacts([], [], [outfit({ AcquisitionType: 4 })]).errors, []);
+    // Enum membership alone is insufficient: removing the equipment slot removes eligibility.
+    const withoutPaws = build([], [], [outfit({ ItemType: 13 })], [], [], [], [], [], [],
+        slots.filter(slot => slot.ItemType !== 13));
+    assert.deepEqual(withoutPaws.errors, []);
+    assert.equal(withoutPaws.items[0].tags, "rarity:rare");
 });
 
-test("recycling tags track the real rarity, preserve other tags and can be omitted", () => {
-    for (const SteamTags of ["recycle:epic", "recycle:rare;recycle:epic", "recycle:rare;recycle:rare", "Recycle:rare", "rarity:rare"]) {
+test("manual generated tags are rejected and independent custom tags are preserved", () => {
+    for (const SteamTags of ["recycle:rare", "recycle:epic", "recycle:rare;recycle:epic", "recycle:rare;recycle:rare", "Recycle:rare", "rarity:rare"]) {
         assert.ok(buildArtifacts([], [], [outfit({ SteamTags })]).errors.length > 0, SteamTags);
     }
-    const result = buildArtifacts([], [], [outfit({ SteamTags: "color:red;recycle:rare" })]);
-    assert.deepEqual(result.errors, []);
-    assert.equal(result.items[0].tags, "rarity:rare;color:red;recycle:rare");
-    assert.deepEqual(buildArtifacts([], [], [outfit({ ItemType: 9, SteamTags: "" })]).errors, []);
+    for (const [ItemRarity, expected] of [[4, "rare"], [3, "epic"]]) {
+        const result = buildArtifacts([], [], [outfit({ ItemRarity, SteamTags: "color:red;season:autumn" })]);
+        assert.deepEqual(result.errors, []);
+        assert.equal(result.items[0].tags, `rarity:${expected};recycle:${expected};color:red;season:autumn`);
+    }
 });
 
 test("Playtest-only experiment definitions disappear from Release; ID references cannot leak", () => {

@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-06-22
+last_edit: 2026-12-03
 status: draft
 ---
 
@@ -170,15 +170,15 @@ Lucky Dog Rise 的装扮道具默认不打算让玩家交易或在 Steam 库存�
 
 对应 Steam `tags`。
 
-用于导出 Steam 物品标签。标签可用于分类、交换公式、筛选等。
+用于填写其它自定义 Steam 物品标签，可用于分类、筛选等。`rarity:` 由转换器按品质生成，符合装备类型、投放类型与品质规则的物品还会自动获得 `recycle:`；这两类标签不得手填，留空也不影响自动生成。
 
 示例语义：
 
-1. `rarity:rare`
+1. `color:red`
 2. `slot:headwear`
 3. `type:refreshment`
 
-具体标签格式后续需要与导出工具约定。
+格式为小写 `category:value`，多个标签用英文分号分隔。修改物品品质后只需重新导表与转换，无需同步维护标签。独立定义的标签使用 `SteamItemDef.Tags`，不受本列的自动生成约定替代。
 
 ### SteamIconUrl
 

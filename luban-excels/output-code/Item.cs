@@ -124,7 +124,7 @@ public sealed partial class Item : Luban.BeanBase
     /// </summary>
     public readonly string SteamDisplayType;
     /// <summary>
-    /// rarity 标签由转换器按品质自动生成，不要手填。其他标签用英文分号分隔，如 color:red。回收资格填 recycle:common/uncommon/rare/epic/legendary，须与品质一致；仅用于非初始的有效装扮。饮品、已下架、仅调试、最高普通品质、特殊1/特殊2留空。改品质时同步修改此标签；填空不参与回收。
+    /// 仅填写其它自定义标签，多个标签用英文分号分隔，如 color:red。rarity 按物品品质自动生成；recycle 按装备类型、投放类型和品质自动生成，两者都不要手填。装扮盲盒或活动产出的普通至传说品质装扮可回收；饮品、初始、已下架、仅调试、神话及特殊1/特殊2不生成回收标签。装备类型以 EquipmentSlotConfig 为准。此格留空不影响自动标签，改品质后重新导表和转换即可。
     /// </summary>
     public readonly string SteamTags;
     /// <summary>

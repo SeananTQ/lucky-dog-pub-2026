@@ -476,17 +476,15 @@ function buildSteamTags(record, label, errors, equipmentTypes) {
     if (customTags.some(tag => tag.toLowerCase().startsWith("rarity:"))) {
         errors.push(`${label}：SteamTags 不应手填 rarity 标签；该标签由 ItemRarity 自动生成。`);
     }
-    const recycleTags = customTags.filter(tag => tag.startsWith("recycle:"));
-    if (recycleTags.length > 0) {
-        const eligible = equipmentTypes.has(record.ItemType) && record.ItemType !== 9
-            && [2, 4].includes(record.AcquisitionType)
-            && [2, 3, 4, 5, 6].includes(record.ItemRarity);
-        if (!eligible) errors.push(`${label}：只有非初始的有效普通品质装扮可以填写 recycle 标签；饮品、已下架、仅调试、最高品质及特殊品质不允许。`);
-        if (recycleTags.length !== 1 || recycleTags[0] !== `recycle:${rarityTag}`) {
-            errors.push(`${label}：recycle 标签必须唯一且与 ItemRarity 一致，应为 recycle:${rarityTag}。`);
-        }
+    if (customTags.some(tag => tag.toLowerCase().startsWith("recycle:"))) {
+        errors.push(`${label}：SteamTags 不应手填 recycle 标签；该标签由装备类型、AcquisitionType 和 ItemRarity 自动生成。请清除手填的 recycle 标签并保留其它自定义标签。`);
     }
-    return [`rarity:${rarityTag}`, ...customTags].join(";");
+    // EquipmentSlotConfig defines equippable types. Refreshments, initial/retired/debug
+    // items, top rarity and special rarities must never acquire material eligibility.
+    const eligible = equipmentTypes.has(record.ItemType) && record.ItemType !== 9
+        && [2, 4].includes(record.AcquisitionType)
+        && [2, 3, 4, 5, 6].includes(record.ItemRarity);
+    return [`rarity:${rarityTag}`, ...(eligible ? [`recycle:${rarityTag}`] : []), ...customTags].join(";");
 }
 
 function validateAndBuildItemDefs(records) {

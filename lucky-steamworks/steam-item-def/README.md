@@ -164,13 +164,15 @@ node lucky-steamworks/steam-item-def/build-steam-item-defs.js --help
 
 `BlindBoxItemWeight` 只保存 `BlindBoxId / ItemId / Weight / IsEnabled`；品质与获取类型继续以 `Item` 为准。生成权重统一缩放到 `1000000`，并进行整数舍入和约分。没有候选物品的品质不会被静默转移给其它品质，也不会回退到获取类型不匹配的物品，而是使转换失败，避免 Steam 实际概率与策划表不一致。
 
-`Item.ItemRarity` 会自动生成小写的 Steam `rarity:` 标签；`Item.SteamTags` 仅填写其它自定义标签，不要重复填写 `rarity:`。
+`Item.ItemRarity` 会自动生成小写的 Steam `rarity:` 标签；符合回收规则的装扮还会自动生成 `recycle:` 标签。`Item.SteamTags` 仅填写其它自定义标签，例如 `color:red`，多个标签用英文分号分隔；手填 `rarity:` 或 `recycle:` 会被校验拦截。
 
 ### 回收标签与兑换实验
 
 转换器支持 `SteamItemDef.Exchange` 和 `SteamItemDef.Tags`，分别输出 `exchange` 和 `tags`；旧导出尚无这两列时视为空。对应 Excel 新列及实验行已合入正式表；2026-12-03 第一阶段 9 项真实兑换检查通过。第二阶段给 `411005` 追加标签后的上传提示为 `Modified 1/234 item definitions. Flushed Econ caches: yes.`；原始旧实例与新增实例对照均兑换成功，本地上传基线已同步。正式玩家回收功能尚未接入。
 
-`Item.SteamTags` 可填写 `recycle:rare` 等回收标签；标签值必须与 `ItemRarity` 一致。装备类型以 `EquipmentSlotConfig` 为准，排除 Refreshment；仅允许装扮盲盒或活动产出的普通品质装扮，初始、已下架、仅调试、最高普通品质与特殊品质不得设置。空值表示未开放回收，不自动补标签。修改物品品质时须同步更新该标签，转换器会拦截不一致。
+回收标签由转换器按现有字段自动推导，不再逐物品手填。`ItemType` 必须存在于 `EquipmentSlotConfig` 且不是 Refreshment，`AcquisitionType` 为装扮盲盒或活动奖励，品质为普通、优秀、稀有、史诗或传说，才生成对应的 `recycle:<品质>`。初始、已下架、仅调试、饮品、神话及特殊1/特殊2不生成回收标签；爪部装扮同样按这些规则处理。
+
+`Item.SteamTags` 留空不影响自动标签。修改类型、投放类型或品质后，重新导出 Luban 并运行转换器即可同步标签；不另设回收品质列。`SteamItemDef.Tags` 仍用于独立定义，实验材料的 `recycle_test:` 保持显式填写。2026-12-03 已清理正式 Item 表原有的 106 条手填回收标签并更新字段说明；清理前后 Playtest 234 条和 Release 187 条 schema 均逐字节一致，不需要为这次维护方式调整再次上传。
 
 兑换配方中，指定 ID 使用 `411001x10`，标签使用 `recycle_test:rare*10`；逗号连接多组材料，分号连接备选配方。转换器检查格式、数量、显式 ID 引用和目标类型，并在剔除 Playtest 定义后重新校验 Release 引用。2026-12-03 独立场景已验证按标签兑换、跨品种/堆叠投入、无效材料排除，以及定义后补标签对原始旧实例生效；实测范围和库存证据见实验文档，本地校验不能替代平台验证。
 

@@ -18,7 +18,7 @@ status: draft
 
 ## 功能定位
 
-回收实验：转换器已支持 `Exchange`（兑换材料配方）和 `Tags`（定义标签），两列及 9 条 Playtest 实验定义已合入正式 Excel，完成 Luban 导出及两轮 schema 上传；2026-12-03 第一阶段 9 项真实兑换检查通过，第二阶段为 `411005` 追加标签后，原始旧实例与新增实例对照也均兑换成功。普通物品回收标签使用 `Item.SteamTags`，不在此表复制正式物品。上述结果不代表正式回收功能已经开放；实测范围和库存证据见 [Steam 回收配方实验](../guide/steam-recycling-experiment.md)。
+回收实验：转换器已支持 `Exchange`（兑换材料配方）和 `Tags`（定义标签），两列及 9 条 Playtest 实验定义已合入正式 Excel，完成 Luban 导出及两轮 schema 上传；2026-12-03 第一阶段 9 项真实兑换检查通过，第二阶段为 `411005` 追加标签后，原始旧实例与新增实例对照也均兑换成功。普通物品的回收标签现由转换器依据装备类型、投放类型与品质自动生成，`Item.SteamTags` 只填写其它自定义标签，不在此表复制正式物品。独立实验定义仍使用本表 `Tags`。上述结果不代表正式回收功能已经开放；实测范围和库存证据见 [Steam 回收配方实验](../guide/steam-recycling-experiment.md)。
 
 `SteamItemDef` 表是 Lucky Dog Rise 的 Steam Inventory 平台规则源。它主要描述没有对应本地 `Item` 行的回执、Bundle、Generator、PlaytimeGenerator，以及必须保留的历史定义。
 
@@ -238,7 +238,7 @@ Steam 的 `promo` 属性原文。支持复杂规则，因此使用字符串而�
 
 因此，Steam 不需要先随机品质再随机物品。品质仍是本地策划结构，转换器负责把它无损展平为 Steam Generator 可以读取的单层奖池。
 
-`Item.ItemRarity` 会自动生成 Steam 的小写 `rarity:` 标签。`Item.SteamTags` 只填写其它标签；手工填写 `rarity:` 会被转换器拒绝，避免品质字段与标签不一致。
+`Item.ItemRarity` 会自动生成 Steam 的小写 `rarity:` 标签；符合装备类型、投放类型和品质规则的物品还会自动生成 `recycle:` 标签。`Item.SteamTags` 只填写其它自定义标签；手工填写 `rarity:` 或 `recycle:` 会被转换器拒绝，避免与自动生成规则冲突。
 
 ## PlaytimeGenerator 直接奖励投放
 

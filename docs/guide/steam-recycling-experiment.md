@@ -12,12 +12,12 @@ status: draft
 
 审阅副本：`G:\Workspace\LuckyDogRise_DigitalDrops\luban-workspace\20261202-recycling-experiment\Items - 副本.xlsx`。主人已选择无框审阅。起始正式表、无框快照与交付快照保存在同目录 `records` 中。
 
-- `Item` 的既有 `SteamTags`（AB 列）：106 条装扮追加回收标签，AB3 补充填写规则。品质分布为优秀 27、稀有 31、史诗 26、传说 22；当前没有符合投入条件的普通品质物品。
+- `Item` 的回收标签：实验开始时在 `SteamTags`（AB 列）显式填写了 106 条。实验完成后的自动化收尾已清空这 106 格并更新 AB3，转换器改按物品类型、投放类型与品质自动生成。生成范围不变：优秀 27、稀有 31、史诗 26、传说 22；当前没有符合投入条件的普通品质物品。
 - `SteamItemDef` 新增 S 列 `Exchange` 和 T 列 `Tags`；第 107–115 行新增 9 条实验定义。
-- 转换器读取 `EquipmentSlotConfig` 判定装备类型，校验回收资格、品质、标签和配方引用。`Item.SteamTags` 仍是明确配置；不自动把空值改为可回收。
+- 转换器读取 `EquipmentSlotConfig` 判定装备类型，自动生成符合规则的 `recycle:<品质>` 并校验标签与配方引用。`Item.SteamTags` 只保留其它自定义标签，空值不再表示禁止回收；手填 `rarity:` 或 `recycle:` 会被拒绝。独立实验定义继续使用 `SteamItemDef.Tags` 显式设置标签。
 - 本地单元测试及审阅数据投影校验不证明 Steam 实际兑换成功。只读投影也不是 Luban 正式导出。
 
-2026-12-02 正式导出校验通过：Playtest 234 条、Release 187 条，0 个错误；12 条警告均为保留但停用的历史定义。56 项转换器测试通过。相对上传前基线，新增 9 条实验定义、修改 106 条普通物品的标签，当时预计 `Modified 115/234 item definitions`；缓存刷新结果由 Steam 决定。旧文件快照保留在转换器 `generated/history/`。主人于 2026-12-02 22:58 确认上传后，本地 Playtest 上传基线已更新，与本次生成文件的 SHA-256 一致；此记录不代替真实兑换验证。
+2026-12-02 正式导出校验通过：Playtest 234 条、Release 187 条，0 个错误；12 条警告均为保留但停用的历史定义。56 项转换器测试通过。相对上传前基线，新增 9 条实验定义、修改 106 条普通物品的标签，当时预计 `Modified 115/234 item definitions`；缓存刷新结果由 Steam 决定。旧文件快照保留在转换器 `generated/history/`。主人于 2026-12-02 22:58 确认上传后，本地 Playtest 上传基线已更新，与当时生成文件的 SHA-256 一致；此记录不代替真实兑换验证。
 
 本次交给主人上传的文件为 `lucky-steamworks/steam-item-def/generated/steam-itemdefs.playtest.json`（AppID `4972240`）。Release 文件同时生成，但不包含这 9 条测试定义，也未上传。
 
@@ -34,7 +34,7 @@ status: draft
 - `411101`：标签配方 `recycle_test:rare*10`，结果池 `411011x1;411012x1`。
 - `411102`：ID 配方对照 `411001x10`，与上一条使用相同结果池。
 
-普通装扮配置 `recycle:<品质>`，实验材料使用 `recycle_test:<品质>`，避免实验配方匹配真实装扮。不向测试 Generator 填标签，避免生成结果继承投入资格。全部实验定义禁止交易、禁止市场出售、仅游戏内且商店隐藏，无 Promo、无游玩投放。
+普通装扮由转换器生成 `recycle:<品质>`，实验材料显式配置 `recycle_test:<品质>`，避免实验配方匹配真实装扮。不向测试 Generator 填标签，避免生成结果继承投入资格。全部实验定义禁止交易、禁止市场出售、仅游戏内且商店隐藏，无 Promo、无游玩投放。
 
 ## 第一阶段：配方与排除规则
 
@@ -117,6 +117,14 @@ status: draft
 报告：`.local-build/recycling-experiment/76561199543680302/20261203-143707-238-phase2.jsonl`；完成状态：同目录 `phase2-state.json`；运行日志：`.local-build/recycling-preflight/20261203-phase2-exchange.log`。原始 `legacy-materials.json` 继续保留作证据，其中的旧物品已经在本次成功兑换中消耗，不能再用于首次后补标签实验。
 
 结论限于本实验的定义级标签与标签配方：后补 `recycle_test:rare` 能使此前已经发放、当时没有该标签的物品参与兑换，无需先销毁重发旧物品。正式物品使用 `recycle` 标签的生产配方、玩家保留至少一件的规则、功能解锁、UI 和普通玩家端到端流程仍待实现及验收；本实验不自动开放这些功能，也不证明实例级动态标签的迁移行为。
+
+## 标签自动化收尾
+
+2026-12-03 已将普通物品回收标签从手填改为转换器生成。资格沿用实验配表规则：存在装备位、不是饮品、投放类型为装扮盲盒或活动奖励、品质为普通至传说。初始、已下架、仅调试、神话与特殊品质排除；爪部装扮按相同规则处理。此次没有修改回收奖池、配方或开放玩家入口。
+
+使用 Excel MCP 在无框副本清理 Item 的 106 个 `recycle:` 值并更新 AB3，核对其它单元格值、格式、行列尺寸与合并区域均未变化，再备份合入正式 `luban-excels/xlsx/Items.xlsx`。工作目录为 `G:\Workspace\LuckyDogRise_DigitalDrops\luban-workspace\20261203-recycle-tags-auto`，正式表备份位于 `luban-excels/bak/auto/20261203-recycle-tags-auto/Items-before.xlsx`。Luban 正式导出后同步两份 `tbitem.json` 与仅字段备注变化的 `Item.cs`，没有手改生成类型。
+
+57 项转换器测试通过，覆盖自动生成各品质标签、装备位与爪部装扮识别、排除条件、手填保留标签拦截，以及自定义标签保留。Playtest 234 条、Release 187 条输出与清理前逐字节一致；Playtest 与已上传基线一致，预测修改数为 0/234，因此本次无需上传。两阶段真实实验结论保持不变。
 
 ## 依据
 
