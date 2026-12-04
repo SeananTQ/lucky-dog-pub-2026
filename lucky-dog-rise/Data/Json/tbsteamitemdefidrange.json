@@ -83,7 +83,7 @@
     "Id": 1011,
     "StartItemDefId": 410000,
     "EndItemDefId": 499999,
-    "Description": "后续 Playtest 测试区。每个新功能按需谨慎分配一小段，不要求跨表对齐子 ID。",
+    "Description": "后续 Playtest 实验区。每个新功能按需谨慎分配一小段，不要求跨表对齐子 ID。",
     "Purpose": "新增功能的 Steam 实机测试",
     "Example": "每个新功能通常分配数十个 ItemDef"
   },
