@@ -1,11 +1,11 @@
 {
   "Version": 1,
-  "SavedAt": "2026-09-18T19:30:48.8481877+08:00",
+  "SavedAt": "2026-12-04T18:41:31.8839694+08:00",
   "SourceItemPath": "G:\\Workspace\\godot-project\\lucky-dog-pub-2026\\luban-excels\\output-data\\tbitem.json",
-  "SourceItemSha256": "A1B1593DAC078D82979E785C060748615DF2D0D9917C7E104478B65AD0B149A0",
+  "SourceItemSha256": "EB23C4755C5354C9C85F135B3F6B76899A39997E018C7E1C71163888DC60BFC9",
   "SourceItemWeightPath": "G:\\Workspace\\godot-project\\lucky-dog-pub-2026\\luban-excels\\output-data\\tbblindboxitemweight.json",
-  "SourceItemWeightSha256": "0FA852EDAF97ED495B22A38F3257047AED6C6714525244D57278AD3823E9B893",
-  "SelectedBlindBoxId": 1002,
+  "SourceItemWeightSha256": "933A604791BA21B1502131D127333D1A3550D78950F698D9E4CE889041DCEA37",
+  "SelectedBlindBoxId": 1001,
   "Items": [
     {
       "ItemId": 1001,
@@ -358,6 +358,86 @@
       "AcquisitionType": 2
     },
     {
+      "ItemId": 2034,
+      "Rarity": 21,
+      "AcquisitionType": 4
+    },
+    {
+      "ItemId": 2035,
+      "Rarity": 4,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2036,
+      "Rarity": 3,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2037,
+      "Rarity": 3,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2038,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2039,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2040,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2041,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2042,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2043,
+      "Rarity": 5,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2044,
+      "Rarity": 4,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2045,
+      "Rarity": 3,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2046,
+      "Rarity": 3,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2047,
+      "Rarity": 2,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2048,
+      "Rarity": 2,
+      "AcquisitionType": 2
+    },
+    {
+      "ItemId": 2049,
+      "Rarity": 1,
+      "AcquisitionType": 2
+    },
+    {
       "ItemId": 4001,
       "Rarity": 6,
       "AcquisitionType": 1
@@ -389,7 +469,7 @@
     },
     {
       "ItemId": 5001,
-      "Rarity": 5,
+      "Rarity": 4,
       "AcquisitionType": 2
     },
     {
@@ -494,7 +574,7 @@
     },
     {
       "ItemId": 7003,
-      "Rarity": 5,
+      "Rarity": 4,
       "AcquisitionType": 2
     },
     {
@@ -504,12 +584,12 @@
     },
     {
       "ItemId": 7005,
-      "Rarity": 4,
+      "Rarity": 5,
       "AcquisitionType": 2
     },
     {
       "ItemId": 7006,
-      "Rarity": 4,
+      "Rarity": 5,
       "AcquisitionType": 2
     },
     {
@@ -534,7 +614,7 @@
     },
     {
       "ItemId": 7011,
-      "Rarity": 4,
+      "Rarity": 3,
       "AcquisitionType": 2
     },
     {
@@ -544,12 +624,12 @@
     },
     {
       "ItemId": 7013,
-      "Rarity": 4,
+      "Rarity": 3,
       "AcquisitionType": 2
     },
     {
       "ItemId": 7014,
-      "Rarity": 5,
+      "Rarity": 4,
       "AcquisitionType": 2
     },
     {
@@ -579,7 +659,7 @@
     },
     {
       "ItemId": 8001,
-      "Rarity": 4,
+      "Rarity": 3,
       "AcquisitionType": 2
     },
     {
@@ -713,6 +793,16 @@
       "AcquisitionType": 2
     },
     {
+      "ItemId": 13001,
+      "Rarity": 21,
+      "AcquisitionType": 4
+    },
+    {
+      "ItemId": 13002,
+      "Rarity": 21,
+      "AcquisitionType": 4
+    },
+    {
       "ItemId": 51001,
       "Rarity": 21,
       "AcquisitionType": 4
@@ -801,7 +891,7 @@
       "Id": 100101011,
       "BlindBoxId": 1001,
       "ItemId": 1011,
-      "Weight": 2,
+      "Weight": 19,
       "IsEnabled": true
     },
     {
@@ -1074,7 +1164,7 @@
       "Id": 100102013,
       "BlindBoxId": 1001,
       "ItemId": 2013,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1088,14 +1178,14 @@
       "Id": 100102015,
       "BlindBoxId": 1001,
       "ItemId": 2015,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102016,
       "BlindBoxId": 1001,
       "ItemId": 2016,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1116,63 +1206,63 @@
       "Id": 100102019,
       "BlindBoxId": 1001,
       "ItemId": 2019,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102020,
       "BlindBoxId": 1001,
       "ItemId": 2020,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102021,
       "BlindBoxId": 1001,
       "ItemId": 2021,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102022,
       "BlindBoxId": 1001,
       "ItemId": 2022,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102023,
       "BlindBoxId": 1001,
       "ItemId": 2023,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102024,
       "BlindBoxId": 1001,
       "ItemId": 2024,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102025,
       "BlindBoxId": 1001,
       "ItemId": 2025,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102026,
       "BlindBoxId": 1001,
       "ItemId": 2026,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102027,
       "BlindBoxId": 1001,
       "ItemId": 2027,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1186,28 +1276,28 @@
       "Id": 100102029,
       "BlindBoxId": 1001,
       "ItemId": 2029,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102030,
       "BlindBoxId": 1001,
       "ItemId": 2030,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102031,
       "BlindBoxId": 1001,
       "ItemId": 2031,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100102032,
       "BlindBoxId": 1001,
       "ItemId": 2032,
-      "Weight": 100,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1215,6 +1305,111 @@
       "BlindBoxId": 1001,
       "ItemId": 2033,
       "Weight": 100,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102035,
+      "BlindBoxId": 1001,
+      "ItemId": 2035,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102036,
+      "BlindBoxId": 1001,
+      "ItemId": 2036,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102037,
+      "BlindBoxId": 1001,
+      "ItemId": 2037,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102038,
+      "BlindBoxId": 1001,
+      "ItemId": 2038,
+      "Weight": 400,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102039,
+      "BlindBoxId": 1001,
+      "ItemId": 2039,
+      "Weight": 500,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102040,
+      "BlindBoxId": 1001,
+      "ItemId": 2040,
+      "Weight": 400,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102041,
+      "BlindBoxId": 1001,
+      "ItemId": 2041,
+      "Weight": 400,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102042,
+      "BlindBoxId": 1001,
+      "ItemId": 2042,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102043,
+      "BlindBoxId": 1001,
+      "ItemId": 2043,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102044,
+      "BlindBoxId": 1001,
+      "ItemId": 2044,
+      "Weight": 259,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102045,
+      "BlindBoxId": 1001,
+      "ItemId": 2045,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102046,
+      "BlindBoxId": 1001,
+      "ItemId": 2046,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102047,
+      "BlindBoxId": 1001,
+      "ItemId": 2047,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102048,
+      "BlindBoxId": 1001,
+      "ItemId": 2048,
+      "Weight": 300,
+      "IsEnabled": true
+    },
+    {
+      "Id": 100102049,
+      "BlindBoxId": 1001,
+      "ItemId": 2049,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1361,14 +1556,14 @@
       "Id": 100107003,
       "BlindBoxId": 1001,
       "ItemId": 7003,
-      "Weight": 100,
+      "Weight": 49,
       "IsEnabled": true
     },
     {
       "Id": 100107005,
       "BlindBoxId": 1001,
       "ItemId": 7005,
-      "Weight": 100,
+      "Weight": 29,
       "IsEnabled": true
     },
     {
@@ -1403,7 +1598,7 @@
       "Id": 100107010,
       "BlindBoxId": 1001,
       "ItemId": 7010,
-      "Weight": 200,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1452,7 +1647,7 @@
       "Id": 100107017,
       "BlindBoxId": 1001,
       "ItemId": 7017,
-      "Weight": 300,
+      "Weight": 200,
       "IsEnabled": true
     },
     {
@@ -1466,28 +1661,28 @@
       "Id": 100107019,
       "BlindBoxId": 1001,
       "ItemId": 7019,
-      "Weight": 300,
+      "Weight": 200,
       "IsEnabled": true
     },
     {
       "Id": 100108001,
       "BlindBoxId": 1001,
       "ItemId": 8001,
-      "Weight": 300,
+      "Weight": 200,
       "IsEnabled": true
     },
     {
       "Id": 100108003,
       "BlindBoxId": 1001,
       "ItemId": 8003,
-      "Weight": 300,
+      "Weight": 200,
       "IsEnabled": true
     },
     {
       "Id": 100108004,
       "BlindBoxId": 1001,
       "ItemId": 8004,
-      "Weight": 300,
+      "Weight": 200,
       "IsEnabled": true
     },
     {
@@ -1501,14 +1696,14 @@
       "Id": 100108007,
       "BlindBoxId": 1001,
       "ItemId": 8007,
-      "Weight": 200,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
       "Id": 100108008,
       "BlindBoxId": 1001,
       "ItemId": 8008,
-      "Weight": 200,
+      "Weight": 300,
       "IsEnabled": true
     },
     {
@@ -1529,7 +1724,7 @@
       "Id": 100108011,
       "BlindBoxId": 1001,
       "ItemId": 8011,
-      "Weight": 50,
+      "Weight": 100,
       "IsEnabled": true
     },
     {
@@ -1543,8 +1738,29 @@
       "Id": 100108013,
       "BlindBoxId": 1001,
       "ItemId": 8013,
-      "Weight": 200,
+      "Weight": 300,
       "IsEnabled": true
+    },
+    {
+      "Id": 100109001,
+      "BlindBoxId": 1001,
+      "ItemId": 9001,
+      "Weight": 0,
+      "IsEnabled": false
+    },
+    {
+      "Id": 100109010,
+      "BlindBoxId": 1001,
+      "ItemId": 9010,
+      "Weight": 0,
+      "IsEnabled": false
+    },
+    {
+      "Id": 100109011,
+      "BlindBoxId": 1001,
+      "ItemId": 9011,
+      "Weight": 0,
+      "IsEnabled": false
     },
     {
       "Id": 100112001,
@@ -1557,7 +1773,7 @@
       "Id": 100112002,
       "BlindBoxId": 1001,
       "ItemId": 12002,
-      "Weight": 120,
+      "Weight": 129,
       "IsEnabled": true
     },
     {
@@ -2478,13 +2694,6 @@
       "IsEnabled": true
     },
     {
-      "Id": 200202013,
-      "BlindBoxId": 2002,
-      "ItemId": 2013,
-      "Weight": 100,
-      "IsEnabled": true
-    },
-    {
       "Id": 200202022,
       "BlindBoxId": 2002,
       "ItemId": 2022,
@@ -2569,6 +2778,13 @@
       "IsEnabled": true
     },
     {
+      "Id": 200302013,
+      "BlindBoxId": 2003,
+      "ItemId": 2013,
+      "Weight": 600,
+      "IsEnabled": true
+    },
+    {
       "Id": 300151001,
       "BlindBoxId": 3001,
       "ItemId": 51001,
@@ -2595,6 +2811,34 @@
       "ItemId": 92005,
       "Weight": 100,
       "IsEnabled": false
+    },
+    {
+      "Id": 400201020,
+      "BlindBoxId": 4002,
+      "ItemId": 1020,
+      "Weight": 100,
+      "IsEnabled": true
+    },
+    {
+      "Id": 400202018,
+      "BlindBoxId": 4002,
+      "ItemId": 2018,
+      "Weight": 100,
+      "IsEnabled": true
+    },
+    {
+      "Id": 400202022,
+      "BlindBoxId": 4002,
+      "ItemId": 2022,
+      "Weight": 100,
+      "IsEnabled": true
+    },
+    {
+      "Id": 400202029,
+      "BlindBoxId": 4002,
+      "ItemId": 2029,
+      "Weight": 100,
+      "IsEnabled": true
     }
   ]
 }

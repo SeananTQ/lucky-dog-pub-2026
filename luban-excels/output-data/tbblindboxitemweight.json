@@ -51,7 +51,7 @@
     "Id": 100101008,
     "BlindBoxId": 1001,
     "ItemId": 1008,
-    "Weight": 2,
+    "Weight": 19,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -75,7 +75,7 @@
     "Id": 100101011,
     "BlindBoxId": 1001,
     "ItemId": 1011,
-    "Weight": 2,
+    "Weight": 19,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -91,7 +91,7 @@
     "Id": 100101013,
     "BlindBoxId": 1001,
     "ItemId": 1013,
-    "Weight": 2,
+    "Weight": 19,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -387,7 +387,7 @@
     "Id": 100102013,
     "BlindBoxId": 1001,
     "ItemId": 2013,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -403,7 +403,7 @@
     "Id": 100102015,
     "BlindBoxId": 1001,
     "ItemId": 2015,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -411,7 +411,7 @@
     "Id": 100102016,
     "BlindBoxId": 1001,
     "ItemId": 2016,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -435,7 +435,7 @@
     "Id": 100102019,
     "BlindBoxId": 1001,
     "ItemId": 2019,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -443,7 +443,7 @@
     "Id": 100102020,
     "BlindBoxId": 1001,
     "ItemId": 2020,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -451,7 +451,7 @@
     "Id": 100102021,
     "BlindBoxId": 1001,
     "ItemId": 2021,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -459,7 +459,7 @@
     "Id": 100102022,
     "BlindBoxId": 1001,
     "ItemId": 2022,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -467,7 +467,7 @@
     "Id": 100102023,
     "BlindBoxId": 1001,
     "ItemId": 2023,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -475,7 +475,7 @@
     "Id": 100102024,
     "BlindBoxId": 1001,
     "ItemId": 2024,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -483,7 +483,7 @@
     "Id": 100102025,
     "BlindBoxId": 1001,
     "ItemId": 2025,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -491,7 +491,7 @@
     "Id": 100102026,
     "BlindBoxId": 1001,
     "ItemId": 2026,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -499,7 +499,7 @@
     "Id": 100102027,
     "BlindBoxId": 1001,
     "ItemId": 2027,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -515,7 +515,7 @@
     "Id": 100102029,
     "BlindBoxId": 1001,
     "ItemId": 2029,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -523,7 +523,7 @@
     "Id": 100102030,
     "BlindBoxId": 1001,
     "ItemId": 2030,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -531,7 +531,7 @@
     "Id": 100102031,
     "BlindBoxId": 1001,
     "ItemId": 2031,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -539,7 +539,7 @@
     "Id": 100102032,
     "BlindBoxId": 1001,
     "ItemId": 2032,
-    "Weight": 100,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -715,7 +715,7 @@
     "Id": 100107003,
     "BlindBoxId": 1001,
     "ItemId": 7003,
-    "Weight": 100,
+    "Weight": 49,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -723,7 +723,7 @@
     "Id": 100107005,
     "BlindBoxId": 1001,
     "ItemId": 7005,
-    "Weight": 100,
+    "Weight": 29,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -763,7 +763,7 @@
     "Id": 100107010,
     "BlindBoxId": 1001,
     "ItemId": 7010,
-    "Weight": 200,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -819,7 +819,7 @@
     "Id": 100107017,
     "BlindBoxId": 1001,
     "ItemId": 7017,
-    "Weight": 300,
+    "Weight": 200,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -835,7 +835,7 @@
     "Id": 100107019,
     "BlindBoxId": 1001,
     "ItemId": 7019,
-    "Weight": 300,
+    "Weight": 200,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -843,7 +843,7 @@
     "Id": 100108001,
     "BlindBoxId": 1001,
     "ItemId": 8001,
-    "Weight": 300,
+    "Weight": 200,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -851,7 +851,7 @@
     "Id": 100108003,
     "BlindBoxId": 1001,
     "ItemId": 8003,
-    "Weight": 300,
+    "Weight": 200,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -859,7 +859,7 @@
     "Id": 100108004,
     "BlindBoxId": 1001,
     "ItemId": 8004,
-    "Weight": 300,
+    "Weight": 200,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -875,7 +875,7 @@
     "Id": 100108007,
     "BlindBoxId": 1001,
     "ItemId": 8007,
-    "Weight": 200,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -883,7 +883,7 @@
     "Id": 100108008,
     "BlindBoxId": 1001,
     "ItemId": 8008,
-    "Weight": 200,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -907,7 +907,7 @@
     "Id": 100108011,
     "BlindBoxId": 1001,
     "ItemId": 8011,
-    "Weight": 50,
+    "Weight": 100,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -923,7 +923,7 @@
     "Id": 100108013,
     "BlindBoxId": 1001,
     "ItemId": 8013,
-    "Weight": 200,
+    "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -939,7 +939,7 @@
     "Id": 100112002,
     "BlindBoxId": 1001,
     "ItemId": 12002,
-    "Weight": 120,
+    "Weight": 129,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1563,7 +1563,7 @@
     "Id": 100206002,
     "BlindBoxId": 1002,
     "ItemId": 6002,
-    "Weight": 200,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1571,7 +1571,7 @@
     "Id": 100206003,
     "BlindBoxId": 1002,
     "ItemId": 6003,
-    "Weight": 200,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1579,7 +1579,7 @@
     "Id": 100206004,
     "BlindBoxId": 1002,
     "ItemId": 6004,
-    "Weight": 200,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1587,7 +1587,7 @@
     "Id": 100206005,
     "BlindBoxId": 1002,
     "ItemId": 6005,
-    "Weight": 200,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1595,7 +1595,7 @@
     "Id": 100206006,
     "BlindBoxId": 1002,
     "ItemId": 6006,
-    "Weight": 200,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1611,7 +1611,7 @@
     "Id": 100206008,
     "BlindBoxId": 1002,
     "ItemId": 6008,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1619,7 +1619,7 @@
     "Id": 100206009,
     "BlindBoxId": 1002,
     "ItemId": 6009,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1627,7 +1627,7 @@
     "Id": 100206010,
     "BlindBoxId": 1002,
     "ItemId": 6010,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1635,7 +1635,7 @@
     "Id": 100206011,
     "BlindBoxId": 1002,
     "ItemId": 6011,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1643,7 +1643,7 @@
     "Id": 100207001,
     "BlindBoxId": 1002,
     "ItemId": 7001,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1651,7 +1651,7 @@
     "Id": 100207002,
     "BlindBoxId": 1002,
     "ItemId": 7002,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1659,7 +1659,7 @@
     "Id": 100207003,
     "BlindBoxId": 1002,
     "ItemId": 7003,
-    "Weight": 100,
+    "Weight": 20,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1667,7 +1667,7 @@
     "Id": 100207005,
     "BlindBoxId": 1002,
     "ItemId": 7005,
-    "Weight": 100,
+    "Weight": 20,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1675,7 +1675,7 @@
     "Id": 100207006,
     "BlindBoxId": 1002,
     "ItemId": 7006,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1683,7 +1683,7 @@
     "Id": 100207007,
     "BlindBoxId": 1002,
     "ItemId": 7007,
-    "Weight": 100,
+    "Weight": 20,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1691,7 +1691,7 @@
     "Id": 100207008,
     "BlindBoxId": 1002,
     "ItemId": 7008,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1699,7 +1699,7 @@
     "Id": 100207009,
     "BlindBoxId": 1002,
     "ItemId": 7009,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1715,7 +1715,7 @@
     "Id": 100207011,
     "BlindBoxId": 1002,
     "ItemId": 7011,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1723,7 +1723,7 @@
     "Id": 100207012,
     "BlindBoxId": 1002,
     "ItemId": 7012,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1731,7 +1731,7 @@
     "Id": 100207013,
     "BlindBoxId": 1002,
     "ItemId": 7013,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1739,7 +1739,7 @@
     "Id": 100207014,
     "BlindBoxId": 1002,
     "ItemId": 7014,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1747,7 +1747,7 @@
     "Id": 100207015,
     "BlindBoxId": 1002,
     "ItemId": 7015,
-    "Weight": 100,
+    "Weight": 20,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1755,7 +1755,7 @@
     "Id": 100207016,
     "BlindBoxId": 1002,
     "ItemId": 7016,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1763,7 +1763,7 @@
     "Id": 100207017,
     "BlindBoxId": 1002,
     "ItemId": 7017,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1771,7 +1771,7 @@
     "Id": 100207018,
     "BlindBoxId": 1002,
     "ItemId": 7018,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1779,7 +1779,7 @@
     "Id": 100207019,
     "BlindBoxId": 1002,
     "ItemId": 7019,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1787,7 +1787,7 @@
     "Id": 100208001,
     "BlindBoxId": 1002,
     "ItemId": 8001,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1795,7 +1795,7 @@
     "Id": 100208003,
     "BlindBoxId": 1002,
     "ItemId": 8003,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1803,7 +1803,7 @@
     "Id": 100208004,
     "BlindBoxId": 1002,
     "ItemId": 8004,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1811,7 +1811,7 @@
     "Id": 100208005,
     "BlindBoxId": 1002,
     "ItemId": 8005,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1835,7 +1835,7 @@
     "Id": 100208009,
     "BlindBoxId": 1002,
     "ItemId": 8009,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1843,7 +1843,7 @@
     "Id": 100208010,
     "BlindBoxId": 1002,
     "ItemId": 8010,
-    "Weight": 300,
+    "Weight": 60,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1859,7 +1859,7 @@
     "Id": 100208012,
     "BlindBoxId": 1002,
     "ItemId": 8012,
-    "Weight": 300,
+    "Weight": 150,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1875,7 +1875,7 @@
     "Id": 100212001,
     "BlindBoxId": 1002,
     "ItemId": 12001,
-    "Weight": 120,
+    "Weight": 30,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1883,8 +1883,8 @@
     "Id": 100212002,
     "BlindBoxId": 1002,
     "ItemId": 12002,
-    "Weight": 120,
-    "IsEnabled": true,
+    "Weight": 0,
+    "IsEnabled": false,
     "RecordingRewardOrder": 0
   },
   {
@@ -2158,5 +2158,149 @@
     "Weight": 100,
     "IsEnabled": true,
     "RecordingRewardOrder": 4
+  },
+  {
+    "Id": 100102035,
+    "BlindBoxId": 1001,
+    "ItemId": 2035,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102036,
+    "BlindBoxId": 1001,
+    "ItemId": 2036,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102037,
+    "BlindBoxId": 1001,
+    "ItemId": 2037,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102038,
+    "BlindBoxId": 1001,
+    "ItemId": 2038,
+    "Weight": 400,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102039,
+    "BlindBoxId": 1001,
+    "ItemId": 2039,
+    "Weight": 500,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102040,
+    "BlindBoxId": 1001,
+    "ItemId": 2040,
+    "Weight": 400,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102041,
+    "BlindBoxId": 1001,
+    "ItemId": 2041,
+    "Weight": 400,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102042,
+    "BlindBoxId": 1001,
+    "ItemId": 2042,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102043,
+    "BlindBoxId": 1001,
+    "ItemId": 2043,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102044,
+    "BlindBoxId": 1001,
+    "ItemId": 2044,
+    "Weight": 259,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102045,
+    "BlindBoxId": 1001,
+    "ItemId": 2045,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102046,
+    "BlindBoxId": 1001,
+    "ItemId": 2046,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102047,
+    "BlindBoxId": 1001,
+    "ItemId": 2047,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102048,
+    "BlindBoxId": 1001,
+    "ItemId": 2048,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100102049,
+    "BlindBoxId": 1001,
+    "ItemId": 2049,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100109001,
+    "BlindBoxId": 1001,
+    "ItemId": 9001,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100109010,
+    "BlindBoxId": 1001,
+    "ItemId": 9010,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
+  },
+  {
+    "Id": 100109011,
+    "BlindBoxId": 1001,
+    "ItemId": 9011,
+    "Weight": 300,
+    "IsEnabled": true,
+    "RecordingRewardOrder": 0
   }
 ]
