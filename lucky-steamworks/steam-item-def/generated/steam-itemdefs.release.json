@@ -863,7 +863,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 102037,
@@ -875,7 +875,151 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
+      "tags": "rarity:epic;recycle:epic"
+    },
+    {
+      "itemdefid": 102038,
+      "type": "item",
+      "name": "Sunny-Side-Up Egg",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102039,
+      "type": "item",
+      "name": "Nori Onigiri",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102040,
+      "type": "item",
+      "name": "Grilled Onigiri",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102041,
+      "type": "item",
+      "name": "Tangerine",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102042,
+      "type": "item",
+      "name": "Tricolor Dango",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102043,
+      "type": "item",
+      "name": "Tanuki Transformation Leaf",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:uncommon;recycle:uncommon"
+    },
+    {
+      "itemdefid": 102044,
+      "type": "item",
+      "name": "Classic Bowler Hat",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
       "tags": "rarity:rare;recycle:rare"
+    },
+    {
+      "itemdefid": 102045,
+      "type": "item",
+      "name": "Misty Blue Bowler Hat",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:epic;recycle:epic"
+    },
+    {
+      "itemdefid": 102046,
+      "type": "item",
+      "name": "Sage Green Bowler Hat",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:epic;recycle:epic"
+    },
+    {
+      "itemdefid": 102047,
+      "type": "item",
+      "name": "Dreamy Unicorn",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:legendary;recycle:legendary"
+    },
+    {
+      "itemdefid": 102048,
+      "type": "item",
+      "name": "Ice Cream Cone",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:legendary;recycle:legendary"
+    },
+    {
+      "itemdefid": 102049,
+      "type": "item",
+      "name": "Twilight Sparkle",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:mythic"
     },
     {
       "itemdefid": 104001,
@@ -959,7 +1103,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon;recycle:uncommon"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 105002,
@@ -1211,7 +1355,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon;recycle:uncommon"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107004,
@@ -1235,7 +1379,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107006,
@@ -1247,7 +1391,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:uncommon;recycle:uncommon"
     },
     {
       "itemdefid": 107007,
@@ -1307,7 +1451,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 107012,
@@ -1331,7 +1475,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 107014,
@@ -1343,7 +1487,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:uncommon;recycle:uncommon"
+      "tags": "rarity:rare;recycle:rare"
     },
     {
       "itemdefid": 107015,
@@ -1415,7 +1559,7 @@
       "game_only": true,
       "auto_stack": false,
       "hidden": false,
-      "tags": "rarity:rare;recycle:rare"
+      "tags": "rarity:epic;recycle:epic"
     },
     {
       "itemdefid": 108003,
@@ -1849,7 +1993,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "101002x11381;101003x10730;101004x10730;101005x3922;101006x951;101007x4128;101008x13;101009x1268;101010x951;101011x2;101012x4128;101013x41;101014x4128;101015x3756;101016x951;101017x507;101018x507;101019x380;101020x56;101021x110;101022x507;101023x2477;101024x133;101025x89;101026x761;101027x761;101028x8345;101029x3414;101030x4128;101031x5961;101032x4128;101033x3414;101034x311;101035x2044;101036x1012;101037x628;102001x35765;102002x11381;102003x35765;102004x11381;102005x1901;102006x11381;102007x35765;102008x6193;102009x35765;102010x6193;102011x11381;102012x35765;102013x2064;102014x634;102015x2064;102016x111;102017x111;102018x111;102019x111;102020x634;102021x634;102022x3794;102023x2064;102024x2064;102025x11922;102026x3794;102027x3794;102028x634;102029x3794;102030x634;102031x3794;102032x2064;102033x634;105001x11922;105002x2064;105003x3794;105004x2064;105005x2064;105006x11922;105007x3794;105008x11922;106002x4128;106003x4128;106004x7588;106005x7588;106006x4128;106007x222;106008x35765;106009x35765;106010x35765;106011x1901;107001x35765;107002x35765;107003x11922;107005x3794;107006x11381;107007x11922;107008x11381;107009x11381;107010x222;107011x11381;107012x1901;107013x11381;107014x35765;107015x11922;107016x11381;107017x6193;107018x35765;107019x6193;108001x11381;108003x11381;108004x6193;108005x35765;108007x222;108008x222;108009x35765;108010x35765;108011x56;108012x11381;108013x222;112001x4553;112002x14306"
+      "bundle": "101002x10916;101003x7577;101004x7577;101005x2416;101006x666;101007x2544;101008x84;101009x887;101010x666;101011x13;101012x2544;101013x242;101014x2544;101015x3602;101016x666;101017x355;101018x355;101019x266;101020x34;101021x67;101022x355;101023x1526;101024x81;101025x54;101026x532;101027x532;101028x5893;101029x3275;101030x2544;101031x4210;101032x2543;101033x3275;101034x217;101035x1259;101036x623;101037x439;102001x25258;102002x10916;102003x25258;102004x10916;102005x1331;102006x10916;102007x25258;102008x3815;102009x25258;102010x3815;102011x10916;102012x25258;102013x3815;102014x444;102015x3815;102016x202;102017x67;102018x67;102019x202;102020x1331;102021x1331;102022x10916;102023x3815;102024x3815;102025x25258;102026x10916;102027x10916;102028x444;102029x10916;102030x1331;102031x3602;102032x3815;102033x444;102035x10916;102036x3815;102037x3815;102038x33677;102039x42096;102040x33677;102041x33677;102042x25258;102043x25258;102044x3602;102045x3815;102046x3815;102047x1331;102048x1331;102049x202;105001x3639;105002x1272;105003x3639;105004x1272;105005x1272;105006x8419;105007x3639;105008x8419;106002x2543;106003x2543;106004x7278;106005x7278;106006x2543;106007x135;106008x25258;106009x25258;106010x25258;106011x1331;107001x25258;107002x25258;107003x1783;107005x2442;107006x25258;107007x8419;107008x10916;107009x10916;107010x202;107011x3815;107012x1331;107013x3815;107014x10916;107015x8419;107016x10916;107017x2543;107018x25258;107019x2543;108001x2543;108003x7278;108004x2543;108005x25258;108007x202;108008x202;108009x25258;108010x25258;108011x67;108012x10916;108013x202;112001x4367;112002x10861"
     },
     {
       "itemdefid": 301002,
@@ -1862,7 +2006,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "101002x59072;101003x5925;101004x5925;101005x6843;101006x2007;101007x7203;101008x27;101009x2676;101010x2007;101011x2;101012x7203;101013x72;101014x7203;101015x6498;101016x2007;101017x1070;101018x1070;101019x803;101020x55;101021x110;101022x1070;101023x17288;101024x133;101025x89;101026x1606;101027x1606;101028x4608;101029x5907;101030x7203;101031x3292;101032x7203;101033x5907;101034x656;101035x3566;101036x1765;101037x1325;102001x19751;102002x19691;102003x19751;102004x19691;102005x4014;102006x19691;102007x19751;102008x10805;102009x19751;102010x10805;102011x19691;102012x19751;102013x3602;102014x1338;102015x3602;102016x111;102017x111;102018x111;102019x111;102020x1338;102021x1338;102022x6563;102023x3602;102024x3602;102025x6584;102026x6563;102027x6563;102028x1338;102029x6563;102030x1338;102031x6563;102032x3602;102033x1338;105001x6584;105002x3602;105003x6563;105004x3602;105005x3602;105006x6584;105007x6563;105008x6584;106002x7203;106003x7203;106004x13127;106005x13127;106006x7203;106007x222;106008x19751;106009x19751;106010x19751;106011x4014;107001x19751;107002x19751;107003x6584;107005x6563;107006x19691;107007x6584;107008x19691;107009x19691;107010x222;107011x19691;107012x4014;107013x19691;107014x19751;107015x6584;107016x19691;107017x10805;107018x19751;107019x10805;108001x19691;108003x19691;108004x10805;108005x19751;108007x222;108008x222;108009x19751;108010x19751;108011x55;108012x19690;108013x222;112001x7876;112002x7900"
+      "bundle": "101002x90909;101003x11684;101004x11684;101005x7358;101006x2244;101007x7745;101008x30;101009x2992;101010x2244;101011x2;101012x7745;101013x77;101014x7745;101015x10000;101016x2244;101017x1197;101018x1197;101019x898;101020x56;101021x110;101022x1197;101023x18588;101024x133;101025x89;101026x1795;101027x1795;101028x9088;101029x9091;101030x7745;101031x6491;101032x7745;101033x9091;101034x733;101035x3834;101036x1898;101037x1481;102001x38947;102002x30303;102003x38947;102004x30303;102005x4488;102006x30303;102007x38947;102008x11617;102009x38947;102010x11617;102011x30303;102012x38947;102013x3872;102014x1496;102015x3872;102016x111;102017x111;102018x111;102019x111;102020x1496;102021x1496;102022x10101;102023x3872;102024x3872;102025x12982;102026x10101;102027x10101;102028x1496;102029x10101;102030x1496;102031x10000;102032x3872;102033x1496;105001x10101;105002x3872;105003x10101;105004x3872;105005x3872;105006x12982;105007x10101;105008x12982;106002x5809;106003x5809;106004x15152;106005x15152;106006x5809;106007x222;106008x7790;106009x7790;106010x7790;106011x2244;107001x7790;107002x7790;107003x2020;107005x2597;107006x7789;107007x2597;107008x15152;107009x6061;107010x222;107011x2323;107012x2244;107013x2323;107014x6061;107015x2597;107016x6061;107017x5809;107018x7789;107019x5809;108001x5809;108003x15152;108004x5809;108005x19474;108007x222;108008x222;108009x7789;108010x7789;108011x56;108012x15152;108013x222;112001x3030"
     },
     {
       "itemdefid": 500005,
@@ -2006,7 +2150,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "501005x1;152001x1"
+      "bundle": "501005x1;102044x1"
     },
     {
       "itemdefid": 601007,
@@ -2020,7 +2164,7 @@
       "game_only": true,
       "store_hidden": true,
       "auto_stack": false,
-      "bundle": "501007x1;151001x1"
+      "bundle": "501007x1;102031x1"
     },
     {
       "itemdefid": 603001,

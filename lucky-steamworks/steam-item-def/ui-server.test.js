@@ -14,7 +14,7 @@ test("loads the real SteamItemDef and LinkTree preview", () => {
 
     assert.equal(preview.ok, true);
     assert.equal(preview.stats.exportedItemDefs, preview.rows.length);
-    assert.equal(preview.stats.linkTreeReferences, 10);
+    assert.equal(preview.stats.linkTreeReferences, 6);
     assert.equal(preview.stats.blindBoxReferences, 2);
     assert.equal(preview.stats.playtimeReferences, 9);
     assert.equal(preview.channels.length, 2);
@@ -32,7 +32,16 @@ test("loads the real SteamItemDef and LinkTree preview", () => {
     const demoGift = preview.rows.find(row => row.id === 603001).linkTrees[0].rewardItemIds;
     assert.equal(demoGift.length, 17);
     assert.ok(demoGift.includes(2035) && demoGift.includes(13001));
-    assert.equal(preview.rows.find(row => row.id === 410001).linkTrees.length, 1);
+    for (const id of [410001, 410002, 410003, 410004]) {
+        // The four test entries are tombstones; keep their receipt-only bundles
+        // in the schema until the server has received the no-reward recipes.
+        assert.equal(preview.rows.find(row => row.id === id).linkTrees.length, 0);
+        const bundle = preview.rows.find(row => row.id === id + 100);
+        assert.equal(bundle.linkTrees.length, 0);
+        assert.equal(bundle.bundle, `${id}x1`);
+    }
+    assert.equal(preview.rows.find(row => row.id === 406005).bundle, "401005x1");
+    assert.equal(preview.rows.find(row => row.id === 406008).bundle, "401008x1");
     assert.equal(preview.sources.item.exists, true);
     assert.equal(preview.sources.blindBox.exists, true);
     assert.equal(preview.sources.blindBoxSchedule.exists, true);

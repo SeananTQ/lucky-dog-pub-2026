@@ -12,16 +12,16 @@
     "equipmentSlotConfig": "lucky-dog-rise/Data/Json/tbequipmentslotconfig.json"
   },
   "sourceItemDefCount": 96,
-  "sourceGameItemCount": 151,
+  "sourceGameItemCount": 163,
   "sourceBlindBoxCount": 8,
   "sourceBlindBoxScheduleCount": 29,
   "sourceBlindBoxRarityRateCount": 43,
-  "sourceBlindBoxItemWeightCount": 270,
+  "sourceBlindBoxItemWeightCount": 285,
   "exportedItemDefCountByChannel": {
-    "playtest": 234,
-    "release": 187
+    "playtest": 246,
+    "release": 199
   },
-  "checkedLinkTreeReferenceCount": 10,
+  "checkedLinkTreeReferenceCount": 6,
   "checkedBlindBoxReferenceCount": 2,
   "checkedPlaytimeReferenceCount": 9,
   "checkedCompletionReceiptReferenceCount": 2,
@@ -42,12 +42,12 @@
     "LinkTreeTwitterFollowClaimOfficial：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeXiaohongshuProfileClaimOfficial：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeXiaohongshuProfileClaimPlaytest1：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "DemoParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
+    "PlaytestParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeTwitterFollowRewardBundle：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeXiaohongshuProfileRewardBundle：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "LinkTreeXiaohongshuProfileRewardBundle_Playtest：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
-    "DemoParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "DemoParticipationGiftRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
-    "PlaytestParticipationReceiptRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。",
     "PlaytestParticipationGiftRetired：IsEnabled=false，本次不会输出；请继续保留该行和 ItemDef ID 台账，已发布定义不得复用。"
   ]
 }
