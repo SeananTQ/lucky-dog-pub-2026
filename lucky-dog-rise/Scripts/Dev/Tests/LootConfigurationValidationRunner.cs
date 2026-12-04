@@ -114,7 +114,7 @@ public partial class LootConfigurationValidationRunner : Control
         _status.AddThemeColorOverride("font_color", new Color(report.Passed ? "a7cdb5" : "e7a7a7"));
         _output.Clear();
         AddSection("需要处理", report.Errors, "e7a7a7", numbered: true);
-        AddSection("抽样检查", report.Notes.Where(note => note.StartsWith("[抽样]")), "a7cdb5");
+        AddSection("发奖逻辑检查", report.Notes.Where(note => note.StartsWith("[抽样]") || note.StartsWith("[顺序]")), "a7cdb5");
         AddSection("提示与跳过项", report.Notes.Where(note => note.StartsWith("[提示]") || note.StartsWith("[跳过抽样]")), "d8c394");
         AddSection("数据来源与检查范围", report.Notes.Where(note => !note.StartsWith("[")), "a9c6e8");
         _output.ScrollToLine(0);
@@ -130,7 +130,7 @@ public partial class LootConfigurationValidationRunner : Control
             _output.PushColor(new Color(color));
             _output.AddText(numbered ? $"{index + 1:00}  " : "•  ");
             _output.Pop();
-            _output.AddText(rows[index].Replace("[抽样] ", "").Replace("[提示] ", "").Replace("[跳过抽样] ", "跳过：") + "\n\n");
+            _output.AddText(rows[index].Replace("[抽样] ", "").Replace("[顺序] ", "").Replace("[提示] ", "").Replace("[跳过抽样] ", "跳过：") + "\n\n");
         }
         _output.AddText("\n");
     }
@@ -143,6 +143,11 @@ public partial class LootConfigurationValidationRunner : Control
         {
             _status.Text = $"正在抽样校验 · 盲盒 {box.Id}";
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            if (box.RewardSelectionMode == ERewardSelectionMode.RecordingSequence)
+            {
+                CheckRecordingSequence(service, box, report);
+                continue;
+            }
             var expectedAcquisition = box.BoxType switch
             {
                 EBlindBoxType.Decoration or EBlindBoxType.NewbieDecoration => EAcquisitionType.DecorationBlindBox,
@@ -211,6 +216,38 @@ public partial class LootConfigurationValidationRunner : Control
                 ? "；不重复规则检查完成" : "";
             report.Notes.Add($"[抽样] 盲盒 {box.Id}：固定种子抽样 20000 次，合法奖池 {validIds.Count} 件；概率检查完成{selectionCheck}。");
         }
+    }
+
+    private static void CheckRecordingSequence(BlindBoxService service, BlindBox box,
+        LootConfigurationValidator.Report report)
+    {
+        var tables = LubanData.Tables;
+        var rows = tables.TbBlindBoxItemWeight.DataList
+            .Where(row => row.BlindBoxId == box.Id).ToList();
+        var queue = rows.Where(row => row.IsEnabled && row.RecordingRewardOrder > 0)
+            .OrderBy(row => row.RecordingRewardOrder).ToList();
+        if (queue.Count == 0 || rows.Any(row => row.RecordingRewardOrder < 0)
+            || queue.Select(row => row.RecordingRewardOrder).Distinct().Count() != queue.Count
+            || queue.Any(row => tables.TbItem.GetOrDefault(row.ItemId) == null))
+        {
+            report.Errors.Add($"录屏盲盒 {box.Id} 队列为空、序号无效或物品缺失，未完成顺序发奖检查。");
+            return;
+        }
+
+        var state = new BlindBoxRuntimeState();
+        // Exercise every entry and the wrap back to the beginning, without random sampling.
+        for (var cursor = 0; cursor <= queue.Count; cursor++)
+        {
+            state.RecordingRewardCursor = cursor;
+            var expectedItemId = queue[cursor % queue.Count].ItemId;
+            var actualItem = service.RollRewardForTesting(box, state);
+            if (actualItem?.Id != expectedItemId)
+            {
+                report.Errors.Add($"录屏盲盒 {box.Id} 在游标 {cursor} 发奖错误：预期 {expectedItemId}，实际 {actualItem?.Id.ToString() ?? "空奖励"}。");
+                return;
+            }
+        }
+        report.Notes.Add($"[顺序] 录屏盲盒 {box.Id}：{queue.Count} 件奖励按 RecordingRewardOrder 升序发放，队尾回到首项检查通过；不使用品质概率或物品权重。");
     }
 }
 #endif

@@ -2278,29 +2278,5 @@
     "Weight": 300,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
-  },
-  {
-    "Id": 100109001,
-    "BlindBoxId": 1001,
-    "ItemId": 9001,
-    "Weight": 300,
-    "IsEnabled": true,
-    "RecordingRewardOrder": 0
-  },
-  {
-    "Id": 100109010,
-    "BlindBoxId": 1001,
-    "ItemId": 9010,
-    "Weight": 300,
-    "IsEnabled": true,
-    "RecordingRewardOrder": 0
-  },
-  {
-    "Id": 100109011,
-    "BlindBoxId": 1001,
-    "ItemId": 9011,
-    "Weight": 300,
-    "IsEnabled": true,
-    "RecordingRewardOrder": 0
   }
 ]

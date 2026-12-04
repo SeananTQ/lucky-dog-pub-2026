@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json.Nodes;
+using DataTables;
 
 namespace LuckyDogRise;
 
@@ -87,12 +88,19 @@ public static class LootConfigurationValidator
         foreach (var row in weights)
         {
             var label = $"奖池 {Id(row)}（盲盒 {Number(row, "BlindBoxId")} / 物品 {Number(row, "ItemId")}）";
-            if (Number(row, "Weight") < 0)
-                report.Errors.Add($"{label} 权重不能为负数。");
             if (!itemsById.TryGetValue(Number(row, "ItemId").ToString(), out var item))
                 report.Errors.Add($"{label} 引用了不存在的物品。");
             if (!boxesById.TryGetValue(Number(row, "BlindBoxId").ToString(), out var box))
                 report.Errors.Add($"{label} 引用了不存在的盲盒。");
+            if (box != null && IsRecordingSequence(box))
+            {
+                if (Number(row, "RecordingRewardOrder") < 0)
+                    report.Errors.Add($"{label} 的 RecordingRewardOrder 不能为负数；0 表示不加入队列。");
+                // Recording queues do not filter by weight, rarity or acquisition type.
+                continue;
+            }
+            if (Number(row, "Weight") < 0)
+                report.Errors.Add($"{label} 权重不能为负数。");
             if (item == null || box == null || !Enabled(row) || Number(row, "Weight") <= 0 || !Enabled(box))
                 continue;
             if (Number(item, "AcquisitionType") != ExpectedAcquisition(box))
@@ -117,6 +125,17 @@ public static class LootConfigurationValidator
         {
             if (Number(box, "BoxType") is < 1 or > 4)
                 report.Errors.Add($"盲盒 {Id(box)} 的 BoxType 无效。");
+            if (IsRecordingSequence(box))
+            {
+                var queue = weights.Where(row => Enabled(row)
+                    && Number(row, "BlindBoxId") == Number(box, "Id")
+                    && Number(row, "RecordingRewardOrder") > 0).ToList();
+                if (queue.Count == 0)
+                    report.Errors.Add($"录屏盲盒 {Id(box)} 没有启用的正序号奖励，发奖队列为空。");
+                CheckKeys(queue, row => Number(row, "RecordingRewardOrder").ToString(),
+                    $"录屏盲盒 {Id(box)} 的 RecordingRewardOrder", report);
+                continue;
+            }
             var activeRates = rates.Where(rate => Enabled(rate) && Number(rate, "Weight") > 0
                 && Number(rate, "BlindBoxId") == Number(box, "Id")).ToList();
             if (activeRates.Count == 0)
@@ -135,6 +154,9 @@ public static class LootConfigurationValidator
             }
         }
     }
+
+    private static bool IsRecordingSequence(JsonObject box) =>
+        Number(box, "RewardSelectionMode") == (int)ERewardSelectionMode.RecordingSequence;
 
     private static int ExpectedAcquisition(JsonObject box) => Number(box, "BoxType") switch
     {
