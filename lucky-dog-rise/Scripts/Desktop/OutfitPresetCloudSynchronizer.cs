@@ -64,11 +64,11 @@ public sealed class OutfitPresetCloudSynchronizer : IDisposable
         _inventory = inventory;
         _localPath = storageContext.OutfitPresetCloudLocalPath;
         _document = LoadLocalDocument() ?? new OutfitPresetCloudDocument();
-        if (DemoGraduationRewards.MigrateLegacyOutfitPresets(_document))
+        if (RepairUnavailableItems(_document))
         {
             SaveLocalDocument();
             _dirty = true;
-            GD.Print("[DemoGraduation] Replaced legacy combined outfit references in saved presets.");
+            GD.Print("[OutfitPresetCloud] Repaired replaced or disabled outfit references.");
         }
         if (_cloud != null)
             TrySynchronizeNow();
@@ -197,6 +197,7 @@ public sealed class OutfitPresetCloudSynchronizer : IDisposable
                 }
 
                 var merged = MergeDocuments(_document, remote);
+                RepairUnavailableItems(merged);
                 var localChanged = !DocumentsEqual(_document, merged);
                 var remoteChanged = !DocumentsEqual(remote, merged);
                 _document = merged;
@@ -386,6 +387,25 @@ public sealed class OutfitPresetCloudSynchronizer : IDisposable
             };
         }
         return normalized;
+    }
+
+    internal static bool RepairUnavailableItems(OutfitPresetCloudDocument document)
+    {
+        // A replacement migration has priority over the generic disabled-item cleanup.
+        var changed = DemoGraduationRewards.MigrateLegacyOutfitPresets(document);
+        foreach (var slot in document.Slots.Values.Where(slot => !slot.Deleted))
+        {
+            var disabled = slot.EquippedItemIdsByType.Where(pair =>
+                LubanData.Tables.TbItem.GetOrDefault(pair.Value)?.AcquisitionType == DataTables.EAcquisitionType.Disabled)
+                .Select(pair => pair.Key).ToArray();
+            if (disabled.Length == 0) continue;
+            foreach (var key in disabled) slot.EquippedItemIdsByType.Remove(key);
+            if (slot.EquippedItemIdsByType.Count == 0) slot.Deleted = true;
+            slot.UpdatedAtUnixMilliseconds = Math.Max(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
+                slot.UpdatedAtUnixMilliseconds < long.MaxValue ? slot.UpdatedAtUnixMilliseconds + 1 : long.MaxValue);
+            changed = true;
+        }
+        return changed;
     }
 
     private static Dictionary<string, int> NormalizeEquipment(

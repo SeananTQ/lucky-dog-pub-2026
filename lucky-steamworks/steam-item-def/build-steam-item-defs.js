@@ -774,6 +774,12 @@ function validateLinkTree(records, itemDefs, itemRecords) {
             errors.push(`${key}：只有固定物品组可以填写 RewardItemIds。`);
         }
         const rewardIds = isItemList ? itemList : [record.RewardItemId];
+        if (isEnabled && isFixedReward) {
+            for (const id of rewardIds) {
+                if ([5, 7].includes(itemsById.get(id)?.AcquisitionType))
+                    errors.push(`${key}：奖励 Item ${id} 已下架或已废弃，不能继续投放。`);
+            }
+        }
         // Demo-only activities settle in the local save and never create Steam rewards.
         if (buildChannelMask === BUILD_CHANNEL_MASKS.demo) {
             if (receiptItemDefId !== 0 || claimBundleItemDefId !== 0) {
@@ -1064,6 +1070,24 @@ function validateExchangeReferences(definitions, enabledById) {
                 }
             }
         }
+    }
+    return errors;
+}
+
+// Validate every emitted recipe, including old manual bundles without a LinkTree
+// entry. Omitting an entry from the UI does not disable its server-side recipe.
+function validateUnavailableItemOutputs(definitions, items) {
+    const errors = [];
+    const stopped = new Map(items.filter(item => [5, 7].includes(item.AcquisitionType))
+        .map(item => [item.SteamItemDefId, item]));
+    for (const definition of definitions) {
+        const schema = definition.schemaItem;
+        for (const id of (parseFixedBundleRecipe(schema.bundle)?.keys() ?? [])) {
+            if (stopped.has(id))
+                errors.push(`${definition.key}：配方仍产出已下架或已废弃的 Item ${stopped.get(id).Id}（ItemDef ${id}）；保留定义，移除奖励引用后重新上传。`);
+        }
+        if (stopped.has(schema.itemdefid) && (schema.exchange || schema.promo || schema.price))
+            errors.push(`${definition.key}：已下架或已废弃物品不能配置新的兑换、Promo 或购买产出。`);
     }
     return errors;
 }
@@ -1578,6 +1602,7 @@ function buildArtifacts(
             ...blindBoxes.errors,
             ...playtime.errors,
             ...bundleErrors,
+            ...validateUnavailableItemOutputs(merged.definitions, itemRecords),
             ...exchangeErrors,
             ...linkTree.errors,
             ...completionReceipts.errors,

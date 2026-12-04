@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-12-03
+last_edit: 2026-12-04
 status: draft
 ---
 
@@ -45,6 +45,16 @@ flowchart LR
     SteamInventory -->|完整库存包含回执| Complete[确认首次领取]
     SteamInventory -->|不包含回执| RefuseReward[不完成领奖]
 ```
+
+## 停止产出与保留历史定义
+
+`Item.AcquisitionType=Retired(5)` 表示已下架、老玩家仍可使用；`Disabled(7)` 表示已废弃、客户端不再显示或使用。两者均停止新增产出，保留 Item 行、Steam ItemDef ID 和历史库存映射，不复用编号，也不通过删除定义来代替停产。客户端规则见 [物品默认穿戴规则](物品默认穿戴规则.md#已下架与已废弃)；本轮新增枚举与物品状态已审阅、合入正式 Excel 并完成 Luban 导出，Steam 后台配方仍需另行上传覆盖。
+
+先移除盲盒、LinkTree 及所有仍导出的 Bundle/Generator 中的奖励引用，再生成并上传覆盖服务器配方。旧 LinkTree 可以禁用并清空奖励、回执和礼包引用，保留墓碑备注；对应历史领奖 Bundle 先保持启用且只包含永久回执，确认已上传停奖配置后再考虑停止导出。停止导出本身不会覆盖服务器旧配方。
+
+转换器检查所有导出的配方，包括已经没有 LinkTree 入口引用的旧礼包；发现继续产出已下架或已废弃物品时阻止生成。启用的 LinkTree 固定奖励同样不得引用这两类物品。
+
+`SteamGameOnly` 控制 Steam 背包展示，`SteamHidden` 是定义的隐藏设置，二者与客户端物品生命周期分开管理，本轮不自动改动。显式设为 `SteamHidden=TRUE` 的 Item 不要求出现在客户端获取的公开定义列表中，但继续保留库存 ID 映射；不能对所有已废弃物品一概跳过缺定义检查。
 
 ## LinkTree 领取定义
 

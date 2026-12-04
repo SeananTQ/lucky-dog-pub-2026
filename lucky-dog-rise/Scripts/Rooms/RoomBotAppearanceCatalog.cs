@@ -29,7 +29,8 @@ internal static class RoomBotAppearanceCatalog
         foreach (var row in rows.Where(row => row.Enabled))
         {
             var skins = row.DogItemIds.Select(id => tables.TbItem.GetOrDefault(id))
-                .Where(item => item?.ItemType == EItemType.Dog && BuildInfo.IncludesCurrentChannel(item.BuildChannelMask))
+                .Where(item => item?.ItemType == EItemType.Dog && ItemAvailability.CanUse(item)
+                    && BuildInfo.IncludesCurrentChannel(item.BuildChannelMask))
                 .Select(item => tables.TbDogSkin.GetOrDefault(item.SkinId))
                 .Where(skin => skin != null && BuildInfo.IncludesCurrentChannel(skin.BuildChannelMask)
                     && ResourceLoader.Exists(PlayerInventory.ToResPath(skin.FolderPath + "/" + skin.Head)))
@@ -46,7 +47,7 @@ internal static class RoomBotAppearanceCatalog
     internal static bool IsValidAdornment(int id, EItemType type)
     {
         var item = LubanData.Tables.TbItem.GetOrDefault(id);
-        return item?.ItemType == type && BuildInfo.IncludesCurrentChannel(item.BuildChannelMask)
+        return item?.ItemType == type && ItemAvailability.CanUse(item) && BuildInfo.IncludesCurrentChannel(item.BuildChannelMask)
             && item.AssetPathList.Count > 0
             && ResourceLoader.Exists(PlayerInventory.ToResPath(item.AssetPathList[0]))
             && PositionedAssets.Contains(item.AssetPathList[0].Replace('\\', '/'));

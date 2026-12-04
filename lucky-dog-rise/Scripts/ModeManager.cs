@@ -2750,7 +2750,7 @@ public partial class ModeManager : Control
     private void GrantRandomUnownedItem()
     {
         var allCandidates = LubanData.Tables.TbItem.DataList
-            .Where(item => item.AcquisitionType != EAcquisitionType.Retired && !item.IsHiddenInBag)
+            .Where(item => ItemAvailability.CanAcquire(item) && ItemAvailability.IsVisibleInBag(item))
             .ToList();
         if (allCandidates.Count == 0)
             return;
@@ -3474,7 +3474,7 @@ public partial class ModeManager : Control
             var candidates = (source == DebugEquipmentSource.AllCatalog
                     ? LubanData.Tables.TbItem.DataList.Where(item => item.ItemType == type)
                     : _gameData.Inventory.GetOwnedOfType(type))
-                .Where(item => item.AcquisitionType != EAcquisitionType.Retired)
+                .Where(ItemAvailability.CanUse)
                 // Special2 暂作为录制避让标记：不参与 Debug 快速随机穿戴。
                 .Where(item => item.ItemRarity != ERarity.Special2)
                 .Select(item => item.Id)

@@ -33,13 +33,17 @@ namespace DataTables
         /// </summary>
         EventReward = 4,
         /// <summary>
-        /// 已下架
+        /// 停止新增产出；已拥有者仍可装备、使用预设及联机展示。
         /// </summary>
         Retired = 5,
         /// <summary>
         /// 仅调试
         /// </summary>
         DebugOnly = 6,
+        /// <summary>
+        /// 内部测试或已被替代的旧物品；禁止产出、显示和使用，保留编号与历史库存。
+        /// </summary>
+        Disabled = 7,
     }
 
 } 

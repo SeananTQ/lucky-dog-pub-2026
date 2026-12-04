@@ -302,6 +302,7 @@ public sealed class LootDataStore
         EAcquisitionType.RefreshmentBlindBox => "消耗品盲盒产出",
         EAcquisitionType.EventReward => "活动产出",
         EAcquisitionType.Retired => "已下架",
+        EAcquisitionType.Disabled => "已废弃",
         EAcquisitionType.DebugOnly => "仅调试",
         _ => type.ToString(),
     };

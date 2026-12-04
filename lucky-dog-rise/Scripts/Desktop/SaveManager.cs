@@ -12,6 +12,8 @@ namespace LuckyDogRise;
 
 public sealed class SaveProfile
 {
+    [JsonIgnore]
+    public bool DemoGraduationOutfitMigrated { get; set; }
     public int Version { get; set; } = SaveManager.CurrentVersion;
     public int IntegrityVersion { get; set; }
     public string IntegrityTag { get; set; } = "";
@@ -657,8 +659,11 @@ public static class SaveManager
             .ToDictionary(pair => pair.Key, pair => pair.Value);
         profile.OwnedItemIds = profile.OwnedItemCounts.Keys.ToList();
 
+        // Replacement must see the legacy equipped ID before disabled equipment is removed.
+        profile.DemoGraduationOutfitMigrated |= DemoGraduationRewards.MigrateLegacyOutfit(profile);
         profile.NewItemIds = profile.NewItemIds
             .Where(id => validIds.Contains(id)
+                         && ItemAvailability.IsVisibleInBag(LubanData.Tables.TbItem.GetOrDefault(id))
                          && !initialItemIds.Contains(id)
                          && !eyewearItemIds.Contains(id)
                          && profile.OwnedItemCounts.ContainsKey(id))
@@ -670,6 +675,7 @@ public static class SaveManager
         {
             profile.RecoveredItemCounts = profile.RecoveredItemCounts
                 .Where(pair => validIds.Contains(pair.Key)
+                               && ItemAvailability.IsVisibleInBag(LubanData.Tables.TbItem.GetOrDefault(pair.Key))
                                && profile.OwnedItemCounts.TryGetValue(pair.Key, out var ownedCount)
                                && ownedCount > 0)
                 .ToDictionary(
@@ -765,6 +771,7 @@ public static class SaveManager
         var inventory = new PlayerInventory();
         inventory.LoadState(profile.OwnedItemCounts, profile.EquippedItemIdsByType, profile.NewItemIds, emitChanged: false);
         profile.EquippedItemIdsByType = inventory.GetEquippedIdsByTypeName();
+        profile.NewItemIds = inventory.GetNewItemIds().ToList();
         profile.RefreshmentRuntimeState = NormalizeRefreshmentRuntimeState(
             profile.RefreshmentRuntimeState,
             profile.LuckyDealBuffState,

@@ -556,7 +556,7 @@ public sealed class PlayerProgress
     {
         if (source == PlayerProgressSource.Debug
             || count <= 0
-            || item.AcquisitionType is EAcquisitionType.Initial or EAcquisitionType.Retired)
+            || item.AcquisitionType is EAcquisitionType.Initial or EAcquisitionType.Retired or EAcquisitionType.Disabled)
             return;
 
         RecordCounter("ExternalItemAcquiredCount", count, source);

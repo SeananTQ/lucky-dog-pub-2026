@@ -478,7 +478,7 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     /// <summary>Development-tool headwear preview without changing player equipment.</summary>
     public void SetPreviewHeadwear(Item item)
     {
-        _previewHeadwear = item;
+        _previewHeadwear = ItemAvailability.CanUse(item) ? item : null;
         if (IsNodeReady())
             ReapplyCurrentReaction();
     }
@@ -487,7 +487,7 @@ public partial class DogVisual : Node2D, IInteractionHintTarget
     public void SetPreviewPawAccessory(Item item)
     {
         _hasPreviewPawAccessory = true;
-        _previewPawAccessory = item;
+        _previewPawAccessory = ItemAvailability.CanUse(item) ? item : null;
         if (IsNodeReady()) RefreshEquippedPawAccessory();
     }
 

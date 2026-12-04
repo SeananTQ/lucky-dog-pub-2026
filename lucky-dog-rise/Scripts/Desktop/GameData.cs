@@ -499,6 +499,8 @@ public partial class GameData : Node
     public void AddItem(int itemId, int count = 1, bool markNew = true, PlayerProgressSource source = PlayerProgressSource.Gameplay)
     {
         var item = LubanData.Tables.TbItem.GetOrDefault(itemId);
+        if (!ItemAvailability.CanAcquire(item))
+            return;
         // Debug 发放只用于调整/录制，不应改变玩家当前的真实穿搭。
         var autoEquipNewOutfit = source != PlayerProgressSource.Debug
             && item is not { ItemType: EItemType.Refreshment }
@@ -2135,7 +2137,7 @@ public partial class GameData : Node
             if (desiredCount > 0)
             {
                 ownedCounts[item.Id] = desiredCount;
-                if (desiredCount > previousCount && !item.IsHiddenInBag)
+                if (desiredCount > previousCount && ItemAvailability.IsVisibleInBag(item))
                 {
                     // Keep unread markers from the save, but duplicate copies are not new outfits.
                     if (previousCount == 0)
@@ -2548,7 +2550,7 @@ public partial class GameData : Node
 
     private void QueueRecoveredItem(int itemId, int count, string reason)
     {
-        if (itemId <= 0 || count <= 0 || LubanData.Tables.TbItem.GetOrDefault(itemId) == null)
+        if (itemId <= 0 || count <= 0 || !ItemAvailability.IsVisibleInBag(LubanData.Tables.TbItem.GetOrDefault(itemId)))
             return;
 
         _recoveredItemCounts[itemId] = checked(
@@ -2648,6 +2650,13 @@ public partial class GameData : Node
         }
 #endif
         if (linkTreeId <= 0 || steamClaimBundleItemDefId <= 0 || steamReceiptItemDefId <= 0)
+            return false;
+        var entry = LubanData.Tables.TbLinkTree.GetOrDefault(linkTreeId);
+        if (entry is not { IsEnabled: true }
+            || entry.SteamClaimBundleItemDefId != steamClaimBundleItemDefId
+            || entry.SteamReceiptItemDefId != steamReceiptItemDefId
+            || (entry.HasFixedItemReward && entry.FixedRewardItemIds.Any(id =>
+                !ItemAvailability.CanAcquire(LubanData.Tables.TbItem.GetOrDefault(id)))))
             return false;
         if (IsBlindBoxPreparationBlockingInventoryWrites(ActiveBlindBoxRuntimeState.PendingPreparation)
             || GetGeneratorActivationState(ActiveBlindBoxRuntimeState).PendingActivation != null
@@ -3234,11 +3243,12 @@ public partial class GameData : Node
     private static SaveLoadResult LoadProfileWithDemoGraduationMigration()
     {
         var result = SaveManager.LoadOrCreateDetailed();
-        if (DemoGraduationRewards.MigrateLegacyOutfit(result.Profile))
+        if (result.Profile.DemoGraduationOutfitMigrated)
         {
             // Persist both the removal and replacements together before exposing the inventory.
             // SaveManager keeps the old primary as the normal backup and re-signs the new save.
             SaveManager.Save(result.Profile);
+            result.Profile.DemoGraduationOutfitMigrated = false;
             GD.Print("[DemoGraduation] Replaced the legacy combined outfit with the classic cap and champagne bottle.");
         }
         return result;
@@ -3486,6 +3496,8 @@ public partial class GameData : Node
             var recoveredCount = Math.Min(
                 _recoveredItemCounts[itemId],
                 Inventory.GetCount(itemId));
+            if (!ItemAvailability.IsVisibleInBag(LubanData.Tables.TbItem.GetOrDefault(itemId)))
+                recoveredCount = 0;
             if (recoveredCount == _recoveredItemCounts[itemId])
                 continue;
 

@@ -56,7 +56,9 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             if (_roomService == null)
             {
                 var tables = LubanData.Tables;
-                var skins = tables.TbDogSkin.DataList.Select(skin => skin.Id).ToHashSet();
+                // Shared skins stay usable if any non-disabled Item refers to them.
+                var skins = tables.TbDogSkin.DataList.Select(skin => skin.Id)
+                    .Where(ItemAvailability.CanDisplayDogSkin).ToHashSet();
                 var hats = tables.TbItem.DataList.Where(item => item.ItemType == DataTables.EItemType.Headwear)
                     .Where(item => Rooms.RoomBotAppearanceCatalog.IsValidAdornment(item.Id, DataTables.EItemType.Headwear))
                     .Select(item => item.Id).ToHashSet();
@@ -68,7 +70,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 // Ordinary creation is an owner-only room. Companion rooms
                 // supply their fixed cast through the explicit arrival request.
                 _roomService = new Rooms.SteamRoomService(new Rooms.SteamRoomTransport(_runtime),
-                    tables.TbDogSkin.DataList[0].Id, skins.Contains, hats.Contains, reactions.Contains,
+                    skins.Min(), skins.Contains, hats.Contains, reactions.Contains,
                     invitations: _roomInvitations,
                     reconnect: _roomReconnect, appId: AppId, diagnostics: DiagnosticLog.Record,
                     validPawAccessory: paws.Contains);
@@ -695,7 +697,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                               MissingInThisApp(itemDef.Id))
             .Select(itemDef => itemDef.Id)
             .Concat(LubanData.Tables.TbItem.DataList
-                .Where(item => item.SteamItemDefId > 0 && MissingInThisApp(item.SteamItemDefId))
+                .Where(item => ItemAvailability.RequiresSteamDefinition(item) && MissingInThisApp(item.SteamItemDefId))
                 .Select(item => item.SteamItemDefId))
             .Distinct()
             .OrderBy(id => id)

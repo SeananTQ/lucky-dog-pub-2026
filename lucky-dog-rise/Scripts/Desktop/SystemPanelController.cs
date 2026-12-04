@@ -2922,7 +2922,7 @@ public partial class SystemPanelController : CanvasLayer
 
         var items = tab.TabItemTypeList
             .SelectMany(type => _gameData.Inventory.GetOwnedOfType(type))
-            .Where(item => !item.IsHiddenInBag)
+            .Where(ItemAvailability.IsVisibleInBag)
             .OrderBy(item => LubanData.GetRaritySortOrder(item.ItemRarity))
             .ThenBy(item => (int)item.ItemType)
             .ThenByDescending(item => item.SortOrder)
@@ -3145,7 +3145,7 @@ public partial class SystemPanelController : CanvasLayer
             if (!equippedItemIdsByType.TryGetValue(type.ToString(), out var itemId))
                 continue;
             var item = LubanData.Tables.TbItem.GetOrDefault(itemId);
-            if (item == null || item.IsHiddenInBag)
+            if (!ItemAvailability.IsVisibleInBag(item))
                 continue;
 
             iconRow.AddChild(CreateOutfitPresetItemCell(item));
@@ -3271,9 +3271,9 @@ public partial class SystemPanelController : CanvasLayer
     public void ShowRecoveredItemsMockPreview(int requestedItemCount)
     {
         var itemCounts = LubanData.Tables.TbItem.DataList
-            .Where(item => !item.IsHiddenInBag
+            .Where(item => ItemAvailability.IsVisibleInBag(item)
                            && item.AcquisitionType != EAcquisitionType.Initial
-                           && item.AcquisitionType != EAcquisitionType.Retired
+                           && ItemAvailability.CanAcquire(item)
                            && !string.IsNullOrWhiteSpace(item.IconPath))
             .OrderBy(item => item.ItemType)
             .ThenBy(item => LubanData.GetRaritySortOrder(item.ItemRarity))

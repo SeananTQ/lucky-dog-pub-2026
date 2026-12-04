@@ -469,6 +469,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         EAcquisitionType.RefreshmentBlindBox => "消耗品盲盒",
         EAcquisitionType.EventReward => "活动 / LinkTree",
         EAcquisitionType.Retired => "已下架",
+        EAcquisitionType.Disabled => "已废弃",
         EAcquisitionType.DebugOnly => "仅调试",
         _ => type.ToString(),
     };

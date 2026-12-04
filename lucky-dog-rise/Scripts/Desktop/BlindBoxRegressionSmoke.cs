@@ -21,6 +21,7 @@ internal static class BlindBoxRegressionSmoke
         try
         {
             var service = new BlindBoxService(gameData);
+            ItemAvailabilityRegressionSmoke.Run();
             VerifyRetiredEyewearSaveCleanup();
             GD.Print("[BlindBoxRegressionSmoke] Passed retired eyewear save cleanup checks.");
             VerifySequenceProgressMigrationAndOrdering(service);

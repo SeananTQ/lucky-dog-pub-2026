@@ -118,6 +118,28 @@ function blindBox(overrides = {}) {
     };
 }
 
+for (const acquisition of [5, 7]) {
+    test(`stopped item ${acquisition} retains its definition but cannot be produced by a legacy bundle`, () => {
+        const stopped = gameItem({ AcquisitionType: acquisition });
+        const retained = buildArtifacts([], [], [stopped], [], [], [], [], idRanges());
+        assert.deepEqual(retained.errors, []);
+        assert.ok(retained.items.some(item => item.itemdefid === stopped.SteamItemDefId));
+        const referenced = buildArtifacts([receipt(), claimBundle()], [], [stopped], [], [], [], [], idRanges());
+        assert.ok(referenced.errors.some(error => error.includes("配方仍产出已下架或已废弃") && error.includes("101002")));
+        const cleared = buildArtifacts([receipt(), claimBundle({ Bundle: "401001x1" })], [], [stopped], [], [], [], [], idRanges());
+        assert.deepEqual(cleared.errors, []);
+    });
+    test(`enabled LinkTree cannot award stopped item ${acquisition}`, () => {
+        const result = buildArtifacts([receipt(), claimBundle()], [linkTree()],
+            [gameItem({ AcquisitionType: acquisition })], [], [], [], [], idRanges());
+        assert.ok(result.errors.some(error => error.includes("奖励 Item 1002 已下架或已废弃")));
+        const tombstone = buildArtifacts([], [linkTree({ IsEnabled: false, BuildChannelMask: 0,
+            RewardType: 0, RewardItemId: 0, SteamReceiptItemDefId: 0, SteamClaimBundleItemDefId: 0 })],
+            [gameItem({ AcquisitionType: acquisition })], [], [], [], [], idRanges());
+        assert.deepEqual(tombstone.errors, []);
+    });
+}
+
 test("validates BlindBox channel masks including local Demo and fallback references", () => {
     const build = (boxes, schedules = []) => buildArtifacts([], [], [], boxes, schedules);
     for (const mask of [undefined, -1, 1, 32, 2 ** 32, 0]) {

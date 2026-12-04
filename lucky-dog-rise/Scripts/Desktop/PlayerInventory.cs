@@ -39,7 +39,7 @@ public class PlayerInventory
     public bool IsEquipped(int itemId)
     {
         var item = FindItem(itemId);
-        return item != null
+        return ItemAvailability.CanUse(item)
             && IsEquipmentType(item.ItemType)
             && _equipped.TryGetValue(item.ItemType, out var equippedId)
             && equippedId == itemId;
@@ -55,14 +55,17 @@ public class PlayerInventory
             return _debugPreviewEquipped.TryGetValue(type, out var previewId) ? FindItem(previewId) : null;
 #endif
         if (_equipped.TryGetValue(type, out var id))
-            return FindItem(id);
+        {
+            var item = FindItem(id);
+            return ItemAvailability.CanUse(item) ? item : null;
+        }
         return null;
     }
 
     public void Equip(int itemId, bool acknowledgeNew = true)
     {
         var item = FindItem(itemId);
-        if (item == null || !Owns(itemId) || !IsEquipmentType(item.ItemType)) return;
+        if (!ItemAvailability.CanUse(item) || !Owns(itemId) || !IsEquipmentType(item!.ItemType)) return;
 #if DEBUG
         ClearDebugPreviewForType(item.ItemType);
 #endif
@@ -80,7 +83,7 @@ public class PlayerInventory
     public void ToggleEquip(int itemId)
     {
         var item = FindItem(itemId);
-        if (item == null || !Owns(itemId) || !IsEquipmentType(item.ItemType)) return;
+        if (!ItemAvailability.CanUse(item) || !Owns(itemId) || !IsEquipmentType(item!.ItemType)) return;
 #if DEBUG
         ClearDebugPreviewForType(item.ItemType);
 #endif
@@ -110,7 +113,7 @@ public class PlayerInventory
     public IEnumerable<Item> GetOwnedOfType(EItemType type)
     {
         return LubanData.Tables.TbItem.DataList
-            .Where(item => Owns(item.Id) && item.ItemType == type)
+            .Where(item => Owns(item.Id) && item.ItemType == type && ItemAvailability.CanUse(item))
             .OrderByDescending(item => IsNew(item.Id))
             .ThenByDescending(item => item.SortOrder)
             .ThenBy(item => item.Id);
@@ -172,7 +175,7 @@ public class PlayerInventory
     public Dictionary<string, int> GetEquippedIdsByTypeName()
     {
         return _equipped
-            .Where(pair => IsEquipmentType(pair.Key))
+            .Where(pair => IsEquipmentType(pair.Key) && ItemAvailability.CanUse(FindItem(pair.Value)))
             .OrderBy(pair => pair.Key.ToString())
             .ToDictionary(pair => pair.Key.ToString(), pair => pair.Value);
     }
@@ -180,7 +183,7 @@ public class PlayerInventory
     public Dictionary<string, int> GetOutfitPresetEquippedIdsByTypeName()
     {
         return _equipped
-            .Where(pair => IsOutfitPresetType(pair.Key))
+            .Where(pair => IsOutfitPresetType(pair.Key) && ItemAvailability.CanUse(FindItem(pair.Value)))
             .OrderBy(pair => pair.Key.ToString())
             .ToDictionary(pair => pair.Key.ToString(), pair => pair.Value);
     }
@@ -196,6 +199,9 @@ public class PlayerInventory
                 continue;
 
             var item = FindItem(itemId);
+            // Old presets may contain a disabled item. Apply their other slots normally.
+            if (item?.AcquisitionType == EAcquisitionType.Disabled)
+                continue;
             if (item == null || item.ItemType != type)
             {
                 message = $"预设中的道具 {itemId} 与槽位 {typeName} 不匹配。";
@@ -265,7 +271,7 @@ public class PlayerInventory
                 continue;
 
             var item = FindItem(itemId.Value);
-            if (item != null && item.ItemType == type)
+            if (ItemAvailability.CanUse(item) && item!.ItemType == type)
                 _debugPreviewEquipped[type] = item.Id;
         }
 
@@ -283,10 +289,11 @@ public class PlayerInventory
     public void ResetToDebugAllItems(bool emitChanged = true)
     {
         _ownedItemCounts.Clear();
+        _equipped.Clear();
         _newItemIds.Clear();
         _debugPreviewEquipped.Clear();
         _debugPreviewActiveTypes.Clear();
-        foreach (var item in LubanData.Tables.TbItem.DataList)
+        foreach (var item in LubanData.Tables.TbItem.DataList.Where(ItemAvailability.CanUse))
             _ownedItemCounts[item.Id] = 1; // 临时：拥有全部道具用于测试
 
         ApplyDefaultEquipment();
@@ -328,7 +335,7 @@ public class PlayerInventory
                 continue;
 
             var item = FindItem(itemId);
-            if (item == null || item.ItemType != type || !Owns(itemId))
+            if (!ItemAvailability.CanUse(item) || item!.ItemType != type || !Owns(itemId))
                 continue;
 
             _equipped[type] = itemId;
@@ -336,7 +343,7 @@ public class PlayerInventory
 
         if (newItemIds != null)
         {
-            foreach (var id in newItemIds.Where(id => validIds.Contains(id) && Owns(id)).Distinct())
+            foreach (var id in newItemIds.Where(id => Owns(id) && ItemAvailability.IsVisibleInBag(FindItem(id))).Distinct())
                 _newItemIds.Add(id);
         }
 
@@ -369,7 +376,7 @@ public class PlayerInventory
             return;
 
         var wasOwned = Owns(itemId);
-        var newlyAcquired = markNew && !wasOwned;
+        var newlyAcquired = markNew && !wasOwned && ItemAvailability.IsVisibleInBag(item);
         _ownedItemCounts[itemId] = GetCount(itemId) + count;
         if (newlyAcquired)
             _newItemIds.Add(itemId);
@@ -480,7 +487,7 @@ public class PlayerInventory
             if (slot.DefaultItemId > 0)
             {
                 var configuredDefault = FindItem(slot.DefaultItemId);
-                if (configuredDefault == null)
+                if (!ItemAvailability.CanUse(configuredDefault))
                 {
                     GD.PushWarning(
                         $"[Inventory] Configured default item does not exist: {type} -> {slot.DefaultItemId}; " +
@@ -527,7 +534,7 @@ public class PlayerInventory
 
     private bool EquipNewlyAcquiredItem(Item item)
     {
-        if (!IsEquipmentType(item.ItemType))
+        if (!ItemAvailability.CanUse(item) || !IsEquipmentType(item.ItemType))
             return false;
 
         if (_equipped.TryGetValue(item.ItemType, out var equippedItemId) && equippedItemId == item.Id)

@@ -42,6 +42,7 @@
 - Playtest 与 Release 是两个独立 AppID，需要分别选择对应文件上传。生成了 Release 文件不表示已发布到正式游戏。
 - `Demo` 使用本地奖励；`PlaytestRecording`（渠道位 `16`）的盲盒也仅在本地运行。录屏盲盒必须为 `IsPlatformInventoryRequired=false`，录屏 Schedule 的 Steam Generator 与完成回执 ID 必须为 `0`；不单独生成 Demo 或录屏的 Steam schema。
 - 工具代码更新后，若网页仍报旧错误，先点击“关闭工具”，再双击启动器重新打开；仅刷新网页可能仍连接着旧服务进程。
+- 已下架（Retired）保留老玩家使用，已废弃（Disabled）停止客户端使用；两者都需清理服务器产出配方，不能只停止导出。旧领奖礼包先保留只发回执的配置并上传覆盖，详见 [停止产出与保留历史定义](../../docs/game-design/SteamItemDef表说明.md#停止产出与保留历史定义)。
 
 ## 常见问题
 
@@ -170,7 +171,7 @@ node lucky-steamworks/steam-item-def/build-steam-item-defs.js --help
 
 转换器支持 `SteamItemDef.Exchange` 和 `SteamItemDef.Tags`，分别输出 `exchange` 和 `tags`；旧导出尚无这两列时视为空。对应 Excel 新列及实验行已合入正式表；2026-12-03 第一阶段 9 项真实兑换检查通过。第二阶段给 `411005` 追加标签后的上传提示为 `Modified 1/234 item definitions. Flushed Econ caches: yes.`；原始旧实例与新增实例对照均兑换成功，本地上传基线已同步。正式玩家回收功能尚未接入。
 
-回收标签由转换器按现有字段自动推导，不再逐物品手填。`ItemType` 必须存在于 `EquipmentSlotConfig` 且不是 Refreshment，`AcquisitionType` 为装扮盲盒或活动奖励，品质为普通、优秀、稀有、史诗或传说，才生成对应的 `recycle:<品质>`。初始、已下架、仅调试、饮品、神话及特殊1/特殊2不生成回收标签；爪部装扮同样按这些规则处理。
+回收标签由转换器按现有字段自动推导，不再逐物品手填。`ItemType` 必须存在于 `EquipmentSlotConfig` 且不是 Refreshment，`AcquisitionType` 为装扮盲盒或活动奖励，品质为普通、优秀、稀有、史诗或传说，才生成对应的 `recycle:<品质>`。初始、已下架、已废弃、仅调试、饮品、神话及特殊1/特殊2不生成回收标签；爪部装扮同样按这些规则处理。
 
 `Item.SteamTags` 留空不影响自动标签。修改类型、投放类型或品质后，重新导出 Luban 并运行转换器即可同步标签；不另设回收品质列。`SteamItemDef.Tags` 仍用于独立定义，实验材料的 `recycle_test:` 保持显式填写。2026-12-03 已清理正式 Item 表原有的 106 条手填回收标签并更新字段说明；清理前后 Playtest 234 条和 Release 187 条 schema 均逐字节一致，不需要为这次维护方式调整再次上传。
 
