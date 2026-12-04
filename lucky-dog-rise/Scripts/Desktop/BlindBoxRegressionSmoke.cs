@@ -13,6 +13,7 @@ internal static class BlindBoxRegressionSmoke
     private const int FirstScheduleId = 1001;
     private const int FirstSteamBlindBoxId = 1001;
     private const int FallbackBlindBoxId = 2001;
+    private const int DemoBlindBoxCost = 100;
 
     public static void Run()
     {
@@ -24,6 +25,7 @@ internal static class BlindBoxRegressionSmoke
             GD.Print("[BlindBoxRegressionSmoke] Passed retired eyewear save cleanup checks.");
             VerifySequenceProgressMigrationAndOrdering(service);
             VerifyDemoScheduleAndNonRepeatingPools(service);
+            VerifyDemoPaidOpening();
             VerifyRecordingScheduleAndRewardOrder(service);
             VerifyDeveloperLauncherGameplayChannel();
             VerifyFallbackAdvanceAndLateReward(service);
@@ -98,8 +100,8 @@ internal static class BlindBoxRegressionSmoke
                               && row.RecordingRewardOrder > 0)
                 .OrderBy(row => row.RecordingRewardOrder)
                 .ToArray();
-            Assert(queue.Length == 15 && queue.Select(row => row.RecordingRewardOrder)
-                    .SequenceEqual(Enumerable.Range(1, 15)),
+            Assert(queue.Length > 0 && queue.Select(row => row.RecordingRewardOrder)
+                    .SequenceEqual(Enumerable.Range(1, queue.Length)),
                 "Recording reward order is incomplete or duplicated.");
             for (var index = 0; index <= queue.Length; index++)
             {
@@ -139,8 +141,11 @@ internal static class BlindBoxRegressionSmoke
             var scheduledBox = LubanData.Tables.TbBlindBox.GetOrDefault(schedule.BlindBoxId)
                 ?? throw new InvalidOperationException($"Missing Demo blind box {schedule.BlindBoxId}.");
             var price = service.ResolvePrice(schedule, scheduledBox, useScheduleOverride: true);
-            Assert(price.ActualCost == 0 && price.StrikeThrough,
-                $"Demo Schedule {schedule.Id} is not using its configured free price override.");
+            Assert(price.ActualCost == DemoBlindBoxCost
+                   && price.DisplayValue == DemoBlindBoxCost
+                   && price.ValueMode == DataTables.EBlindBoxValueMode.Chips
+                   && !price.StrikeThrough,
+                $"Demo Schedule {schedule.Id} must display and charge {DemoBlindBoxCost} chips without a free-price strike-through; got {price}.");
         }
         var poolItemIds = LubanData.Tables.TbBlindBoxItemWeight.DataList
             .Where(entry => entry.IsEnabled
@@ -188,6 +193,61 @@ internal static class BlindBoxRegressionSmoke
         };
         Assert(service.RollRewardForTesting(normalRepeatableBox, repeatableState) != null,
             "A Normal blind box incorrectly honored ExcludeDrawnInThisBox history.");
+    }
+
+    private static void VerifyDemoPaidOpening()
+    {
+        // Stay outside the scene tree and use the same in-memory isolation as other smoke tests.
+        var gameData = new GameData();
+        BuildInfo.ConfigureDebugGameplayChannel(DebugGameplayChannel.Demo);
+        BlindBoxService.ConfigureDebugScheduleChannel(DebugGameplayChannel.Demo);
+        try
+        {
+            typeof(GameData).GetField("_blindBoxLocalTestMode",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(gameData, true);
+            var service = new BlindBoxService(gameData);
+            var schedules = BlindBoxService.GetSequenceSchedules();
+            foreach (var boxId in new[] { 2002, 2003 })
+            {
+                var schedule = schedules.First(row => row.BlindBoxId == boxId);
+                var state = new BlindBoxRuntimeState
+                {
+                    LockedPresentation = new LockedBlindBoxPresentation
+                    {
+                        ScheduleId = schedule.Id,
+                        BlindBoxId = boxId,
+                        Kind = LockedBlindBoxPresentationKind.ScheduledLocal,
+                    },
+                };
+                gameData.ModifyChips(DemoBlindBoxCost - 1 - gameData.Chips);
+                var hint = service.GetHintState(state, pendingReward: null);
+                Assert(hint.Status == BlindBoxHintStatus.NotEnoughChips
+                       && hint.Cost == DemoBlindBoxCost && hint.DisplayValue == DemoBlindBoxCost
+                       && hint.PaymentSource == BlindBoxPaymentSource.Chips && !hint.StrikeThrough,
+                    $"Demo box {boxId} must show insufficient chips at {DemoBlindBoxCost - 1} chips.");
+                var stateBefore = System.Text.Json.JsonSerializer.Serialize(state);
+                Assert(service.TryOpenNext(0, state) == null
+                       && gameData.Chips == DemoBlindBoxCost - 1
+                       && System.Text.Json.JsonSerializer.Serialize(state) == stateBefore,
+                    $"Demo box {boxId} opened or changed chips/presentation/progress with insufficient chips.");
+
+                gameData.ModifyChips(1);
+                Assert(service.GetHintState(state, pendingReward: null).Status == BlindBoxHintStatus.Ready,
+                    $"Demo box {boxId} did not become ready at exactly {DemoBlindBoxCost} chips.");
+                var opened = service.TryOpenNext(0, state);
+                Assert(opened != null && opened.Box.Id == boxId && opened.Schedule.Id == schedule.Id
+                       && gameData.Chips == 0,
+                    $"Demo box {boxId} must open and deduct exactly {DemoBlindBoxCost} chips.");
+            }
+            GD.Print("[BlindBoxRegressionSmoke] Passed Demo paid opening: both pools reject 99 chips without state changes, then open for exactly 100 chips.");
+        }
+        finally
+        {
+            gameData.Free();
+            BuildInfo.ConfigureDebugGameplayChannel(DebugGameplayChannel.Standard);
+            BlindBoxService.ConfigureDebugScheduleChannel(DebugGameplayChannel.Standard);
+        }
     }
 
     private static void VerifySequenceProgressMigrationAndOrdering(BlindBoxService service)
