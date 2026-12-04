@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-11-29
+last_edit: 2026-12-04
 status: draft
 ---
 
@@ -17,7 +17,7 @@ status: draft
 | ItemRarity | ERarity | 品质 |
 | SortOrder | int | 同品质、同类型内的背包排序权重，数字越大越靠前 |
 | IsHiddenInBag | bool | 是否在背包中隐藏 |
-| AcquisitionType | EAcquisitionType | 物品的主要获取来源；Initial 表示永久基础物品 |
+| AcquisitionType | EAcquisitionType | 物品的主要获取来源及停产状态；Initial 为永久基础物品，Retired 停产保留使用，Disabled 停产并停止使用 |
 | VisualZOffset | int | 物品相对于所属装备位默认层级的本地 Z 偏移；0 保持默认，正数向前，负数向后 |
 | StandardBoxWeight | int | 标准装扮盲盒中的品质内权重 |
 | NewbieBoxWeight | int | 新手装扮盲盒中的品质内权重 |
@@ -28,21 +28,29 @@ status: draft
 | AssetPathList | list\<string\> | 资源路径列表，狗皮肤和卡面填文件夹路径，其余填文件路径 |
 | IconPath | string | 背包内显示的图标路径 |
 | SteamItemDefId | int | 对应的 Steam ItemDef ID；未接入 Steam 时填 0 |
+| SteamGameOnly | bool | 是否仅在游戏中使用、不在 Steam 背包中展示；与游戏背包显示和停产状态分开配置 |
+| SteamHidden | bool | 是否隐藏 Steam 定义；不代替客户端废弃状态，也不是销毁已有库存 |
 | SteamTags | string | 额外 Steam Item Tags；品质标签由转换器根据 ItemRarity 自动生成 |
 
 ## 重要详解
 
 ### AcquisitionType
 
-`AcquisitionType` 表达物品的主要获取来源。新建或重置本地存档时，玩家默认拥有 `Initial` 物品。初始物品是必选装备槽的永久基础资产，不进入盲盒奖池，未来也不得被回收或熔炼。
+`AcquisitionType` 表达物品的主要获取来源及停产状态。新建或重置本地存档时，玩家默认拥有 `Initial` 物品。初始物品是必选装备槽的永久基础资产，不进入盲盒奖池，未来也不得被回收或熔炼。
 
-`Retired` 表示已经下架的历史物品。玩家已有数量和 Steam 库存实例继续保留，但新客户端不得再通过盲盒、LinkTree、普通发奖或调试候选池主动发放，也不得自动穿戴或产生新的获得类成就和玩家统计。历史统计不追溯扣除。
+`Retired=5`（已下架）用于停止产出、保留收藏和使用的物品。玩家已有数量和 Steam 库存实例继续保留，仍可穿戴、保存及应用预设，联机时其他玩家仍可看见；对应资源必须保留。盲盒、LinkTree、普通发奖和调试发奖不再投放，不再产生新的获得类成就或统计，历史统计不追溯扣除。需要在背包中继续使用时保持 `IsHiddenInBag=FALSE`。
 
-`IsHiddenInBag` 只控制背包显示，不能替代 `Retired` 的业务语义。仍在运营但暂时隐藏的物品可以使用 `IsHiddenInBag`；需要永久停止新增获取时必须使用 `AcquisitionType=Retired` 并同步移出 Steam 发奖定义。
+`Disabled=7`（已废弃）用于内部测试或已被替代的旧道具。保留 Item 行、Item ID、Steam ItemDef ID 和历史库存数量，不再显示在游戏背包，也不允许穿戴、自动装备、随机穿戴及再次发奖；存档和本地／云端预设会清理其装备引用，其他有效装扮保留。不会因此消费或删除 Steam 库存实例，也不增加新的获得类统计。
+
+Excel 的下拉选项使用「已下架」「已废弃」，Luban 导出为对应枚举值；不要将英文枚举名直接填进只接受中文选项的单元格。已发布物品通过状态字段停产，保留行和编号；`##` 墓碑不再导出 Item 行，不能当作这两种状态的等价替代。
+
+`IsHiddenInBag` 只控制游戏背包显示，`SteamGameOnly` 和 `SteamHidden` 分别控制 Steam 背包展示和定义隐藏，均不能代替停产状态。标为已废弃不会自动修改这两个 Steam 字段。本轮保留原值；后续若需改变 Steam 侧展示，应单独评估。客户端处理详见 [物品默认穿戴规则](../game-design/物品默认穿戴规则.md#已下架与已废弃)。
+
+两种状态都需要清理盲盒、LinkTree 及 Steam 配方中的新增产出引用，再生成并上传对应渠道 schema。只改 Item、隐藏入口或停止导出旧定义，都不会自动覆盖服务器旧配方；操作顺序见 [下架或废弃的配表操作](../game-design/SteamItemDef表说明.md#下架或废弃的配表操作)。
 
 相同道具允许重复获得并累计数量。Steam Generator 不会根据玩家已有库存动态排除候选物品。
 
-Dev 调试工具同样遵守下架边界：全物品随机穿戴、已拥有物品随机穿戴和轮换获得道具都排除 `Retired`。轮换获得道具仍按 `EItemType` 枚举轮换，并允许获得 Dog。该入口继续只选择 `IsHiddenInBag=FALSE` 的普通可见物品；这是调试候选的可见性限制，不承担下架语义。
+Dev 全物品背包和随机穿戴排除 `Disabled`，允许使用 `Retired` 验证老玩家外观；已拥有物品随机穿戴仍需满足拥有条件。轮换获得道具属于新增发奖，排除 `Retired` 和 `Disabled`，按 `EItemType` 枚举轮换，并允许获得 Dog；该入口只选择 `IsHiddenInBag=FALSE` 的普通可见物品。
 
 ### VisualZOffset
 

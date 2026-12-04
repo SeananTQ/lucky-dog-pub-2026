@@ -183,7 +183,8 @@ lucky-dog-rise/
 - `NewItemIds` 会写入存档。点击带 New 标记的已装备道具时，只清除 New，不立刻卸下装备。
 - 装备位规则来自 `EquipmentSlotConfig`。`CanUnequip=False` 的槽位需要默认装备玩家已拥有道具；`CanUnequip=True` 的槽位允许空闲。
 - `EquipmentSlotConfig` 中存在对应 `ItemType` 才表示该类型是装扮/可装备物品；`EItemType` 也可以包含活动令牌等普通库存类型。普通库存类型不得自动装备、写入装备存档或参与随机穿戴，也不要求在 PSD 导出的坐标 JSON 中存在记录。历史盲盒券 ItemDef 由当前客户端忽略。
-- 新建/重置本地存档时，默认只拥有 `Item.AcquisitionType == Initial` 的道具。`调试全道具` 模式仍然拥有全部道具，不写入真实存档。
+- 新建/重置本地存档时，默认只拥有 `Item.AcquisitionType == Initial` 的道具。`调试全道具` 模式提供未废弃的道具，不写入真实存档。
+- 物品停产状态必须区分：`Retired`（已下架）停止新增获取，保留老玩家穿戴、预设和联机展示；`Disabled`（已废弃）同时停止客户端显示和使用，清理装备及预设引用，保留 ID 和历史库存映射。共用 `ItemAvailability` 判断，不用隐藏字段代替业务状态；Steam 停产需另外清理并上传服务器配方。规则与步骤见 [物品默认穿戴规则](docs/game-design/物品默认穿戴规则.md#已下架与已废弃)和 [配表操作](docs/game-design/SteamItemDef表说明.md#下架或废弃的配表操作)。
 - 获得道具时，如果该道具所属槽位当前为空，会自动装备本次获得的道具；不会顺手补齐其它可空闲槽位。
 - 相同道具可以重复获得并累计数量。`AcquisitionType=Initial` 的道具是永久基础物品，不进入盲盒奖池；未来的回收系统也不得消耗这类物品。
 - 本地存档由 `SaveManager` 写入 `user://accounts/<Provider>/<AccountId>/saves/profile_0.json`，同时维护 `profile_0.backup.json` 和损坏档 `profile_0.corrupt.json`。Steam 正式运行时 `<Provider>/<AccountId>` 为 `steam/<SteamID64>`。

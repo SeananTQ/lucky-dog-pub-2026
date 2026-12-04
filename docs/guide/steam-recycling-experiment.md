@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-12-03
+last_edit: 2026-12-04
 status: draft
 ---
 
@@ -121,6 +121,8 @@ status: draft
 ## 标签自动化收尾
 
 2026-12-03 已将普通物品回收标签从手填改为转换器生成。资格沿用实验配表规则：存在装备位、不是饮品、投放类型为装扮盲盒或活动奖励、品质为普通至传说。初始、已下架、仅调试、神话与特殊品质排除；爪部装扮按相同规则处理。此次没有修改回收奖池、配方或开放玩家入口。
+
+2026-12-04 新增的 `Disabled=7`（已废弃）同样不生成回收标签；`Retired=5`（已下架）继续保留穿戴，但不因此获得回收资格。该规则只说明当前标签生成范围，不表示正式回收功能已经开放；两种状态的客户端行为见 [物品默认穿戴规则](../game-design/物品默认穿戴规则.md#已下架与已废弃)。
 
 使用 Excel MCP 在无框副本清理 Item 的 106 个 `recycle:` 值并更新 AB3，核对其它单元格值、格式、行列尺寸与合并区域均未变化，再备份合入正式 `luban-excels/xlsx/Items.xlsx`。工作目录为 `G:\Workspace\LuckyDogRise_DigitalDrops\luban-workspace\20261203-recycle-tags-auto`，正式表备份位于 `luban-excels/bak/auto/20261203-recycle-tags-auto/Items-before.xlsx`。Luban 正式导出后同步两份 `tbitem.json` 与仅字段备注变化的 `Item.cs`，没有手改生成类型。
 
