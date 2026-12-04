@@ -2172,15 +2172,15 @@
   {
     "Id": 2034,
     "Name": "Autumn 2026 Graduation Cap",
-    "Alias": "2026秋季 学士帽",
+    "Alias": "（已下架）2026秋季 学士帽",
     "ItemType": 2,
     "BuildChannelMask": 14,
     "HiddenRegionFlag": 0,
     "SafeResourceId": 0,
     "ItemRarity": 21,
     "SortOrder": 100,
-    "IsHiddenInBag": false,
-    "AcquisitionType": 4,
+    "IsHiddenInBag": true,
+    "AcquisitionType": 5,
     "VisualZOffset": 0,
     "AssetPathList": [
       "v2\\Headwear\\GraduationCap_Autumn2026.png"

@@ -531,7 +531,7 @@
     "Id": 100102031,
     "BlindBoxId": 1001,
     "ItemId": 2031,
-    "Weight": 300,
+    "Weight": 99,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -1475,7 +1475,7 @@
     "Id": 100202031,
     "BlindBoxId": 1002,
     "ItemId": 2031,
-    "Weight": 100,
+    "Weight": 99,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
@@ -2235,7 +2235,7 @@
     "Id": 100102044,
     "BlindBoxId": 1001,
     "ItemId": 2044,
-    "Weight": 259,
+    "Weight": 99,
     "IsEnabled": true,
     "RecordingRewardOrder": 0
   },
