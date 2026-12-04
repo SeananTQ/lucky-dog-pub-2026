@@ -48,7 +48,11 @@ flowchart LR
 
 ## 停止产出与保留历史定义
 
-`Item.AcquisitionType=Retired(5)` 表示已下架、老玩家仍可使用；`Disabled(7)` 表示已废弃、客户端不再显示或使用。两者均停止新增产出，保留 Item 行、Steam ItemDef ID 和历史库存映射，不复用编号，也不通过删除定义来代替停产。客户端规则见 [物品默认穿戴规则](物品默认穿戴规则.md#已下架与已废弃)；本轮新增枚举与物品状态已审阅、合入正式 Excel 并完成 Luban 导出，Steam 后台配方仍需另行上传覆盖。
+`Item.AcquisitionType=Retired(5)` 表示已下架、老玩家仍可使用；`Disabled(7)` 表示已废弃、客户端不再显示或使用。两者均停止新增产出，保留 Item 行、Steam ItemDef ID 和历史库存映射，不复用编号，也不通过删除定义来代替停产。客户端规则见 [物品默认穿戴规则](物品默认穿戴规则.md#已下架与已废弃)；本轮新增枚举与物品状态已审阅、合入正式 Excel 并完成 Luban 导出。
+
+2026-12-04 主人已上传 Playtest schema，后台返回 `Modified 32/246 item definitions. Flushed Econ caches: yes.`，与上传前预测一致。真实 Steam 只读核对确认：218 条客户端必需定义齐全、新增 12 款帽子定义可读取、6 个旧礼包仅含回执、2 个 LinkTree 礼包已改为新帽子，当前账号库存读取成功。此次只读检查未执行发奖、掉落或消耗；客户端接口未返回的 PlaytimeGenerator 定义及随机 Generator 权重配方不属于该检查的已验证范围。
+
+同日，主人分别通过编辑器和 Steam 客户端启动游戏进行实际检查，均未发现问题，本轮 Playtest 物品废弃与配置调整验收通过。Release 尚未上传本轮配置，后续另行处理。
 
 先移除盲盒、LinkTree 及所有仍导出的 Bundle/Generator 中的奖励引用，再生成并上传覆盖服务器配方。旧 LinkTree 可以禁用并清空奖励、回执和礼包引用，保留墓碑备注；对应历史领奖 Bundle 先保持启用且只包含永久回执，确认已上传停奖配置后再考虑停止导出。停止导出本身不会覆盖服务器旧配方。
 
