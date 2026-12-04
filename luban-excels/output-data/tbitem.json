@@ -4869,15 +4869,15 @@
   {
     "Id": 51001,
     "Name": "Cream Shiba Inu",
-    "Alias": "胖白柴",
+    "Alias": "（已下架）胖白柴",
     "ItemType": 1,
     "BuildChannelMask": 10,
     "HiddenRegionFlag": 0,
     "SafeResourceId": 0,
     "ItemRarity": 21,
     "SortOrder": 200,
-    "IsHiddenInBag": false,
-    "AcquisitionType": 4,
+    "IsHiddenInBag": true,
+    "AcquisitionType": 5,
     "VisualZOffset": 0,
     "AssetPathList": [
       "v3\\Shiba\\Cream\\"
@@ -4900,15 +4900,15 @@
   {
     "Id": 52001,
     "Name": "Angel Halo",
-    "Alias": "天使光环",
+    "Alias": "（已下架）天使光环",
     "ItemType": 2,
     "BuildChannelMask": 10,
     "HiddenRegionFlag": 0,
     "SafeResourceId": 0,
     "ItemRarity": 21,
     "SortOrder": 100,
-    "IsHiddenInBag": false,
-    "AcquisitionType": 4,
+    "IsHiddenInBag": true,
+    "AcquisitionType": 5,
     "VisualZOffset": 0,
     "AssetPathList": [
       "v2\\Headwear\\Hole.png"
@@ -4931,15 +4931,15 @@
   {
     "Id": 92005,
     "Name": "Hole",
-    "Alias": "测试活动功能帽",
+    "Alias": "（已下架）测试活动功能帽",
     "ItemType": 2,
     "BuildChannelMask": 10,
     "HiddenRegionFlag": 0,
     "SafeResourceId": 0,
     "ItemRarity": 21,
     "SortOrder": 100,
-    "IsHiddenInBag": false,
-    "AcquisitionType": 4,
+    "IsHiddenInBag": true,
+    "AcquisitionType": 5,
     "VisualZOffset": 0,
     "AssetPathList": [
       "v2\\Headwear\\Hole.png"
@@ -4962,15 +4962,15 @@
   {
     "Id": 91012,
     "Name": "Unshaven Sesame",
-    "Alias": "绅士赤柴",
+    "Alias": "（已下架）绅士赤柴",
     "ItemType": 1,
     "BuildChannelMask": 10,
     "HiddenRegionFlag": 0,
     "SafeResourceId": 0,
     "ItemRarity": 21,
     "SortOrder": 100,
-    "IsHiddenInBag": false,
-    "AcquisitionType": 4,
+    "IsHiddenInBag": true,
+    "AcquisitionType": 5,
     "VisualZOffset": 0,
     "AssetPathList": [
       "v3\\Shiba\\Red\\"
