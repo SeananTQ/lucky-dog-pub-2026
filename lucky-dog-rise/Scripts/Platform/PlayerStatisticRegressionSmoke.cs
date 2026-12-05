@@ -10,12 +10,58 @@ internal static class PlayerStatisticRegressionSmoke
 {
     public static void Run()
     {
+        VerifyAnalyticsChannels();
+        VerifyAnalyticsCohortReset();
         VerifyRetentionThresholds();
         VerifyBlindBoxSuccessRules();
         VerifyPlatformMergeRules();
         VerifyInitialRewardSequenceProgressDefinition();
         VerifyChipLedgerRules();
         GD.Print("[PlayerStatisticRegressionSmoke] Passed retention, blind-box, sequence-progress, Steam merge, and chip-ledger checks.");
+    }
+
+    private static void VerifyAnalyticsChannels()
+    {
+        Assert(PlayerProgress.SupportsPlayerAnalytics(BuildChannel.Release), "Release analytics are disabled.");
+        Assert(PlayerProgress.SupportsPlayerAnalytics(BuildChannel.Playtest), "Playtest analytics were disabled.");
+        foreach (var channel in new[] { BuildChannel.Dev, BuildChannel.Demo, BuildChannel.PlaytestRecording })
+            Assert(!PlayerProgress.SupportsPlayerAnalytics(channel), $"{channel} would contaminate player analytics.");
+    }
+
+    private static void VerifyAnalyticsCohortReset()
+    {
+        var profile = new PlayerProgressProfile();
+        foreach (var key in new[] { "PlaytestCohortMember", "ReturnedAfter24Hours", "ReturnedAfter72Hours",
+                     "ReturnedAfter168Hours", "NewcomerBox1SteamRewardClaimed", "NewcomerBox4SteamRewardClaimed",
+                     "FirstLoopBoxSteamRewardClaimed", "AnyLinkTreeRewardClaimed" })
+        {
+            profile.Statistics[key] = 1;
+            profile.PlatformStatisticBaselines[key] = 1;
+        }
+        var preservedKeys = new[] { PlayerProgress.ChipLedgerCreditsStatisticKey,
+            PlayerProgress.ChipLedgerDebitsStatisticKey, PlayerProgress.InitialRewardSequenceProgressStatisticKey,
+            "DesktopModeSeconds", "GlobalInputChipsEarned" };
+        foreach (var key in preservedKeys)
+        {
+            profile.Statistics[key] = 1234;
+            profile.PlatformStatisticBaselines[key] = 1200;
+            profile.PlatformCounterMigrationBaselines[key] = 1190;
+        }
+        profile.ChipLedgerInitialized = true;
+        profile.PendingChipLedgerCredits = 20;
+        var start = new DateTimeOffset(2026, 12, 5, 0, 0, 0, TimeSpan.Zero);
+        Assert(PlayerProgress.InitializeAnalyticsCohort(profile, start), "Old analytics did not start a fresh cohort.");
+        Assert(profile.Statistics.Count == preservedKeys.Length, "Old PT1 flags leaked into the new cohort.");
+        Assert(profile.PlatformStatisticBaselines.Count == preservedKeys.Length, "Old PT1 sync baselines survived.");
+        foreach (var key in preservedKeys)
+            Assert(profile.Statistics[key] == 1234 && profile.PlatformStatisticBaselines[key] == 1200
+                && profile.PlatformCounterMigrationBaselines[key] == 1190, $"Reset changed protected statistic {key}.");
+        Assert(profile.ChipLedgerInitialized && profile.PendingChipLedgerCredits == 20, "Reset damaged pending chip recovery.");
+        profile.Statistics["CohortMember"] = 1;
+        profile.Statistics["ReturnedAfter24Hours"] = 1;
+        Assert(!PlayerProgress.InitializeAnalyticsCohort(profile, start.AddDays(2)), "Restart reset the new cohort.");
+        Assert(profile.Statistics["ReturnedAfter24Hours"] == 1
+            && DateTimeOffset.Parse(profile.AnalyticsFirstObservedAtUtc) == start, "Restart lost analytics progress.");
     }
 
     private static void VerifyInitialRewardSequenceProgressDefinition()

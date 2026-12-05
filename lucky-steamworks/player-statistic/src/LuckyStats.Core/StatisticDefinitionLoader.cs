@@ -7,17 +7,14 @@ public static class StatisticDefinitionLoader
     private static readonly string[] RequiredAnalysisApiNames =
     [
         "STAT_DESKTOP_MODE_SECONDS",
-        "STAT_PT1_COHORT_MEMBER",
-        "STAT_PT1_RETURNED_AFTER_24H",
-        "STAT_PT1_RETURNED_AFTER_72H",
-        "STAT_PT1_RETURNED_AFTER_168H",
-        "STAT_PT1_POKER_GUIDANCE_COMPLETED",
-        "STAT_PT1_POKER_GUIDANCE_SECONDS",
-        "STAT_PT1_POKER_GUIDANCE_HANDS",
-        "STAT_PT1_NEWCOMER_BOX_1_STEAM_CLAIMED",
-        "STAT_PT1_NEWCOMER_BOX_4_STEAM_CLAIMED",
-        "STAT_PT1_FIRST_LOOP_BOX_STEAM_CLAIMED",
-        "STAT_PT1_ANY_LINKTREE_REWARD_CLAIMED"
+        "STAT_COHORT_MEMBER",
+        "STAT_RETURNED_AFTER_24H",
+        "STAT_RETURNED_AFTER_72H",
+        "STAT_RETURNED_AFTER_168H",
+        "STAT_NEWCOMER_BOX_1_STEAM_CLAIMED",
+        "STAT_NEWCOMER_BOX_4_STEAM_CLAIMED",
+        "STAT_FIRST_LOOP_BOX_STEAM_CLAIMED",
+        "STAT_ANY_LINKTREE_REWARD_CLAIMED"
     ];
 
     public static IReadOnlyList<StatisticDefinition> LoadSynced(string path)
@@ -30,7 +27,8 @@ public static class StatisticDefinitionLoader
         var result = new List<StatisticDefinition>();
         foreach (var row in document.RootElement.EnumerateArray())
         {
-            if (!row.GetProperty("SyncToPlatform").GetBoolean())
+            if (!row.GetProperty("IsEnabled").GetBoolean()
+                || !row.GetProperty("SyncToPlatform").GetBoolean())
                 continue;
 
             var apiName = row.GetProperty("PlatformApiName").GetString() ?? string.Empty;

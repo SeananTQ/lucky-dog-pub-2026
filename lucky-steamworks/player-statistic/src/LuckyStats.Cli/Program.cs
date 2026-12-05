@@ -13,6 +13,9 @@ static async Task<int> RunAsync(string[] args)
             return 0;
         }
 
+        var channel = ReadOption(args, "--channel");
+        if (channel is not null)
+            Environment.SetEnvironmentVariable("LUCKY_STATS_APP_ID", ProjectPaths.ResolveAppId(channel).ToString());
         using var app = await StatisticsApplication.CreateAsync();
         switch (args[0].ToLowerInvariant())
         {
@@ -40,7 +43,7 @@ static async Task<int> RunAsync(string[] args)
             }
             case "history":
             {
-                var apiName = ReadOption(args, "--stat") ?? "STAT_PT1_COHORT_MEMBER";
+                var apiName = ReadOption(args, "--stat") ?? "STAT_COHORT_MEMBER";
                 if (!app.Definitions.Any(x => x.ApiName == apiName))
                     throw new ArgumentException($"未知 Stat API Name：{apiName}");
                 WriteJson(await app.GetHistoryAsync(apiName));
@@ -55,6 +58,7 @@ static async Task<int> RunAsync(string[] args)
             case "paths":
                 WriteJson(new
                 {
+                    app.Paths.AppId,
                     app.Paths.DefinitionsFile,
                     app.Paths.DatabaseFile,
                     app.Paths.ExportDirectory,
@@ -105,5 +109,6 @@ static void PrintUsage()
         paths                              显示配置路径（不会显示 Web API Key）
 
         所有成功命令的标准输出均为 JSON；诊断信息写入标准错误。
+        所有命令支持 --channel Playtest|Release；默认 Playtest，也可设置 LUCKY_STATS_APP_ID。
         """);
 }

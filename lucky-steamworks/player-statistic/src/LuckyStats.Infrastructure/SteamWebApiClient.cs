@@ -8,7 +8,7 @@ public sealed class SteamWebApiClient : IDisposable
     private readonly string _apiKey;
     private readonly uint _appId;
 
-    public SteamWebApiClient(string keyFile, uint appId = ProjectPaths.PlaytestAppId, HttpMessageHandler? handler = null)
+    public SteamWebApiClient(string keyFile, uint appId = ProjectPaths.ReleaseAppId, HttpMessageHandler? handler = null)
     {
         _apiKey = ReadKey(keyFile);
         _appId = appId;

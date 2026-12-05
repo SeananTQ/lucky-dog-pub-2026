@@ -10,24 +10,34 @@ public sealed record AnalyzerPaths(
     string KeyFile,
     string DatabaseFile,
     string ExportDirectory,
-    string DeveloperAllowlistFile);
+    string DeveloperAllowlistFile,
+    uint AppId = ProjectPaths.ReleaseAppId);
 
 public static class ProjectPaths
 {
     public const uint PlaytestAppId = 4_972_240;
+    public const uint ReleaseAppId = 2_583_700;
+
+    public static uint ResolveAppId(string? configured) => configured?.Trim().ToLowerInvariant() switch
+    {
+        "playtest" or "4972240" => PlaytestAppId,
+        null or "" or "release" or "2583700" => ReleaseAppId,
+        _ => throw new ArgumentException("统计渠道只能是 Playtest/4972240 或 Release/2583700。")
+    };
 
     public static AnalyzerPaths Discover(string? startDirectory = null)
     {
         var workspace = FindWorkspaceRoot(startDirectory ?? AppContext.BaseDirectory);
+        var appId = ResolveAppId(Environment.GetEnvironmentVariable("LUCKY_STATS_APP_ID"));
         var localDataRoot = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "LuckyDogRise",
-            "PlayerStatisticAnalyzer");
+            "PlayerStatisticAnalyzer", "analytics-v2", appId.ToString());
 
         var definitions = Environment.GetEnvironmentVariable("LUCKY_STATS_DEFINITIONS")
                           ?? Path.Combine(workspace, "lucky-dog-rise", "Data", "Json", "tbplayerstatistic.json");
         var keyFile = Environment.GetEnvironmentVariable("LUCKY_STATS_KEY_FILE")
-                      ?? Path.Combine(workspace, ".local-build", "player-statistic-4972240-webapi.txt");
+                      ?? Path.Combine(workspace, ".local-build", $"player-statistic-{appId}-webapi.txt");
         var database = Environment.GetEnvironmentVariable("LUCKY_STATS_DATABASE")
                        ?? Path.Combine(localDataRoot, "player-statistics.db");
         var exports = Environment.GetEnvironmentVariable("LUCKY_STATS_EXPORT_DIR")
@@ -39,7 +49,8 @@ public static class ProjectPaths
             Path.GetFullPath(keyFile),
             Path.GetFullPath(database),
             Path.GetFullPath(exports),
-            Path.Combine(workspace, "lucky-dog-rise", "Build", "Developer", "steam-account-allowlist.json"));
+            Path.Combine(workspace, "lucky-dog-rise", "Build", "Developer", "steam-account-allowlist.json"),
+            appId);
     }
 
     public static IReadOnlyList<ExcludedAccountSetting> LoadEnabledDeveloperAccounts(string path)

@@ -19,7 +19,7 @@ dotnet run --project .\src\LuckyStats.Desktop\LuckyStats.Desktop.csproj
 程序会向上定位工作区，并直接读取：
 
 - `lucky-dog-rise/Data/Json/tbplayerstatistic.json`
-- `.local-build/player-statistic-4972240-webapi.txt`
+- `.local-build/player-statistic-2583700-webapi.txt`
 - `lucky-dog-rise/Build/Developer/steam-account-allowlist.json` 中 `enabled=true` 的开发帐号
 
 Web API Key 只通过 `x-webapi-key` 请求头发送，不写入 SQLite、导出文件、界面或命令行输出。
@@ -30,7 +30,7 @@ Web API Key 只通过 `x-webapi-key` 请求头发送，不写入 SQLite、导出
 dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- sync
 dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- report
 dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- user --steamid 7656119xxxxxxxxxx
-dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- history --stat STAT_PT1_COHORT_MEMBER
+dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- history --stat STAT_COHORT_MEMBER
 dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- export
 ```
 
@@ -38,14 +38,28 @@ dotnet run --project .\src\LuckyStats.Cli\LuckyStats.Cli.csproj -- export
 
 ## 留存口径
 
+### 渠道与停用项
+
+默认读取 Release（2583700）。CLI 可在任意命令后追加 `--channel Playtest`，例如 `report --channel Playtest`；桌面工具启动前可设置环境变量 `LUCKY_STATS_APP_ID=4972240`。窗口标题和配置页会显示当前 AppID。
+
+Release 的默认密钥文件为 `.local-build/player-statistic-2583700-webapi.txt`，需要另行配置，不会自动复用 Playtest 密钥。两个渠道的数据库和导出目录分别使用 `analytics-v2/<AppID>/`；旧 PT1 数据库保留在原处，不迁移。覆盖 `LUCKY_STATS_DATABASE` 时，工具拒绝包含另一 AppID 或旧 PT1 样本统计的文件。切换渠道后需重新启动工具。
+
+定义加载只包含 `IsEnabled=true` 且 `SyncToPlatform=true` 的项目。旧引导三项停用并导出后，报告不再显示其完成率、平均耗时和平均局数。八项有效分析统计改用不带 `PT1_` 的名称；旧 Playtest 分析历史不作为新版数据的连续基线。正式版是运营分析主体，Playtest 仅供小规模验证。
+
+`SteamStats_Config.csv` 对应已合表导出的 13 项有效配置。`SteamStats_Playtest_Config.csv` 仅为旧 PT1 历史留档，不再作为新后台配置依据；不可再次照旧文件补建旧项。正式版后台八项通用名称已保存到草稿，三项旧引导尚待删除，后台尚未发布；须核对与配表和客户端一致后再发布。
+
+新手奖励和循环奖励显示的是领取玩家占比，不能解释成 Steam 请求成功率。
+
 工具不会用“当前回访人数 ÷ 当前 cohort”冒充留存率。24/72/168 小时留存分母来自本地历史中，截止时点之前最近一次快照的净 cohort；尚未积累足够早的快照时显示“数据不足”。因此第一份同步是统计基线，之后应定期同步。
+
+这里的回访为达到阈值之后曾独立启动过，不是严格的 D1/D3/D7 留存；持续运行不计为回访。
 
 ## 本地数据
 
 默认数据库与导出位于：
 
 ```text
-%LOCALAPPDATA%\LuckyDogRise\PlayerStatisticAnalyzer\
+%LOCALAPPDATA%\LuckyDogRise\PlayerStatisticAnalyzer\analytics-v2\<AppID>\
 ```
 
 可通过 `LUCKY_STATS_DEFINITIONS`、`LUCKY_STATS_KEY_FILE`、`LUCKY_STATS_DATABASE`、`LUCKY_STATS_EXPORT_DIR` 覆盖路径。

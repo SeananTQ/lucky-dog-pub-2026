@@ -298,7 +298,7 @@ public partial class GameData : Node
         {
             PlayerProgress.BackfillExternalInventory(Inventory);
             PlayerProgress.RecordAppLaunch();
-            PlayerProgress.RecordPlaytestLaunch(DateTimeOffset.UtcNow);
+            PlayerProgress.RecordAnalyticsLaunch(DateTimeOffset.UtcNow);
         }
     }
 
@@ -2451,7 +2451,7 @@ public partial class GameData : Node
         if (CanRecordPlayerProgress)
         {
             PlayerProgress.RecordBlindBoxRewardClaimed(PlayerProgressSource.BlindBox);
-            PlayerProgress.RecordPlaytestSteamBlindBoxClaim(
+            PlayerProgress.RecordSteamBlindBoxClaim(
                 scheduleId,
                 isPlatformReward,
                 completedSchedule);
@@ -2945,10 +2945,10 @@ public partial class GameData : Node
             PlayerProgress.RecordFirstEvent(eventKey, source);
     }
 
-    public void RecordPlaytestLinkTreeRewardClaimed()
+    public void RecordLinkTreeRewardClaimed()
     {
         if (CanRecordPlayerProgress)
-            PlayerProgress.RecordPlaytestLinkTreeRewardClaimed();
+            PlayerProgress.RecordLinkTreeRewardClaimed();
     }
 
 #if DEBUG

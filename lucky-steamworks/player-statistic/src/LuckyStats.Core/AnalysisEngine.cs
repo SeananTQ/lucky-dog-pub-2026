@@ -4,12 +4,12 @@ namespace LuckyStats.Core;
 
 public sealed class AnalysisEngine
 {
-    private const string Cohort = "STAT_PT1_COHORT_MEMBER";
+    private const string Cohort = "STAT_COHORT_MEMBER";
     private static readonly (int Hours, string ApiName, string Label)[] RetentionStats =
     [
-        (24, "STAT_PT1_RETURNED_AFTER_24H", "24小时成熟样本回访率"),
-        (72, "STAT_PT1_RETURNED_AFTER_72H", "72小时成熟样本回访率"),
-        (168, "STAT_PT1_RETURNED_AFTER_168H", "168小时成熟样本回访率")
+        (24, "STAT_RETURNED_AFTER_24H", "24小时成熟样本回访率"),
+        (72, "STAT_RETURNED_AFTER_72H", "72小时成熟样本回访率"),
+        (168, "STAT_RETURNED_AFTER_168H", "168小时成熟样本回访率")
     ];
 
     public AnalysisReport Analyze(AnalysisInput input)
@@ -35,7 +35,7 @@ public sealed class AnalysisEngine
         var checks = new List<ValidationResult>();
         var cohort = Get(analyzed, Cohort);
 
-        metrics.Add(new MetricResult("样本", "cohort", "有效 Playtest 样本玩家", FormatInteger(cohort),
+        metrics.Add(new MetricResult("样本", "cohort", "有效样本玩家", FormatInteger(cohort),
             "全局样本玩家 - 已排除开发帐号", unavailableAccounts.Length == 0 ? "可用" : "部分排除失败", cohort));
 
         foreach (var retention in RetentionStats)
@@ -61,22 +61,30 @@ public sealed class AnalysisEngine
                     $"回访人数 {returned} 大于成熟样本 {baseline.CohortCount}，应检查快照覆盖或 Stat 数据。"));
         }
 
-        AddRate(metrics, "行为", "guidance_completion_rate", "扑克基础引导完成率",
-            Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), cohort);
-        AddAverage(metrics, "行为", "guidance_average_seconds", "完成引导平均用时",
-            Get(analyzed, "STAT_PT1_POKER_GUIDANCE_SECONDS"),
-            Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), "秒");
-        AddAverage(metrics, "行为", "guidance_average_hands", "完成引导平均局数",
-            Get(analyzed, "STAT_PT1_POKER_GUIDANCE_HANDS"),
-            Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), "局");
-        AddRate(metrics, "奖励", "box_1_success_rate", "新手第1盲盒 Steam 成功率",
-            Get(analyzed, "STAT_PT1_NEWCOMER_BOX_1_STEAM_CLAIMED"), cohort);
-        AddRate(metrics, "奖励", "box_4_success_rate", "新手第4盲盒 Steam 成功率",
-            Get(analyzed, "STAT_PT1_NEWCOMER_BOX_4_STEAM_CLAIMED"), cohort);
-        AddRate(metrics, "奖励", "first_loop_box_success_rate", "首个循环盲盒 Steam 成功率",
-            Get(analyzed, "STAT_PT1_FIRST_LOOP_BOX_STEAM_CLAIMED"), cohort);
+        // Historical exports can still be analyzed, but disabled guidance definitions must not
+        // appear as a misleading zero completion rate in the current report.
+        if (HasDefinition(input.Definitions, "STAT_PT1_POKER_GUIDANCE_COMPLETED")
+            && HasDefinition(input.Definitions, "STAT_PT1_POKER_GUIDANCE_SECONDS")
+            && HasDefinition(input.Definitions, "STAT_PT1_POKER_GUIDANCE_HANDS"))
+        {
+            AddRate(metrics, "行为", "guidance_completion_rate", "扑克基础引导完成率",
+                Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), cohort);
+            AddAverage(metrics, "行为", "guidance_average_seconds", "完成引导平均用时",
+                Get(analyzed, "STAT_PT1_POKER_GUIDANCE_SECONDS"),
+                Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), "秒");
+            AddAverage(metrics, "行为", "guidance_average_hands", "完成引导平均局数",
+                Get(analyzed, "STAT_PT1_POKER_GUIDANCE_HANDS"),
+                Get(analyzed, "STAT_PT1_POKER_GUIDANCE_COMPLETED"), "局");
+            ValidateGuidanceTotals(analyzed, checks);
+        }
+        AddRate(metrics, "奖励", "box_1_success_rate", "新手序列第1步 Steam 奖励领取玩家占比",
+            Get(analyzed, "STAT_NEWCOMER_BOX_1_STEAM_CLAIMED"), cohort);
+        AddRate(metrics, "奖励", "box_4_success_rate", "新手序列第4步 Steam 奖励领取玩家占比",
+            Get(analyzed, "STAT_NEWCOMER_BOX_4_STEAM_CLAIMED"), cohort);
+        AddRate(metrics, "奖励", "first_loop_box_success_rate", "循环阶段至少领取一次 Steam 奖励玩家占比",
+            Get(analyzed, "STAT_FIRST_LOOP_BOX_STEAM_CLAIMED"), cohort);
         AddRate(metrics, "奖励", "linktree_claim_rate", "任意 LinkTree 奖励领取率",
-            Get(analyzed, "STAT_PT1_ANY_LINKTREE_REWARD_CLAIMED"), cohort);
+            Get(analyzed, "STAT_ANY_LINKTREE_REWARD_CLAIMED"), cohort);
         AddAverage(metrics, "使用", "desktop_average_seconds", "每名样本玩家平均桌宠时长",
             Get(analyzed, "STAT_DESKTOP_MODE_SECONDS"), cohort, "秒");
 
@@ -108,7 +116,6 @@ public sealed class AnalysisEngine
         ValidateNonNegative(facts, checks);
         ValidateFlagsDoNotExceedCohort(facts, cohort, checks);
         ValidateRetentionOrder(analyzed, checks);
-        ValidateGuidanceTotals(analyzed, checks);
 
         foreach (var unavailable in unavailableAccounts)
             checks.Add(new ValidationResult(CheckSeverity.Warning, "开发帐号扣除完整性",
@@ -159,9 +166,9 @@ public sealed class AnalysisEngine
 
     private static void ValidateRetentionOrder(IReadOnlyDictionary<string, long> values, ICollection<ValidationResult> checks)
     {
-        var h24 = Get(values, "STAT_PT1_RETURNED_AFTER_24H");
-        var h72 = Get(values, "STAT_PT1_RETURNED_AFTER_72H");
-        var h168 = Get(values, "STAT_PT1_RETURNED_AFTER_168H");
+        var h24 = Get(values, "STAT_RETURNED_AFTER_24H");
+        var h72 = Get(values, "STAT_RETURNED_AFTER_72H");
+        var h168 = Get(values, "STAT_RETURNED_AFTER_168H");
         if (h168 > h72 || h72 > h24)
             checks.Add(new ValidationResult(CheckSeverity.Error, "回访 Flag 应满足 168h ≤ 72h ≤ 24h",
                 $"当前为 168h={h168}、72h={h72}、24h={h24}。游戏会在一次回访中补齐所有已达到阈值的 Flag。"));

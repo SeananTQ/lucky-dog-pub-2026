@@ -36,7 +36,7 @@ public sealed class PlayerProgressProfile
     public HashSet<string> UnlockedAchievementApiNames { get; set; } = new();
     public HashSet<string> PlatformSuppressedAchievementApiNames { get; set; } = new();
     public bool ExternalInventoryBackfilled { get; set; }
-    public string PlaytestFirstObservedAtUtc { get; set; } = "";
+    public string AnalyticsFirstObservedAtUtc { get; set; } = "";
     public long PokerGuidanceRuntimeBaseline { get; set; }
     public long PokerGuidanceHandsBaseline { get; set; }
     public string UpdatedAt { get; set; } = "";
@@ -383,54 +383,54 @@ public sealed class PlayerProgress
 
     public void RecordAppLaunch() => RecordCounter("AppLaunchCount", 1, PlayerProgressSource.Gameplay);
 
-    public void RecordPlaytestLaunch(DateTimeOffset observedAtUtc)
+    internal static bool SupportsPlayerAnalytics(BuildChannel channel) =>
+        channel is BuildChannel.Playtest or BuildChannel.Release;
+
+    internal static bool InitializeAnalyticsCohort(PlayerProgressProfile profile, DateTimeOffset observedAtUtc)
     {
-        if (BuildInfo.Channel != BuildChannel.Playtest)
+        if (DateTimeOffset.TryParse(profile.AnalyticsFirstObservedAtUtc,
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out _))
+            return false;
+
+        // The new analytics cohort deliberately excludes old PT1 observations. Only these
+        // analytical flags reset; inventory, chip ledgers and sequence checkpoints are untouched.
+        foreach (var key in new[] { "PlaytestCohortMember", "CohortMember", "ReturnedAfter24Hours",
+                     "ReturnedAfter72Hours", "ReturnedAfter168Hours", "NewcomerBox1SteamRewardClaimed",
+                     "NewcomerBox4SteamRewardClaimed", "FirstLoopBoxSteamRewardClaimed", "AnyLinkTreeRewardClaimed" })
+        {
+            profile.Statistics.Remove(key);
+            profile.PlatformStatisticBaselines.Remove(key);
+            profile.PlatformCounterMigrationBaselines.Remove(key);
+        }
+        profile.AnalyticsFirstObservedAtUtc = observedAtUtc.ToUniversalTime().ToString("O");
+        return true;
+    }
+
+    public void RecordAnalyticsLaunch(DateTimeOffset observedAtUtc)
+    {
+        if (!SupportsPlayerAnalytics(BuildInfo.Channel))
             return;
 
         observedAtUtc = observedAtUtc.ToUniversalTime();
-        RecordFlag("PlaytestCohortMember", PlayerProgressSource.Gameplay);
-        if (!DateTimeOffset.TryParse(
-                _profile.PlaytestFirstObservedAtUtc,
-                System.Globalization.CultureInfo.InvariantCulture,
-                System.Globalization.DateTimeStyles.AssumeUniversal
-                | System.Globalization.DateTimeStyles.AdjustToUniversal,
-                out var firstObservedAtUtc))
+        var firstLaunch = InitializeAnalyticsCohort(_profile, observedAtUtc);
+        RecordFlag("CohortMember", PlayerProgressSource.Gameplay);
+        if (firstLaunch)
         {
-            _profile.PlaytestFirstObservedAtUtc = observedAtUtc.ToString("O");
-            _profile.PokerGuidanceRuntimeBaseline = GetStatistic("GameRuntimeSeconds");
-            _profile.PokerGuidanceHandsBaseline = GetStatistic("PokerHandsPlayed");
             _dirty = true;
             RequestImmediateSave();
             return;
         }
 
+        var firstObservedAtUtc = DateTimeOffset.Parse(_profile.AnalyticsFirstObservedAtUtc,
+            System.Globalization.CultureInfo.InvariantCulture);
         foreach (var statisticKey in GetReturnStatisticKeys(observedAtUtc - firstObservedAtUtc))
             RecordFlag(statisticKey, PlayerProgressSource.Gameplay);
     }
 
-    public void RecordPokerBasicsGuidanceCompleted()
+    public void RecordSteamBlindBoxClaim(int scheduleId, bool isPlatformReward, bool completesSchedule)
     {
-        if (BuildInfo.Channel != BuildChannel.Playtest
-            || GetStatistic("PokerBasicsGuidanceCompleted") > 0)
-            return;
-
-        var completionSeconds = Math.Max(
-            0,
-            GetStatistic("GameRuntimeSeconds") - _profile.PokerGuidanceRuntimeBaseline);
-        var completionHands = Math.Max(
-            0,
-            GetStatistic("PokerHandsPlayed") - _profile.PokerGuidanceHandsBaseline);
-        if (completionSeconds > 0)
-            RecordCounter("PokerBasicsGuidanceCompletionSeconds", completionSeconds, PlayerProgressSource.Gameplay);
-        if (completionHands > 0)
-            RecordCounter("PokerBasicsGuidanceCompletionHandsPlayed", completionHands, PlayerProgressSource.Gameplay);
-        RecordFlag("PokerBasicsGuidanceCompleted", PlayerProgressSource.Gameplay);
-    }
-
-    public void RecordPlaytestSteamBlindBoxClaim(int scheduleId, bool isPlatformReward, bool completesSchedule)
-    {
-        if (BuildInfo.Channel != BuildChannel.Playtest)
+        if (!SupportsPlayerAnalytics(BuildInfo.Channel))
             return;
 
         var statisticKey = GetSteamBlindBoxClaimStatisticKey(
@@ -491,9 +491,9 @@ public sealed class PlayerProgress
         };
     }
 
-    public void RecordPlaytestLinkTreeRewardClaimed()
+    public void RecordLinkTreeRewardClaimed()
     {
-        if (BuildInfo.Channel == BuildChannel.Playtest)
+        if (SupportsPlayerAnalytics(BuildInfo.Channel))
             RecordFlag("AnyLinkTreeRewardClaimed", PlayerProgressSource.Gameplay);
     }
 

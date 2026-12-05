@@ -28,6 +28,8 @@ public partial class MainWindow : Window
         {
             SetBusy(true, "正在初始化本地数据库…");
             _application = await StatisticsApplication.CreateAsync();
+            AppIdText.Text = _application.Paths.AppId.ToString();
+            Title = $"Lucky Dog Rise · 玩家统计分析 · AppID {_application.Paths.AppId}";
             DefinitionsPathText.Text = _application.Paths.DefinitionsFile;
             DatabasePathText.Text = _application.Paths.DatabaseFile;
             ExportPathText.Text = _application.Paths.ExportDirectory;

@@ -7,5 +7,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\LuckyStats.Core\LuckyStats.Core.csproj" />
+    <ProjectReference Include="..\..\src\LuckyStats.Infrastructure\LuckyStats.Infrastructure.csproj" />
   </ItemGroup>
 </Project>

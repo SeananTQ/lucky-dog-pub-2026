@@ -2362,7 +2362,7 @@ public partial class SystemPanelController : CanvasLayer
         }
 
         MarkLinkTreeEntryClaimed(entry);
-        _gameData?.RecordPlaytestLinkTreeRewardClaimed();
+        _gameData?.RecordLinkTreeRewardClaimed();
         if (showFeedback)
         {
             SetupLinkTreeRewardPreview(entry);

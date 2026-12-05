@@ -36,7 +36,7 @@ public sealed class StatisticsApplication : IDisposable
         var paths = ProjectPaths.Discover(startDirectory);
         var definitions = StatisticDefinitionLoader.LoadSynced(paths.DefinitionsFile);
         var excluded = ProjectPaths.LoadEnabledDeveloperAccounts(paths.DeveloperAllowlistFile);
-        var store = new SqliteSnapshotStore(paths.DatabaseFile);
+        var store = new SqliteSnapshotStore(paths.DatabaseFile, paths.AppId);
         await store.InitializeAsync(cancellationToken);
         return new StatisticsApplication(paths, definitions, excluded, store);
     }
@@ -44,7 +44,7 @@ public sealed class StatisticsApplication : IDisposable
     public async Task<SyncResult> SyncGlobalAsync(CancellationToken cancellationToken = default)
     {
         var capturedAt = DateTimeOffset.UtcNow;
-        using var api = new SteamWebApiClient(_paths.KeyFile);
+        using var api = new SteamWebApiClient(_paths.KeyFile, _paths.AppId);
         var global = await api.GetGlobalStatsAsync(_definitions, cancellationToken);
         var captures = new List<CaptureAccountData>
         {
@@ -87,10 +87,10 @@ public sealed class StatisticsApplication : IDisposable
             if (baselineBatch is null)
                 continue;
 
-            var globalCohort = baselineBatch.GlobalValues.GetValueOrDefault("STAT_PT1_COHORT_MEMBER");
+            var globalCohort = baselineBatch.GlobalValues.GetValueOrDefault("STAT_COHORT_MEMBER");
             var excludedCohort = baselineBatch.Accounts
                 .Where(x => x.Available)
-                .Sum(x => x.Values.GetValueOrDefault("STAT_PT1_COHORT_MEMBER"));
+                .Sum(x => x.Values.GetValueOrDefault("STAT_COHORT_MEMBER"));
             baselines[hours] = new HistoricalBaseline(
                 hours,
                 baselineBatch.CapturedAtUtc,
@@ -110,7 +110,7 @@ public sealed class StatisticsApplication : IDisposable
         string steamId,
         CancellationToken cancellationToken = default)
     {
-        using var api = new SteamWebApiClient(_paths.KeyFile);
+        using var api = new SteamWebApiClient(_paths.KeyFile, _paths.AppId);
         var response = await api.GetUserStatsAsync(steamId, _definitions, cancellationToken);
         var id = await _store.SaveBatchAsync(
             DateTimeOffset.UtcNow,

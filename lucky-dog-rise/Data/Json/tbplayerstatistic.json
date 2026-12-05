@@ -518,14 +518,14 @@
   },
   {
     "StatisticId": 1051,
-    "StatisticKey": "PlaytestCohortMember",
-    "DisplayName": "Playtest统计样本玩家",
+    "StatisticKey": "CohortMember",
+    "DisplayName": "统计样本玩家",
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_COHORT_MEMBER",
+    "PlatformApiName": "STAT_COHORT_MEMBER",
     "SyncToPlatform": true,
-    "Notes": "Playtest正式环境首次完成统计初始化后置1；仅正常模式记录，Debug和Mock不记录"
+    "Notes": "Playtest和Release各自在首次运行新版统计时置1；按渠道及Steam账号隔离；Demo、Dev、录屏、Debug和Mock不记录。统一使用不带PT1前缀的API名。旧PT1的样本、回访和领奖分析Flag及其同步基线不迁移；筹码账本、首轮奖励进度及其他游戏资产不重置。"
   },
   {
     "StatisticId": 1052,
@@ -534,9 +534,9 @@
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_RETURNED_AFTER_24H",
+    "PlatformApiName": "STAT_RETURNED_AFTER_24H",
     "SyncToPlatform": true,
-    "Notes": "距本版本首次观察时间达到24小时后的下一次独立启动置1；持续运行不算回访；每名玩家只记一次"
+    "Notes": "Playtest和Release：距当前渠道当前账号首次观察时间达到24小时后的独立启动置1；持续运行不算回访；并非严格次日留存；每名玩家只记一次。"
   },
   {
     "StatisticId": 1053,
@@ -545,9 +545,9 @@
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_RETURNED_AFTER_72H",
+    "PlatformApiName": "STAT_RETURNED_AFTER_72H",
     "SyncToPlatform": true,
-    "Notes": "距本版本首次观察时间达到72小时后的下一次独立启动置1；持续运行不算回访；每名玩家只记一次"
+    "Notes": "Playtest和Release：距当前渠道当前账号首次观察时间达到72小时后的独立启动置1；同时补齐已达到的回访阈值；并非严格第3日留存；每名玩家只记一次。"
   },
   {
     "StatisticId": 1054,
@@ -556,75 +556,75 @@
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_RETURNED_AFTER_168H",
+    "PlatformApiName": "STAT_RETURNED_AFTER_168H",
     "SyncToPlatform": true,
-    "Notes": "距本版本首次观察时间达到168小时后的下一次独立启动置1；持续运行不算回访；每名玩家只记一次"
+    "Notes": "Playtest和Release：距当前渠道当前账号首次观察时间达到168小时后的独立启动置1；同时补齐已达到的回访阈值；并非严格第7日留存；每名玩家只记一次。"
   },
   {
     "StatisticId": 1055,
     "StatisticKey": "PokerBasicsGuidanceCompleted",
-    "DisplayName": "完成扑克基础引导玩家",
-    "IsEnabled": true,
+    "DisplayName": "已废弃：完成扑克基础引导玩家",
+    "IsEnabled": false,
     "Unit": 4,
     "StatisticType": 3,
     "PlatformApiName": "STAT_PT1_POKER_GUIDANCE_COMPLETED",
-    "SyncToPlatform": true,
-    "Notes": "正常扑克游玩成功消除扑克新手标记后置1；每名玩家只记一次；Debug和Mock不记录"
+    "SyncToPlatform": false,
+    "Notes": "已废弃：原消除扑克新手标记的完成统计已无触发入口。保留ID、统计键、API名及存档历史值，不再累计或同步，不得重新启用或复用；新引导如需统计应新增定义。"
   },
   {
     "StatisticId": 1056,
     "StatisticKey": "PokerBasicsGuidanceCompletionSeconds",
-    "DisplayName": "完成扑克基础引导所需秒数",
-    "IsEnabled": true,
+    "DisplayName": "已废弃：完成扑克基础引导所需秒数",
+    "IsEnabled": false,
     "Unit": 3,
     "StatisticType": 1,
     "PlatformApiName": "STAT_PT1_POKER_GUIDANCE_SECONDS",
-    "SyncToPlatform": true,
-    "Notes": "从本版本首次观察到成功消除扑克新手标记的累计正常游戏秒数；仅完成时写入一次"
+    "SyncToPlatform": false,
+    "Notes": "已废弃：原扑克基础引导完成时累计耗时，已无触发入口。保留ID、统计键、API名及存档历史值，不再累计或同步，不得重新启用或复用。"
   },
   {
     "StatisticId": 1057,
     "StatisticKey": "PokerBasicsGuidanceCompletionHandsPlayed",
-    "DisplayName": "完成扑克基础引导所需局数",
-    "IsEnabled": true,
+    "DisplayName": "已废弃：完成扑克基础引导所需局数",
+    "IsEnabled": false,
     "Unit": 1,
     "StatisticType": 1,
     "PlatformApiName": "STAT_PT1_POKER_GUIDANCE_HANDS",
-    "SyncToPlatform": true,
-    "Notes": "从本版本首次观察到成功消除扑克新手标记前完成的扑克局数；仅完成时写入一次"
+    "SyncToPlatform": false,
+    "Notes": "已废弃：原扑克基础引导完成时累计局数，已无触发入口。保留ID、统计键、API名及存档历史值，不再累计或同步，不得重新启用或复用。"
   },
   {
     "StatisticId": 1058,
     "StatisticKey": "NewcomerBox1SteamRewardClaimed",
-    "DisplayName": "新手第1盲盒Steam奖励成功",
+    "DisplayName": "新手序列第1步Steam奖励领取玩家",
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_NEWCOMER_BOX_1_STEAM_CLAIMED",
+    "PlatformApiName": "STAT_NEWCOMER_BOX_1_STEAM_CLAIMED",
     "SyncToPlatform": true,
-    "Notes": "Schedule 1001 的Steam装扮成功入账后置1；Fallback和该Schedule结束后的LateSteam均不记录；每名玩家只记一次"
+    "Notes": "Playtest和Release：Schedule 1001的Steam装扮正式领取并完成当前步骤后置1；Fallback和LateSteam不计入。表示样本玩家中完成此领奖事件的人数，不等于Steam请求成功次数或成功率。"
   },
   {
     "StatisticId": 1059,
     "StatisticKey": "NewcomerBox4SteamRewardClaimed",
-    "DisplayName": "新手第4盲盒Steam奖励成功",
+    "DisplayName": "新手序列第4步Steam奖励领取玩家",
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_NEWCOMER_BOX_4_STEAM_CLAIMED",
+    "PlatformApiName": "STAT_NEWCOMER_BOX_4_STEAM_CLAIMED",
     "SyncToPlatform": true,
-    "Notes": "Schedule 1004 的Steam装扮成功入账后置1；Fallback和该Schedule结束后的LateSteam均不记录；每名玩家只记一次"
+    "Notes": "Playtest和Release：Schedule 1004的Steam装扮正式领取并完成当前步骤后置1；按首轮序列第4步，不是第4个装扮盲盒；Fallback和LateSteam不计入。表示领奖人数，不等于Steam请求成功率。"
   },
   {
     "StatisticId": 1060,
     "StatisticKey": "FirstLoopBoxSteamRewardClaimed",
-    "DisplayName": "首个循环盲盒Steam奖励成功",
+    "DisplayName": "循环阶段首次Steam奖励领取玩家",
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_FIRST_LOOP_BOX_STEAM_CLAIMED",
+    "PlatformApiName": "STAT_FIRST_LOOP_BOX_STEAM_CLAIMED",
     "SyncToPlatform": true,
-    "Notes": "Schedule 2001 的首次Steam装扮成功入账后置1；Fallback和该Schedule结束后的LateSteam均不记录；每名玩家只记一次"
+    "Notes": "Playtest和Release：循环Schedule 2001首次正常领取Steam装扮后置1；可能在多次Fallback之后发生，不要求第一个循环展示点即成功；Fallback和LateSteam不计入；每名玩家只记一次。"
   },
   {
     "StatisticId": 1061,
@@ -633,9 +633,9 @@
     "IsEnabled": true,
     "Unit": 4,
     "StatisticType": 3,
-    "PlatformApiName": "STAT_PT1_ANY_LINKTREE_REWARD_CLAIMED",
+    "PlatformApiName": "STAT_ANY_LINKTREE_REWARD_CLAIMED",
     "SyncToPlatform": true,
-    "Notes": "任意LinkTree永久回执经Steam确认且奖励成功应用后置1；每名玩家只记一次"
+    "Notes": "Playtest和Release：任意LinkTree永久回执经Steam确认且奖励成功应用后置1；每名玩家只记一次；Demo、Dev、录屏、Debug和Mock不记录。"
   },
   {
     "StatisticId": 1062,

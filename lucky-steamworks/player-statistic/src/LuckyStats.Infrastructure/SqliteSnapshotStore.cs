@@ -21,9 +21,11 @@ public sealed record CaptureBatchData(
 public sealed class SqliteSnapshotStore
 {
     private readonly string _connectionString;
+    private readonly uint _appId;
 
-    public SqliteSnapshotStore(string databaseFile)
+    public SqliteSnapshotStore(string databaseFile, uint appId = ProjectPaths.ReleaseAppId)
     {
+        _appId = appId;
         var directory = Path.GetDirectoryName(databaseFile)
                         ?? throw new ArgumentException("数据库路径缺少目录。", nameof(databaseFile));
         Directory.CreateDirectory(directory);
@@ -67,6 +69,15 @@ public sealed class SqliteSnapshotStore
             CREATE INDEX IF NOT EXISTS ix_snapshot_batch_scope ON snapshot(batch_id, scope);
             """;
         await command.ExecuteNonQueryAsync(cancellationToken);
+        var channelCheck = connection.CreateCommand();
+        channelCheck.CommandText = "SELECT COUNT(*) FROM capture_batch WHERE app_id <> $app;";
+        channelCheck.Parameters.AddWithValue("$app", _appId);
+        if (Convert.ToInt64(await channelCheck.ExecuteScalarAsync(cancellationToken)) > 0)
+            throw new InvalidDataException("该统计数据库属于另一 AppID，请为当前渠道使用独立数据库。");
+        var cohortCheck = connection.CreateCommand();
+        cohortCheck.CommandText = "SELECT COUNT(*) FROM fact_value WHERE api_name = 'STAT_PT1_COHORT_MEMBER';";
+        if (Convert.ToInt64(await cohortCheck.ExecuteScalarAsync(cancellationToken)) > 0)
+            throw new InvalidDataException("该数据库包含旧 PT1 分析历史，请为新版统计使用新的数据库，旧文件保留作历史记录。");
     }
 
     public async Task<long> SaveBatchAsync(
@@ -81,7 +92,7 @@ public sealed class SqliteSnapshotStore
         batchCommand.Transaction = transaction;
         batchCommand.CommandText = "INSERT INTO capture_batch(captured_at_utc, app_id) VALUES ($at, $app); SELECT last_insert_rowid();";
         batchCommand.Parameters.AddWithValue("$at", capturedAtUtc.ToUniversalTime().ToString("O"));
-        batchCommand.Parameters.AddWithValue("$app", ProjectPaths.PlaytestAppId);
+        batchCommand.Parameters.AddWithValue("$app", _appId);
         var batchId = (long)(await batchCommand.ExecuteScalarAsync(cancellationToken)
                              ?? throw new InvalidOperationException("无法创建快照批次。"));
 
