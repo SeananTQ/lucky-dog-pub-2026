@@ -46,7 +46,7 @@ Release 的默认密钥文件为 `.local-build/player-statistic-2583700-webapi.t
 
 定义加载只包含 `IsEnabled=true` 且 `SyncToPlatform=true` 的项目。旧引导三项停用并导出后，报告不再显示其完成率、平均耗时和平均局数。八项有效分析统计改用不带 `PT1_` 的名称；旧 Playtest 分析历史不作为新版数据的连续基线。正式版是运营分析主体，Playtest 仅供小规模验证。
 
-`SteamStats_Config.csv` 对应已合表导出的 13 项有效配置。`SteamStats_Playtest_Config.csv` 仅为旧 PT1 历史留档，不再作为新后台配置依据；不可再次照旧文件补建旧项。正式版后台八项通用名称已保存到草稿，三项旧引导尚待删除，后台尚未发布；须核对与配表和客户端一致后再发布。
+`SteamStats_Config.csv` 对应已合表导出的 13 项有效配置。`SteamStats_Playtest_Config.csv` 仅为旧 PT1 历史留档，不再作为新后台配置依据；不可再次照旧文件补建旧项。2026-12-05，正式版后台八项通用名称与 13 项有效配置已核对，三项旧 PT1 引导统计已删除，主人已发布。`0.6.17 Release` 实测确认统计持久化和重启读回首轮进度正常；这不代表本分析工具的线上 Web API 拉取、全部统计 Flag 或跨设备恢复已经验收，也不表示 Playtest 后台已同步修改。详见[正式版候选验收](../../docs/guide/steam-release-upload-for-owner.md#2026-12-05-正式版候选验收)。
 
 新手奖励和循环奖励显示的是领取玩家占比，不能解释成 Steam 请求成功率。
 
