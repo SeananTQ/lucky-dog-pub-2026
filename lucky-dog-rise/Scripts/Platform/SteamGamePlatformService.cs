@@ -748,6 +748,14 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             }
 
             var resultTimestamp = SteamInventory.GetResultTimestamp(handle);
+            DiagnosticLog.Record("platform_inventory_result", new Dictionary<string, object>
+            {
+                ["kind"] = request.Kind.ToString(),
+                ["generatorOrPromoId"] = request.ItemDefId,
+                ["resultTimestamp"] = resultTimestamp,
+                ["items"] = string.Join(",", items.Select(item =>
+                    $"{(ulong)item.m_itemId}:{(int)item.m_iDefinition}x{item.m_unQuantity}")),
+            });
             if (request.Kind == InventoryRequestKind.FullInventory)
                 ApplyFullInventory(items, resultTimestamp);
             else if (request.Kind == InventoryRequestKind.AddPromoItem)
@@ -769,14 +777,14 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             _ownedInventoryItemDefIds.Add(item.ItemDefId);
     }
 
-    private void PublishInventorySnapshot()
+    private void PublishInventorySnapshot(uint resultTimestamp)
     {
         IsInventoryReady = true;
         InventorySnapshotChanged(new PlatformInventorySnapshot(
             true,
             $"Steam 库存同步完成：{_inventoryItems.Length} 个实例/堆叠。",
             new HashSet<int>(_ownedInventoryItemDefIds),
-            _inventoryItems.ToArray()));
+            _inventoryItems.ToArray(), resultTimestamp));
     }
 
     private void ApplyFullInventory(IReadOnlyCollection<SteamItemDetails_t> items, uint resultTimestamp)
@@ -793,7 +801,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 ["effectiveInstances"] = _inventoryItems.Length,
             });
         }
-        PublishInventorySnapshot();
+        PublishInventorySnapshot(resultTimestamp);
 
         if (_promoItemAwaitingInventoryVerification is { } promoRequest)
         {
@@ -833,7 +841,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
         // Attribute the result first: GameData must reserve its unrevealed unit
         // before the merged inventory can expose it to normal bag reconciliation.
         if (changedItems.Length > 0)
-            PublishInventorySnapshot();
+            PublishInventorySnapshot(resultTimestamp);
         // An empty TriggerItemDrop result does not guarantee that the cached full inventory is
         // current. Always reconcile once so the business layer can attribute instance deltas.
         RequestFullInventory();
@@ -863,7 +871,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 $"Steam 已通过 Promo ItemDef={request.ItemDefId} 发放回执 ItemDef={request.OutputItemDefId}。",
                 changedItems));
             // Let LinkTree register its known acquisition before publishing ownership.
-            PublishInventorySnapshot();
+            PublishInventorySnapshot(resultTimestamp);
             RequestFullInventory();
             return;
         }
@@ -961,7 +969,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             request.ItemDefId,
             true,
             $"Steam 已完成 PlaytimeGenerator {request.ItemDefId} 的库存复查。",
-            []));
+            [], IsInventoryRecheck: true));
     }
 
     private static PlatformInventoryItem ToPlatformInventoryItem(SteamItemDetails_t item) => new(

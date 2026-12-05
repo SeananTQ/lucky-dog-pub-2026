@@ -22,6 +22,8 @@ public sealed class PendingBlindBoxReward
     public bool IsPlatformInventoryReward { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public ulong PlatformInstanceId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public uint PlatformQuantityAfterGrant { get; set; }
     public bool CompletesSchedule { get; set; } = true;
     public double TotalPlaySeconds { get; set; }
     public string DebugText { get; set; } = "";
@@ -43,6 +45,8 @@ public sealed class PendingBlindBoxPreparation
     public bool IsLate { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool StopRetryAfterFallback { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EmptyResultConfirmed { get; set; }
     public double SubmittedAtTotalPlaySeconds { get; set; }
     public double RetryNotBeforeTotalPlaySeconds { get; set; }
     public Dictionary<ulong, uint> InventoryQuantitiesBeforeRequest { get; set; } = new();
@@ -56,6 +60,8 @@ public sealed class PreparedBlindBoxReward
     public int ScheduleId { get; set; }
     public int BlindBoxId { get; set; }
     public ulong PlatformInstanceId { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public uint PlatformQuantityAfterGrant { get; set; }
     public int SteamItemDefId { get; set; }
     public int ItemId { get; set; }
     public bool IsLate { get; set; }
@@ -144,6 +150,8 @@ public sealed class BlindBoxOpenResult
 
 public sealed class BlindBoxRuntimeState
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlatformInventoryAccountingState? InventoryAccounting { get; set; }
     /// <summary>
     /// 已正式完成的首轮奖励序列最高稳定进度值。SequenceIndex 仅保留用于旧存档迁移、
     /// Debug 展示和兼容现有运行时代码；插入新 Schedule 后由本字段重新推导索引。

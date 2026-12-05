@@ -89,11 +89,18 @@ internal static class ItemAvailabilityRegressionSmoke
         inventory.SetDebugPreviewEquipment(new Dictionary<EItemType, int?> { [EItemType.Headwear] = hat });
         Require((inventory.GetEquipped(EItemType.Headwear)?.Id == hat) == usable, "debug preview must honor status");
 
-        using var data = new GameData();
-        typeof(GameData).GetField("_blindBoxLocalTestMode", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(data, true);
-        data.Inventory.LoadState(InitialItems(), new Dictionary<string, int>(), emitChanged: false);
-        data.AddItem(hat, source: PlayerProgressSource.Debug);
-        Require(!data.Inventory.Owns(hat), "local and debug grants must not produce stopped items");
+        var data = new GameData();
+        try
+        {
+            typeof(GameData).GetField("_blindBoxLocalTestMode", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(data, true);
+            data.Inventory.LoadState(InitialItems(), new Dictionary<string, int>(), emitChanged: false);
+            data.AddItem(hat, source: PlayerProgressSource.Debug);
+            Require(!data.Inventory.Owns(hat), "local and debug grants must not produce stopped items");
+        }
+        finally
+        {
+            data.Free();
+        }
     }
 
     private static Dictionary<int, int> InitialItems() => LubanData.Tables.TbItem.DataList

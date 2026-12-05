@@ -26,6 +26,10 @@ internal static class BlindBoxInventoryRegressionSmoke
     public static void Run()
     {
         VerifyResultOrdering();
+        VerifyEmptyAndUnknownCallbacks();
+        VerifyTwoRewardsInOneStack();
+        VerifyPersistentQuantityObservations();
+        VerifyLegacyDeferredMigration();
         VerifySteamCallbackOrdering();
         foreach (var previousCount in new[] { 0, 1, 3 })
         {
@@ -35,9 +39,189 @@ internal static class BlindBoxInventoryRegressionSmoke
         GD.Print("[BlindBoxInventoryRegressionSmoke] Passed inventory result ordering, stale same-stack snapshots, equipped ownership, deferred/prepared/reveal handoff, reward-state serialization, unrelated recovery and final quantities.");
     }
 
+    private static void Observe(GameData data, PlatformInventoryItem[] items, uint timestamp, double seconds)
+    {
+        data.GetType().GetProperty(nameof(GameData.TotalPlaySeconds))!.SetValue(data, seconds);
+        Call(data, "ReconcileInventorySnapshot", new PlatformInventorySnapshot(
+            true, "offline regression", items.Select(x => x.ItemDefId).ToHashSet(), items, timestamp));
+    }
+
+    private static void VerifyEmptyAndUnknownCallbacks()
+    {
+        using var dataScope = new Sandbox(1);
+        var data = dataScope.Data;
+        Observe(data, Snapshot(1), 100, 0);
+        var state = State(data);
+        var first = new PendingBlindBoxPreparation { ScheduleId = 1001, BlindBoxId = 1001,
+            GeneratorItemDefId = 700101, InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } };
+        Call(data, "CompletePreparedReward", state, first, Snapshot(2)[0]);
+        Observe(data, Snapshot(1), 201, 1);
+        var baseline = (Dictionary<ulong, uint>)Call(data, "BuildBlindBoxInventoryBaseline", (object)Snapshot(1))!;
+        Require(baseline[HatInstance] == 2, "next request inherited a rolled-back quantity");
+        state.GeneratorActivation = new() { PendingActivation = new() { ScheduleId = 1002,
+            BlindBoxId = 1002, GeneratorItemDefId = 700102, InventoryQuantitiesBeforeRequest = baseline } };
+        Call(data, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700102, true, "empty", []));
+        Observe(data, Snapshot(2), 202, 2);
+        Require(state.GeneratorActivation.PendingActivation == null && state.GeneratorActivation.DeferredReward == null
+                && data.Inventory.GetCount(HatId) == 1 && !data.HasRecoveredItems,
+            "successful empty activation stole the previous reward or queued recovery");
+
+        using var emptyScope = new Sandbox(1);
+
+        var empty = emptyScope.Data;
+        Observe(empty, Snapshot(1), 100, 0);
+        State(empty).PendingPreparation = first;
+        Call(empty, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700101, true, "empty", []));
+        Observe(empty, Snapshot(2), 101, 1);
+        Require(State(empty).PreparedReward == null && first.EmptyResultConfirmed
+                && empty.Inventory.GetCount(HatId) == 2 && empty.HasRecoveredItems,
+            "known empty preparation acquired an unrelated increment instead of recovering it");
+        Set(empty, "_blindBoxLocalTestRuntimeState", JsonSerializer.Deserialize<BlindBoxRuntimeState>(
+            JsonSerializer.Serialize(State(empty)))!);
+        Observe(empty, Snapshot(3), 102, 2);
+        Require(State(empty).PreparedReward == null, "empty-outcome guard did not survive restart");
+        State(empty).PendingPreparation!.StopRetryAfterFallback = true;
+        Observe(empty, Snapshot(3), 103, 3);
+        Require(State(empty).PendingPreparation == null, "known-empty fallback blocked subsequent generators");
+
+        using var unknownScope = new Sandbox(1);
+
+        var unknown = unknownScope.Data;
+        Observe(unknown, Snapshot(1), 100, 0);
+        State(unknown).PendingPreparation = new() { ScheduleId = 1001, BlindBoxId = 1001,
+            GeneratorItemDefId = 700101, InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } };
+        Call(unknown, "OnPlatformPlaytimeDropCompleted",
+            new PlatformPlaytimeDropResult(700101, true, "verification only", [], IsInventoryRecheck: true));
+        Observe(unknown, Snapshot(2), 101, 1);
+        Require(State(unknown).PreparedReward?.PlatformQuantityAfterGrant == 2
+                && unknown.Inventory.GetCount(HatId) == 1 && !unknown.HasRecoveredItems,
+            "lost callback could no longer recover its real reward");
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Empty callback, stale next baseline, restart and unknown-result checks passed.");
+    }
+
+    private static void VerifyTwoRewardsInOneStack()
+    {
+        using var dataScope = new Sandbox(1);
+        var data = dataScope.Data;
+        data.GetType().GetProperty(nameof(GameData.Chips))!.SetValue(data, 10000);
+        Observe(data, Snapshot(1), 100, 0);
+        var state = State(data);
+        state.PendingPreparation = new() { ScheduleId = 1001, BlindBoxId = 1001, GeneratorItemDefId = 700101,
+            InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } };
+        Call(data, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700101, true, "grant", Snapshot(2)));
+        state.GeneratorActivation = new() { PendingActivation = new() { ScheduleId = 1002, BlindBoxId = 1002,
+            GeneratorItemDefId = 700102, InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 2 } } };
+        Call(data, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700102, true, "grant", Snapshot(3)));
+        Observe(data, Snapshot(3), 201, 1);
+        Require(data.Inventory.GetCount(HatId) == 1 && !data.HasRecoveredItems,
+            "two distinct pending units in one stack were only withheld once");
+        for (var scheduleId = 1001; scheduleId <= 1002; scheduleId++)
+        {
+            var prepared = state.PreparedReward!;
+            Require(prepared != null, "second distinct reward did not promote");
+            var locked = new LockedBlindBoxPresentation { ScheduleId = scheduleId, BlindBoxId = prepared!.BlindBoxId,
+                Kind = LockedBlindBoxPresentationKind.PreparedSteam, PreparedPlatformInstanceId = HatInstance };
+            state.LockedPresentation = locked;
+            Set(data, "_saveDataMode", SettingsManager.SaveDataMode.DebugAllItems);
+            Call(data, "FinalizePreparedBlindBoxOpen", LubanData.Tables.TbBlindBoxSchedule.Get(scheduleId),
+                LubanData.Tables.TbBlindBox.Get(prepared.BlindBoxId), locked);
+            Require(data.PendingBlindBoxReward?.PlatformQuantityAfterGrant == (uint)(scheduleId - 999),
+                "reveal lost its quantity identity");
+            data.MarkPendingBlindBoxRewardShown();
+            data.ClaimPendingBlindBoxReward();
+            data.ClaimPendingBlindBoxReward();
+            Set(data, "_saveDataMode", SettingsManager.SaveDataMode.LocalSave);
+            Observe(data, Snapshot(3), (uint)scheduleId, scheduleId);
+            Require(data.Inventory.GetCount(HatId) == scheduleId - 999 && !data.HasRecoveredItems,
+                "a distinct reward was lost, double-counted or recovered during handoff");
+        }
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Two same-stack rewards each claimed exactly once.");
+    }
+
+    private static void VerifyPersistentQuantityObservations()
+    {
+        using var dataScope = new Sandbox(2);
+        var data = dataScope.Data;
+        Observe(data, Snapshot(2), 200, 0);
+        var saved = JsonSerializer.Serialize(State(data));
+        using var restartedScope = new Sandbox(2);
+        var restarted = restartedScope.Data;
+        Set(restarted, "_blindBoxLocalTestRuntimeState", JsonSerializer.Deserialize<BlindBoxRuntimeState>(saved)!);
+        Observe(restarted, Snapshot(1), 201, 1);
+        Observe(restarted, Snapshot(1), 201, 40);
+        Require(restarted.Inventory.GetCount(HatId) == 2 && !restarted.HasRecoveredItems,
+            "repeated cached reduction removed a confirmed item after restart");
+        Observe(restarted, Snapshot(2), 202, 41);
+        Require(!restarted.HasRecoveredItems, "quantity restoration fabricated recovery");
+        Observe(restarted, Snapshot(1), 300, 50);
+        Observe(restarted, Snapshot(1), 301, 81);
+        Require(restarted.Inventory.GetCount(HatId) == 1, "confirmed real reduction was blocked forever");
+        var baseline = (Dictionary<ulong, uint>)Call(restarted, "BuildBlindBoxInventoryBaseline", (object)Snapshot(1))!;
+        Require(baseline[HatInstance] == 1, "confirmed reduction did not update the next request baseline");
+        Observe(restarted, Snapshot(2), 302, 82);
+        Require(restarted.GetRecoveredItemCounts().GetValueOrDefault(HatId) == 1,
+            "genuine later gain was suppressed by a permanent quantity high-water mark");
+        using var otherAccountScope = new Sandbox(0);
+        var otherAccount = otherAccountScope.Data;
+        Require(State(otherAccount).InventoryAccounting == null, "new account inherited another account's ledger");
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Restart, stale/repeated/fresh snapshots, genuine decrease and recovery passed.");
+    }
+
+    private static void VerifyLegacyDeferredMigration()
+    {
+        var fixtureArg = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--inventory-regression-save="));
+        var original = fixtureArg == null ? new SaveProfile { Chips = 3508, TotalPlaySeconds = 851,
+            OwnedItemCounts = new() { [HatId] = 1 }, EquippedItemIdsByType = new() { [nameof(EItemType.Headwear)] = HatId },
+            BlindBoxRuntimeState = new() { SequenceProgressInitialized = true, SequenceProgressCheckpoint = 2000,
+                SequenceIndex = 2, GeneratorActivation = new() { ActivatedAtTotalPlaySecondsByGenerator = new() { [700104] = 724 },
+                    DeferredReward = new() { ScheduleId = 1004, BlindBoxId = 1001, ItemId = HatId,
+                        SteamItemDefId = LubanData.Tables.TbItem.Get(HatId).SteamItemDefId, PlatformInstanceId = HatInstance } } } }
+            : JsonSerializer.Deserialize<SaveProfile>(System.IO.File.ReadAllText(fixtureArg.Split('=', 2)[1]))!;
+        var originalJson = JsonSerializer.Serialize(original);
+        Require(!originalJson.Contains("PlatformQuantityAfterGrant") && !originalJson.Contains("InventoryAccounting"),
+            "new default fields changed the legacy save's serialized integrity payload");
+        foreach (var serverQuantity in new uint[] { 1, 2, 3 })
+        {
+            var profile = JsonSerializer.Deserialize<SaveProfile>(originalJson)!;
+            var legacy = profile.BlindBoxRuntimeState.GeneratorActivation!.DeferredReward!;
+            using var dataScope = new Sandbox(0);
+            var data = dataScope.Data;
+            data.GetType().GetProperty(nameof(GameData.Chips))!.SetValue(data, profile.Chips);
+            data.Inventory.LoadState(profile.OwnedItemCounts, profile.EquippedItemIdsByType, profile.NewItemIds ?? [], false);
+            Set(data, "_blindBoxLocalTestRuntimeState", profile.BlindBoxRuntimeState);
+            var stock = profile.OwnedItemCounts.Where(p => LubanData.Tables.TbItem.GetOrDefault(p.Key)?.SteamItemDefId > 0)
+                .Select(p => new PlatformInventoryItem(p.Key == legacy.ItemId ? legacy.PlatformInstanceId : (ulong)p.Key + 10000,
+                    LubanData.Tables.TbItem.Get(p.Key).SteamItemDefId, p.Key == legacy.ItemId ? serverQuantity : (uint)p.Value)).ToArray();
+            Observe(data, stock, 1000, profile.TotalPlaySeconds);
+            Require(State(data).GeneratorActivation!.DeferredReward == null
+                    && data.Inventory.GetCount(legacy.ItemId) == serverQuantity
+                    && State(data).SequenceProgressCheckpoint == original.BlindBoxRuntimeState.SequenceProgressCheckpoint,
+                "legacy ghost reserved an owned item, invented a copy or advanced progress");
+            Require(!((Dictionary<int, int>)Field(data, "_expectedPlatformItemIncreaseCounts")).ContainsKey(legacy.ItemId),
+                "unused migration allowance could hide a later genuine recovery");
+            foreach (var pair in profile.OwnedItemCounts.Where(x => x.Key != legacy.ItemId))
+                Require(data.Inventory.GetCount(pair.Key) == pair.Value, "migration changed an unrelated item");
+            Require(data.Chips == original.Chips
+                    && data.Inventory.GetEquippedIdsByTypeName().OrderBy(p => p.Key)
+                        .SequenceEqual(profile.EquippedItemIdsByType.OrderBy(p => p.Key))
+                    && State(data).GeneratorActivation!.ActivatedAtTotalPlaySecondsByGenerator.OrderBy(p => p.Key)
+                        .SequenceEqual(original.BlindBoxRuntimeState.GeneratorActivation!.ActivatedAtTotalPlaySecondsByGenerator.OrderBy(p => p.Key)),
+                "migration changed chips, equipment or existing generator eligibility");
+            var stateJson = JsonSerializer.Serialize(State(data));
+            Set(data, "_blindBoxLocalTestRuntimeState", JsonSerializer.Deserialize<BlindBoxRuntimeState>(stateJson)!);
+            Observe(data, stock, 1001, profile.TotalPlaySeconds + 1);
+            Require(data.Inventory.GetCount(legacy.ItemId) == serverQuantity
+                    && State(data).GeneratorActivation!.DeferredReward == null,
+                "migration/restart duplicated or resurrected the released reservation");
+        }
+        Require(JsonSerializer.Serialize(original) == originalJson, "regression mutated its source fixture");
+        GD.Print($"[BlindBoxInventoryRegressionSmoke] Legacy save {(fixtureArg == null ? "synthetic" : "read-only account backup")} passed with server quantities 1/2/3; no platform write service attached.");
+    }
+
     private static void VerifySteamCallbackOrdering()
     {
-        using var data = CreateSandbox(1);
+        using var dataScope = new Sandbox(1);
+        var data = dataScope.Data;
         var serviceType = typeof(SteamGamePlatformService);
         var platform = (SteamGamePlatformService)RuntimeHelpers.GetUninitializedObject(serviceType);
         Set(platform, "_ownedInventoryItemDefIds", new HashSet<int>());
@@ -133,7 +317,8 @@ internal static class BlindBoxInventoryRegressionSmoke
 
     private static void VerifyPreparedReward(int previousCount, bool deferred)
     {
-        using var data = CreateSandbox(previousCount);
+        using var dataScope = new Sandbox(previousCount);
+        var data = dataScope.Data;
         var state = State(data);
         var hat = LubanData.Tables.TbItem.Get(HatId);
         var confirmed = new PlatformInventoryItem(HatInstance, hat.SteamItemDefId, (uint)previousCount + 1);
@@ -252,6 +437,13 @@ internal static class BlindBoxInventoryRegressionSmoke
         Require(data.Inventory.GetCount(HatId) == previousCount,
             $"{label}: completed reward permanently blocked a genuine inventory decrease");
         GD.Print($"[BlindBoxInventoryRegressionSmoke] {label}: stale/reload/reveal and recovery checks passed.");
+    }
+
+    private sealed class Sandbox : IDisposable
+    {
+        public GameData Data { get; }
+        public Sandbox(int previousCount) => Data = CreateSandbox(previousCount);
+        public void Dispose() => Data.Free();
     }
 
     private static GameData CreateSandbox(int previousCount)

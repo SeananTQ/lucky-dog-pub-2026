@@ -1170,6 +1170,7 @@ public partial class GameData : Node
 
         ActiveBlindBoxRuntimeState.PreparedReward = null;
         PendingBlindBoxReward = result.PendingReward;
+        PendingBlindBoxReward.PlatformQuantityAfterGrant = prepared.PlatformQuantityAfterGrant;
         PendingBlindBoxReward.CompletesSchedule =
             _blindBoxService.ConsumeOpenedPresentation(ActiveBlindBoxRuntimeState);
 #if DEBUG
@@ -1392,7 +1393,7 @@ public partial class GameData : Node
             return;
         }
 
-        var baseline = BuildInstanceQuantityMap(_platformInventoryService.InventoryItems);
+        var baseline = BuildBlindBoxInventoryBaseline(_platformInventoryService.InventoryItems);
 #if DEBUG
         if (_steamMockSimulationActive)
             ConfigureSteamMockBlindBox(schedule, box);
@@ -1415,7 +1416,8 @@ public partial class GameData : Node
             + BlindBoxService.SteamPlaytimeDropMinimumAttemptIntervalSeconds;
         if (isRetry)
         {
-            pending!.Phase = BlindBoxPreparationPhase.Submitted;
+            pending!.EmptyResultConfirmed = false;
+            pending.Phase = BlindBoxPreparationPhase.Submitted;
             pending.SubmittedAtTotalPlaySeconds = TotalPlaySeconds;
             pending.RetryNotBeforeTotalPlaySeconds = 0.0;
             pending.InventoryQuantitiesBeforeRequest = baseline;
@@ -1483,7 +1485,7 @@ public partial class GameData : Node
         if (box is not { IsEnabled: true, IsPlatformInventoryRequired: true })
             return false;
 
-        var baseline = BuildInstanceQuantityMap(_platformInventoryService!.InventoryItems);
+        var baseline = BuildBlindBoxInventoryBaseline(_platformInventoryService!.InventoryItems);
 #if DEBUG
         if (_steamMockSimulationActive)
             ConfigureSteamMockBlindBox(schedule, box);
@@ -1533,11 +1535,23 @@ public partial class GameData : Node
         }
 
         var pending = runtimeState.PendingPreparation;
-        if (pending == null
+        if (pending == null || pending.EmptyResultConfirmed
             || pending.GeneratorItemDefId != result.GeneratorItemDefId)
             return;
 
         GD.Print($"[BlindBox] {result.Message}");
+        if (result.Succeeded && !result.IsInventoryRecheck && result.ChangedItems.Count == 0)
+        {
+            pending.EmptyResultConfirmed = true;
+            pending.Phase = BlindBoxPreparationPhase.RetryWaiting;
+            pending.RetryNotBeforeTotalPlaySeconds = Math.Max(TotalPlaySeconds,
+                pending.SubmittedAtTotalPlaySeconds + BlindBoxService.SteamPlaytimeDropMinimumAttemptIntervalSeconds);
+            if (pending.StopRetryAfterFallback)
+                runtimeState.PendingPreparation = null;
+            SaveImmediatelyIfUsingLocalSave();
+            EmitSignal(SignalName.BlindBoxStateChanged);
+            return;
+        }
         var resolveReason = "platform_request_failed";
         if (result.Succeeded
             && TryResolvePreparedReward(pending, result.ChangedItems, out var prepared, out resolveReason))
@@ -1579,12 +1593,34 @@ public partial class GameData : Node
         if (_blindBoxLocalTestMode && !_steamMockSimulationActive)
             return;
 #endif
+        ReconcileInventorySnapshot(snapshot);
+    }
+
+    private void ReconcileInventorySnapshot(PlatformInventorySnapshot snapshot)
+    {
+        ReconcileLegacyDeferredReward();
+        var items = InventoryAccounting.Observe(snapshot.Items, snapshot.ResultTimestamp, TotalPlaySeconds);
         ReconcileBlindBoxCompletionReceipts(snapshot.OwnedItemDefIds);
-        ReconcilePendingPlaytimeGeneratorActivation(snapshot.Items);
-        ReconcilePendingPreparation(snapshot.Items);
-        ReconcilePreparedRewardPresence(snapshot.Items);
-        ReconcileDeferredActivationRewardPresence(snapshot.Items);
-        ReconcilePlatformInventory(snapshot.Items);
+        ReconcilePendingPlaytimeGeneratorActivation(items);
+        ReconcilePendingPreparation(items);
+        ReconcilePreparedRewardPresence(items);
+        ReconcileDeferredActivationRewardPresence(items);
+        var releasedItemId = InventoryAccounting.LegacyReleasedItemId;
+        var previousExpected = _expectedPlatformItemIncreaseCounts.GetValueOrDefault(releasedItemId);
+        if (releasedItemId > 0)
+            _expectedPlatformItemIncreaseCounts[releasedItemId] = previousExpected + 1;
+        ReconcilePlatformInventory(items);
+        if (releasedItemId > 0)
+        {
+            // Migration only suppresses an already known unit on this first trusted sync.
+            // An unused allowance must not hide a later, genuine recovered item.
+            var remaining = Math.Min(previousExpected,
+                _expectedPlatformItemIncreaseCounts.GetValueOrDefault(releasedItemId));
+            if (remaining == 0) _expectedPlatformItemIncreaseCounts.Remove(releasedItemId);
+            else _expectedPlatformItemIncreaseCounts[releasedItemId] = remaining;
+            InventoryAccounting.LegacyReleasedItemId = 0;
+        }
+        SaveImmediatelyIfUsingLocalSave();
         TryAutoRestoreFirstAvailableOutfitPreset();
     }
 
@@ -1596,6 +1632,14 @@ public partial class GameData : Node
         var pending = activation.PendingActivation;
         if (pending == null)
             return;
+
+        // Known empty/invalid successful callbacks cannot acquire a reward from an unrelated
+        // later inventory delta. This also closes legacy persisted successful empty callbacks.
+        if (pending.CallbackCompleted && pending.CallbackSucceeded)
+        {
+            CompleteActivationWithoutReward(runtimeState, pending);
+            return;
+        }
 
         if (!pending.CallbackCompleted)
         {
@@ -1671,11 +1715,13 @@ public partial class GameData : Node
         var activation = GetGeneratorActivationState(runtimeState);
         activation.ActivatedAtTotalPlaySecondsByGenerator[
             pending.GeneratorItemDefId] = pending.SubmittedAtTotalPlaySeconds;
+        InventoryAccounting.Confirm(reward);
         activation.DeferredReward = new PreparedBlindBoxReward
         {
             ScheduleId = pending.ScheduleId,
             BlindBoxId = pending.BlindBoxId,
             PlatformInstanceId = reward.InstanceId,
+            PlatformQuantityAfterGrant = reward.Quantity,
             SteamItemDefId = reward.ItemDefId,
             ItemId = item.Id,
             IsLate = false,
@@ -1688,6 +1734,7 @@ public partial class GameData : Node
             ["blindBoxId"] = pending.BlindBoxId,
             ["generatorItemDefId"] = pending.GeneratorItemDefId,
             ["platformInstanceId"] = reward.InstanceId,
+            ["platformQuantityAfterGrant"] = reward.Quantity,
             ["steamItemDefId"] = reward.ItemDefId,
             ["itemId"] = item.Id,
         });
@@ -1764,7 +1811,7 @@ public partial class GameData : Node
         var stillExists = platformItems.Any(item =>
             item.InstanceId == prepared.PlatformInstanceId
             && item.ItemDefId == prepared.SteamItemDefId
-            && item.Quantity > 0);
+            && item.Quantity >= Math.Max(1u, prepared.PlatformQuantityAfterGrant));
         if (stillExists)
         {
             if (prepared.MarkPresent())
@@ -1812,7 +1859,7 @@ public partial class GameData : Node
         var stillExists = platformItems.Any(item =>
             item.InstanceId == deferred.PlatformInstanceId
             && item.ItemDefId == deferred.SteamItemDefId
-            && item.Quantity > 0);
+            && item.Quantity >= Math.Max(1u, deferred.PlatformQuantityAfterGrant));
         if (stillExists)
         {
             if (deferred.MarkPresent())
@@ -1925,6 +1972,15 @@ public partial class GameData : Node
         var pending = runtimeState.PendingPreparation;
         if (pending == null)
             return;
+        if (pending.EmptyResultConfirmed)
+        {
+            if (pending.StopRetryAfterFallback)
+            {
+                runtimeState.PendingPreparation = null;
+                SaveImmediatelyIfUsingLocalSave();
+            }
+            return;
+        }
 
         if (TryResolvePreparedReward(pending, platformItems, out var prepared, out var reason))
         {
@@ -1987,7 +2043,7 @@ public partial class GameData : Node
             .Where(platformItem =>
             {
                 pending.InventoryQuantitiesBeforeRequest.TryGetValue(platformItem.InstanceId, out var before);
-                return platformItem.Quantity > before;
+                return platformItem.Quantity > Math.Max(before, HighestReservedQuantity(platformItem.InstanceId));
             })
             .GroupBy(platformItem => platformItem.InstanceId)
             .Select(group => group.OrderByDescending(item => item.Quantity).First())
@@ -2022,11 +2078,13 @@ public partial class GameData : Node
         if (item == null)
             return;
 
+        InventoryAccounting.Confirm(reward);
         runtimeState.PreparedReward = new PreparedBlindBoxReward
         {
             ScheduleId = pending.ScheduleId,
             BlindBoxId = pending.BlindBoxId,
             PlatformInstanceId = reward.InstanceId,
+            PlatformQuantityAfterGrant = reward.Quantity,
             SteamItemDefId = reward.ItemDefId,
             ItemId = item.Id,
             IsLate = pending.IsLate,
@@ -2043,6 +2101,7 @@ public partial class GameData : Node
             ["blindBoxId"] = pending.BlindBoxId,
             ["generatorItemDefId"] = pending.GeneratorItemDefId,
             ["platformInstanceId"] = reward.InstanceId,
+            ["platformQuantityAfterGrant"] = reward.Quantity,
             ["steamItemDefId"] = reward.ItemDefId,
             ["itemId"] = item.Id,
             ["isLate"] = pending.IsLate,
@@ -2090,24 +2149,10 @@ public partial class GameData : Node
             .ToDictionary(
                 group => group.Key,
                 group => checked((int)group.Sum(item => (long)item.Quantity)));
-        var withheldInstanceIds = new HashSet<ulong>();
-        if (ActiveBlindBoxRuntimeState.PreparedReward is { PlatformInstanceId: > 0 } preparedReward)
-            withheldInstanceIds.Add(preparedReward.PlatformInstanceId);
-        if (GetGeneratorActivationState(ActiveBlindBoxRuntimeState).DeferredReward is
-            { PlatformInstanceId: > 0 } deferredActivationReward)
-            withheldInstanceIds.Add(deferredActivationReward.PlatformInstanceId);
-        if (PendingBlindBoxReward is
-            {
-                IsPlatformInventoryReward: true,
-                PlatformInstanceId: > 0,
-            } pendingReward)
-            withheldInstanceIds.Add(pendingReward.PlatformInstanceId);
-
-        foreach (var instanceId in withheldInstanceIds)
+        foreach (var reservation in GetReservedInventoryUnits().Distinct())
         {
-            var platformItem = platformItems.FirstOrDefault(item =>
-                item.InstanceId == instanceId && item.Quantity > 0);
-            if (platformItem.InstanceId != 0
+            var platformItem = platformItems.FirstOrDefault(item => item.InstanceId == reservation.InstanceId);
+            if (platformItem.Quantity >= Math.Max(1u, reservation.Quantity)
                 && countsByItemDef.TryGetValue(platformItem.ItemDefId, out var count))
                 countsByItemDef[platformItem.ItemDefId] = Math.Max(0, count - 1);
         }
@@ -2329,6 +2374,11 @@ public partial class GameData : Node
         PendingPlaytimeGeneratorActivation pending,
         PlatformPlaytimeDropResult result)
     {
+        if (result.Succeeded && !result.IsInventoryRecheck && result.ChangedItems.Count == 0)
+        {
+            CompleteActivationWithoutReward(runtimeState, pending);
+            return;
+        }
         var callbackSummary = !result.Succeeded
             ? $"请求未成功（{result.Message}），等待重连或复查。"
             : result.ChangedItems.Count > 0
@@ -2349,7 +2399,7 @@ public partial class GameData : Node
             return;
         }
 
-        pending.CallbackCompleted = true;
+        pending.CallbackCompleted = !result.IsInventoryRecheck;
         pending.CallbackSucceeded = result.Succeeded;
         DiagnosticLog.Record("playtime_generator_activation_callback", new Dictionary<string, object>
         {
@@ -3662,6 +3712,7 @@ public partial class GameData : Node
                 pair => pair.Key,
                 pair => Math.Min(pair.Value, Inventory.GetCount(pair.Key)));
 
+        ReconcileLegacyDeferredReward();
         if (PendingBlindBoxReward != null)
         {
             // A reveal is presentation only. On a later process launch, settle the selected

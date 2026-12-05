@@ -28,7 +28,8 @@ public sealed record PlatformInventorySnapshot(
     bool Succeeded,
     string Message,
     IReadOnlySet<int> OwnedItemDefIds,
-    IReadOnlyList<PlatformInventoryItem> Items);
+    IReadOnlyList<PlatformInventoryItem> Items,
+    uint ResultTimestamp = 0);
 
 public readonly record struct PlatformPromoItemGrantResult(
     int PromoItemDefId,
@@ -42,4 +43,5 @@ public sealed record PlatformPlaytimeDropResult(
     int GeneratorItemDefId,
     bool Succeeded,
     string Message,
-    IReadOnlyList<PlatformInventoryItem> ChangedItems);
+    IReadOnlyList<PlatformInventoryItem> ChangedItems,
+    bool IsInventoryRecheck = false);

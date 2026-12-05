@@ -109,3 +109,7 @@ LuckyDogRise.Rooms.Poker.PokerPublicView
 LuckyDogRise.Rooms.Poker.PokerPlayerView
 LuckyDogRise.Rooms.Poker.PokerHandValue
 LuckyDogRise.Rooms.Poker.PokerBestHand
+
+# Persisted per-account inventory observations used by blind-box recovery.
+LuckyDogRise.PlatformInventoryAccountingState
+LuckyDogRise.PlatformInventoryQuantityObservation
