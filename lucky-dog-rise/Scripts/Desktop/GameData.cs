@@ -1351,6 +1351,9 @@ public partial class GameData : Node
             if (TotalPlaySeconds < pending.RetryNotBeforeTotalPlaySeconds)
                 return;
 
+            if (BlindBoxService.HasRecoveryFallback(runtimeState, pending.ScheduleId))
+                return;
+
             schedule = LubanData.Tables.TbBlindBoxSchedule.GetOrDefault(pending.ScheduleId);
             box = LubanData.Tables.TbBlindBox.GetOrDefault(pending.BlindBoxId);
             if (schedule == null
@@ -1417,6 +1420,7 @@ public partial class GameData : Node
         if (isRetry)
         {
             pending!.EmptyResultConfirmed = false;
+            pending.RecoverOnConfirmation = false;
             pending.Phase = BlindBoxPreparationPhase.Submitted;
             pending.SubmittedAtTotalPlaySeconds = TotalPlaySeconds;
             pending.RetryNotBeforeTotalPlaySeconds = 0.0;
@@ -1610,6 +1614,7 @@ public partial class GameData : Node
         if (releasedItemId > 0)
             _expectedPlatformItemIncreaseCounts[releasedItemId] = previousExpected + 1;
         ReconcilePlatformInventory(items);
+        RecordVisibleInventoryUnits(items);
         if (releasedItemId > 0)
         {
             // Migration only suppresses an already known unit on this first trusted sync.
@@ -1728,7 +1733,14 @@ public partial class GameData : Node
             ConfirmedAtTotalPlaySeconds = TotalPlaySeconds,
         };
         activation.PendingActivation = null;
-        DiagnosticLog.Record("playtime_generator_activation_reward_deferred", new Dictionary<string, object>
+        if (pending.RecoverOnConfirmation)
+        {
+            ReleaseUnopenedReward(runtimeState, activation.DeferredReward);
+            activation.DeferredReward = null;
+        }
+        DiagnosticLog.Record(pending.RecoverOnConfirmation
+            ? "playtime_generator_activation_reward_recovered"
+            : "playtime_generator_activation_reward_deferred", new Dictionary<string, object>
         {
             ["scheduleId"] = pending.ScheduleId,
             ["blindBoxId"] = pending.BlindBoxId,
@@ -1738,10 +1750,11 @@ public partial class GameData : Node
             ["steamItemDefId"] = reward.ItemDefId,
             ["itemId"] = item.Id,
         });
-        GD.Print(
-            $"[BlindBox] 预热奖励暂存 Schedule={pending.ScheduleId}, "
-            + $"Generator={pending.GeneratorItemDefId}：Steam 提前返回装扮奖励，"
-            + "已暂存该实例，待该调度展示时揭晓。");
+        GD.Print(pending.RecoverOnConfirmation
+            ? $"[BlindBox] 启动复查确认预热奖励 Schedule={pending.ScheduleId}，交由库存找回，保留饮品机会。"
+            : $"[BlindBox] 预热奖励暂存 Schedule={pending.ScheduleId}, "
+              + $"Generator={pending.GeneratorItemDefId}：Steam 提前返回装扮奖励，"
+              + "已暂存该实例，待该调度展示时揭晓。");
         SaveImmediatelyIfUsingLocalSave();
         EmitSignal(SignalName.BlindBoxStateChanged);
     }
@@ -2043,7 +2056,8 @@ public partial class GameData : Node
             .Where(platformItem =>
             {
                 pending.InventoryQuantitiesBeforeRequest.TryGetValue(platformItem.InstanceId, out var before);
-                return platformItem.Quantity > Math.Max(before, HighestReservedQuantity(platformItem.InstanceId));
+                return platformItem.Quantity > Math.Max(before,
+                    Math.Max(HighestReservedQuantity(platformItem.InstanceId), HighestVisibleQuantity(platformItem.InstanceId)));
             })
             .GroupBy(platformItem => platformItem.InstanceId)
             .Select(group => group.OrderByDescending(item => item.Quantity).First())
@@ -2091,12 +2105,18 @@ public partial class GameData : Node
             ConfirmedAtTotalPlaySeconds = TotalPlaySeconds,
         };
         runtimeState.PendingPreparation = null;
+        if (pending.RecoverOnConfirmation)
+        {
+            ReleaseUnopenedReward(runtimeState, runtimeState.PreparedReward);
+            runtimeState.PreparedReward = null;
+        }
 #if DEBUG
         if (_steamMockPresentationAdvancePending && _steamMockSimulationActive)
             CompleteDeferredSteamMockPresentationAdvance();
 #endif
         DiagnosticLog.Record("blindbox_preparation_confirmed", new Dictionary<string, object>
         {
+            ["recoverOnConfirmation"] = pending.RecoverOnConfirmation,
             ["scheduleId"] = pending.ScheduleId,
             ["blindBoxId"] = pending.BlindBoxId,
             ["generatorItemDefId"] = pending.GeneratorItemDefId,
@@ -2442,6 +2462,8 @@ public partial class GameData : Node
                 : "ScheduledLocal";
         var previousProgressCheckpoint = ActiveBlindBoxRuntimeState.SequenceProgressCheckpoint;
         var firstOwnership = !Inventory.Owns(itemId);
+        if (isPlatformReward && InventoryAccounting.Instances.TryGetValue(platformInstanceId, out var knownUnit))
+            knownUnit.VisibleQuantity = Math.Max(knownUnit.VisibleQuantity, PendingBlindBoxReward.PlatformQuantityAfterGrant);
         PendingBlindBoxReward = null;
         AddItem(itemId, count: 1, markNew: true, source: PlayerProgressSource.BlindBox);
         _blindBoxService.RecordClaimedReward(ActiveBlindBoxRuntimeState, blindBoxId, itemId);
@@ -3713,6 +3735,7 @@ public partial class GameData : Node
                 pair => Math.Min(pair.Value, Inventory.GetCount(pair.Key)));
 
         ReconcileLegacyDeferredReward();
+        RecoverUnopenedRewardsOnStartup();
         if (PendingBlindBoxReward != null)
         {
             // A reveal is presentation only. On a later process launch, settle the selected

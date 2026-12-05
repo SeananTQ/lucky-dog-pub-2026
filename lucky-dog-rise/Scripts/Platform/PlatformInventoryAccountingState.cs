@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace LuckyDogRise;
 
@@ -58,6 +59,7 @@ public sealed class PlatformInventoryAccountingState
                 known.Quantity = quantity;
                 known.ReductionQuantity = null;
             }
+            known.VisibleQuantity = Math.Min(known.VisibleQuantity, known.Quantity);
             known.LastResultTimestamp = Math.Max(known.LastResultTimestamp, timestamp);
         }
         return Items();
@@ -70,6 +72,8 @@ public sealed class PlatformInventoryAccountingState
 
 public sealed class PlatformInventoryQuantityObservation
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public uint VisibleQuantity { get; set; }
     public int ItemDefId { get; set; }
     public uint Quantity { get; set; }
     public uint LastResultTimestamp { get; set; }

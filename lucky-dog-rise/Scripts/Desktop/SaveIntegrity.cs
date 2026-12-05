@@ -172,6 +172,7 @@ internal static class SaveIntegrity
         state ??= new BlindBoxRuntimeState();
         return new BlindBoxRuntimeState
         {
+            RecoveryFallbackScheduleIds = state.RecoveryFallbackScheduleIds?.Distinct().OrderBy(id => id).ToList(),
             SequenceIndex = state.SequenceIndex,
             ScheduleSeconds = state.ScheduleSeconds,
             LastClaimSeconds = state.LastClaimSeconds,
@@ -208,6 +209,7 @@ internal static class SaveIntegrity
         PendingPlaytimeGeneratorActivation? pending) =>
         pending == null ? null : new PendingPlaytimeGeneratorActivation
         {
+            RecoverOnConfirmation = pending.RecoverOnConfirmation,
             ScheduleId = pending.ScheduleId,
             BlindBoxId = pending.BlindBoxId,
             GeneratorItemDefId = pending.GeneratorItemDefId,
@@ -223,6 +225,7 @@ internal static class SaveIntegrity
     private static PendingBlindBoxPreparation? CanonicalizePreparation(PendingBlindBoxPreparation? pending) =>
         pending == null ? null : new PendingBlindBoxPreparation
         {
+            RecoverOnConfirmation = pending.RecoverOnConfirmation,
             ScheduleId = pending.ScheduleId,
             BlindBoxId = pending.BlindBoxId,
             GeneratorItemDefId = pending.GeneratorItemDefId,
@@ -253,6 +256,7 @@ internal static class SaveIntegrity
     private static LockedBlindBoxPresentation? CanonicalizeLockedPresentation(LockedBlindBoxPresentation? value) =>
         value == null ? null : new LockedBlindBoxPresentation
         {
+            PreserveScheduleOnClaim = value.PreserveScheduleOnClaim,
             ScheduleId = value.ScheduleId,
             BlindBoxId = value.BlindBoxId,
             Kind = value.Kind,

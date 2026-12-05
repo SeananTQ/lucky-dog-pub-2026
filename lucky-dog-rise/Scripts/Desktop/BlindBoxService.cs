@@ -47,6 +47,8 @@ public sealed class PendingBlindBoxPreparation
     public bool StopRetryAfterFallback { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool EmptyResultConfirmed { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RecoverOnConfirmation { get; set; }
     public double SubmittedAtTotalPlaySeconds { get; set; }
     public double RetryNotBeforeTotalPlaySeconds { get; set; }
     public Dictionary<ulong, uint> InventoryQuantitiesBeforeRequest { get; set; } = new();
@@ -102,6 +104,8 @@ public sealed class PreparedBlindBoxReward
 
 public sealed class PendingPlaytimeGeneratorActivation
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RecoverOnConfirmation { get; set; }
     public int ScheduleId { get; set; }
     public int BlindBoxId { get; set; }
     public int GeneratorItemDefId { get; set; }
@@ -134,6 +138,8 @@ public enum LockedBlindBoxPresentationKind
 
 public sealed class LockedBlindBoxPresentation
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool PreserveScheduleOnClaim { get; set; }
     public int ScheduleId { get; set; }
     public int BlindBoxId { get; set; }
     public LockedBlindBoxPresentationKind Kind { get; set; }
@@ -150,6 +156,9 @@ public sealed class BlindBoxOpenResult
 
 public sealed class BlindBoxRuntimeState
 {
+    // One unopened opportunity per Schedule, not a permanent ban on its Generator.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<int>? RecoveryFallbackScheduleIds { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlatformInventoryAccountingState? InventoryAccounting { get; set; }
     /// <summary>
@@ -271,7 +280,8 @@ public sealed class BlindBoxService
         var sequence = GetCurrentSequenceSchedule(runtimeState);
         if (sequence != null)
         {
-            if (sequence.SteamPlaytimeGeneratorItemDefId <= 0)
+            if (sequence.SteamPlaytimeGeneratorItemDefId <= 0
+                || HasRecoveryFallback(runtimeState, sequence.Id))
                 return false;
 
             schedule = sequence;
@@ -283,7 +293,8 @@ public sealed class BlindBoxService
         var loopSchedule = GetLoopSchedule();
         if (!runtimeState.LoopStageStarted
             || runtimeState.ScheduleSeconds < runtimeState.NextLoopTriggerSeconds
-            || loopSchedule?.SteamPlaytimeGeneratorItemDefId <= 0)
+            || loopSchedule?.SteamPlaytimeGeneratorItemDefId <= 0
+            || (loopSchedule != null && HasRecoveryFallback(runtimeState, loopSchedule.Id)))
             return false;
 
         schedule = loopSchedule;
@@ -324,7 +335,17 @@ public sealed class BlindBoxService
         if (configuredBox is not { IsEnabled: true })
             return changed;
 
-        if (runtimeState.PreparedReward is { } prepared)
+        if (HasRecoveryFallback(runtimeState, schedule.Id)
+            && GetFallbackRefreshmentBox(schedule) is { } recoveryFallback)
+        {
+            runtimeState.LockedPresentation = new LockedBlindBoxPresentation
+            {
+                ScheduleId = schedule.Id,
+                BlindBoxId = recoveryFallback.Id,
+                Kind = LockedBlindBoxPresentationKind.Fallback,
+            };
+        }
+        else if (runtimeState.PreparedReward is { } prepared)
         {
             var kind = prepared.IsLate
                 ? !schedule.IsLoopTrack && prepared.ScheduleId == schedule.Id
@@ -506,18 +527,58 @@ public sealed class BlindBoxService
         {
             var current = sequenceSchedules[firstIndex];
             if (current.SteamPlaytimeGeneratorItemDefId > 0)
-                return [current];
+                return HasRecoveryFallback(runtimeState, current.Id) ? [] : [current];
 
             var nextPlatformSchedule = sequenceSchedules
                 .Skip(firstIndex + 1)
                 .FirstOrDefault(schedule => schedule.SteamPlaytimeGeneratorItemDefId > 0);
             if (nextPlatformSchedule != null)
-                return [nextPlatformSchedule];
+                return HasRecoveryFallback(runtimeState, nextPlatformSchedule.Id) ? [] : [nextPlatformSchedule];
         }
 
         return GetLoopSchedule() is { SteamPlaytimeGeneratorItemDefId: > 0 } loopSchedule
+               && !HasRecoveryFallback(runtimeState, loopSchedule.Id)
             ? [loopSchedule]
             : [];
+    }
+
+    internal static bool HasRecoveryFallback(BlindBoxRuntimeState state, int scheduleId) =>
+        state.RecoveryFallbackScheduleIds?.Contains(scheduleId) == true;
+
+    internal void PreserveRecoveredRewardOpportunity(BlindBoxRuntimeState state, PreparedBlindBoxReward reward)
+    {
+        var locked = state.LockedPresentation;
+        if (locked != null && locked.PreparedPlatformInstanceId == reward.PlatformInstanceId
+            && locked.Kind is LockedBlindBoxPresentationKind.PreparedSteam
+                or LockedBlindBoxPresentationKind.DeferredSequenceSteam or LockedBlindBoxPresentationKind.LateSteam)
+        {
+            var lockedSchedule = LubanData.Tables.TbBlindBoxSchedule.GetOrDefault(locked.ScheduleId);
+            if (lockedSchedule != null && GetFallbackRefreshmentBox(lockedSchedule) is { } fallback)
+            {
+                locked.PreserveScheduleOnClaim |= locked.Kind == LockedBlindBoxPresentationKind.LateSteam;
+                locked.Kind = LockedBlindBoxPresentationKind.Fallback;
+                locked.BlindBoxId = fallback.Id;
+                locked.PreparedPlatformInstanceId = 0;
+            }
+        }
+
+        // A future preheated step keeps its own opportunity. A late reward whose step
+        // already finished uses the upcoming opportunity without rewinding the sequence.
+        var schedule = LubanData.Tables.TbBlindBoxSchedule.GetOrDefault(reward.ScheduleId);
+        var sequence = GetSequenceSchedules();
+        var index = sequence.FindIndex(entry => entry.Id == reward.ScheduleId);
+        if (schedule == null || (!schedule.IsLoopTrack && (index < 0 || index < state.SequenceIndex)))
+        {
+            if (locked != null) return; // Keep an existing drink or converted late presentation.
+            TryGetCurrentSchedule(state, out schedule);
+        }
+        if (schedule == null || schedule.SteamPlaytimeGeneratorItemDefId <= 0
+            || GetFallbackRefreshmentBox(schedule) == null)
+            return;
+
+        state.RecoveryFallbackScheduleIds ??= new();
+        if (!state.RecoveryFallbackScheduleIds.Contains(schedule.Id))
+            state.RecoveryFallbackScheduleIds.Add(schedule.Id);
     }
 
     public double GetSteamEligibilityRealSeconds(BlindBoxSchedule schedule) =>
@@ -831,7 +892,14 @@ public sealed class BlindBoxService
             return false;
 
         var schedule = LubanData.Tables.TbBlindBoxSchedule.GetOrDefault(presentation.ScheduleId);
-        var completesSchedule = presentation.Kind != LockedBlindBoxPresentationKind.LateSteam;
+        var completesSchedule = presentation.Kind != LockedBlindBoxPresentationKind.LateSteam
+                                && !presentation.PreserveScheduleOnClaim;
+        if (presentation.Kind == LockedBlindBoxPresentationKind.Fallback)
+        {
+            runtimeState.RecoveryFallbackScheduleIds?.Remove(presentation.ScheduleId);
+            if (runtimeState.RecoveryFallbackScheduleIds?.Count == 0)
+                runtimeState.RecoveryFallbackScheduleIds = null;
+        }
         if (presentation.Kind == LockedBlindBoxPresentationKind.Fallback
             && schedule is
             {

@@ -6,6 +6,60 @@ namespace LuckyDogRise;
 
 public partial class GameData
 {
+    private void RecoverUnopenedRewardsOnStartup()
+    {
+        var state = ActiveBlindBoxRuntimeState;
+        if (state.PendingPreparation is { } preparation)
+            preparation.RecoverOnConfirmation = true;
+        if (state.GeneratorActivation?.PendingActivation is { } activation)
+            activation.RecoverOnConfirmation = true;
+        if (state.PreparedReward is { } prepared)
+        {
+            ReleaseUnopenedReward(state, prepared);
+            state.PreparedReward = null;
+        }
+        if (state.GeneratorActivation?.DeferredReward is { } deferred)
+        {
+            ReleaseUnopenedReward(state, deferred);
+            state.GeneratorActivation.DeferredReward = null;
+        }
+    }
+
+    private void ReleaseUnopenedReward(BlindBoxRuntimeState state, PreparedBlindBoxReward reward)
+    {
+        // Only release the reservation. Trusted inventory reconciliation owns the count
+        // and recovery notice; no AddItem, Steam grant, payment or progress completion here.
+        _blindBoxService.PreserveRecoveredRewardOpportunity(state, reward);
+        DiagnosticLog.Record("blindbox_unopened_reward_released_on_startup", new Dictionary<string, object>
+        {
+            ["scheduleId"] = reward.ScheduleId,
+            ["itemId"] = reward.ItemId,
+            ["platformInstanceId"] = reward.PlatformInstanceId,
+            ["platformQuantityAfterGrant"] = reward.PlatformQuantityAfterGrant,
+            ["isLate"] = reward.IsLate,
+        });
+    }
+
+    private uint HighestVisibleQuantity(ulong instanceId) =>
+        InventoryAccounting.Instances.TryGetValue(instanceId, out var known) ? known.VisibleQuantity : 0;
+
+    private void RecordVisibleInventoryUnits(IReadOnlyList<PlatformInventoryItem> items)
+    {
+        // A stack can contain both a reserved blind-box unit and visible duplicates from
+        // other sources. Only newly attributed units consult this watermark; existing
+        // reservations keep their exact quantity ordinal until claimed or released.
+        var reserved = GetReservedInventoryUnits().ToHashSet();
+        foreach (var item in items)
+        {
+            var quantity = item.Quantity;
+            while (quantity > 0 && (reserved.Contains((item.InstanceId, quantity))
+                                   || (quantity == item.Quantity && reserved.Contains((item.InstanceId, 0u)))))
+                quantity--;
+            if (InventoryAccounting.Instances.TryGetValue(item.InstanceId, out var known))
+                known.VisibleQuantity = Math.Max(known.VisibleQuantity, quantity);
+        }
+    }
+
     private PlatformInventoryAccountingState InventoryAccounting =>
         ActiveBlindBoxRuntimeState.InventoryAccounting ??= new();
 
@@ -65,6 +119,7 @@ public partial class GameData
         // Steam inventory reconciliation instead of adding it again or requesting a replacement.
         // Existing eligibility timestamps and sequence progress are deliberately preserved.
         activation.DeferredReward = null;
+        _blindBoxService.PreserveRecoveredRewardOpportunity(ActiveBlindBoxRuntimeState, legacy);
         ledger.LegacyReleasedItemId = legacy.ItemId;
         if (_recoveredItemCounts.TryGetValue(legacy.ItemId, out var recovered))
         {

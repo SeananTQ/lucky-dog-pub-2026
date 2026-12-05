@@ -31,6 +31,11 @@ internal static class BlindBoxInventoryRegressionSmoke
         VerifyPersistentQuantityObservations();
         VerifyLegacyDeferredMigration();
         VerifySteamCallbackOrdering();
+        VerifyStartupRecovery();
+        VerifyRestartedUnknownRequests();
+        VerifyVisibleUnitsCannotBeReassigned();
+        VerifyStartupAccountBackup();
+        VerifyRecoverySaveCompatibility();
         foreach (var previousCount in new[] { 0, 1, 3 })
         {
             VerifyPreparedReward(previousCount, deferred: false);
@@ -44,6 +49,290 @@ internal static class BlindBoxInventoryRegressionSmoke
         data.GetType().GetProperty(nameof(GameData.TotalPlaySeconds))!.SetValue(data, seconds);
         Call(data, "ReconcileInventorySnapshot", new PlatformInventorySnapshot(
             true, "offline regression", items.Select(x => x.ItemDefId).ToHashSet(), items, timestamp));
+    }
+
+    private static SaveProfile Restart(GameData data)
+    {
+        var profile = JsonSerializer.Deserialize<SaveProfile>(JsonSerializer.Serialize(new SaveProfile
+        {
+            Chips = data.Chips, OwnedItemCounts = data.Inventory.GetOwnedItemCounts(),
+            EquippedItemIdsByType = data.Inventory.GetEquippedIdsByTypeName(),
+            BlindBoxRuntimeState = State(data), PendingBlindBoxReward = data.PendingBlindBoxReward,
+            RecoveredItemCounts = data.GetRecoveredItemCounts().ToDictionary(p => p.Key, p => p.Value),
+        }))!;
+        Set(data, "_blindBoxLocalTestRuntimeState", profile.BlindBoxRuntimeState);
+        data.GetType().GetProperty(nameof(GameData.PendingBlindBoxReward))!.SetValue(data, profile.PendingBlindBoxReward);
+        Call(data, "LoadRecoveredItemsState", profile);
+        return profile;
+    }
+
+    private static void VerifyStartupRecovery()
+    {
+        foreach (var deferred in new[] { false, true })
+        foreach (var previous in new[] { 0, 1, 3 })
+        foreach (var loop in new[] { false, true })
+        {
+            using var scope = new Sandbox(previous);
+            var data = scope.Data;
+            data.GetType().GetProperty(nameof(GameData.Chips))!.SetValue(data, 10000);
+            var state = State(data);
+            state.SequenceProgressInitialized = true;
+            state.SequenceProgressCheckpoint = loop ? 12000 : deferred ? 5000 : 6000;
+            state.SequenceIndex = loop ? 12 : deferred ? 5 : 6;
+            state.ScheduleSeconds = 150;
+            state.LastClaimSeconds = 100;
+            state.LoopStageStarted = loop;
+            state.NextLoopPresentationSeconds = loop ? 1000 : 0;
+            var scheduleId = loop ? 2001 : 1007;
+            var schedule = LubanData.Tables.TbBlindBoxSchedule.Get(scheduleId);
+            Observe(data, Snapshot(previous), 100, 0);
+            var pending = new PendingBlindBoxPreparation { ScheduleId = scheduleId, BlindBoxId = schedule.BlindBoxId };
+            Call(data, "CompletePreparedReward", state, pending, Snapshot(previous + 1)[0]);
+            if (deferred)
+            {
+                state.GeneratorActivation = new() { DeferredReward = state.PreparedReward };
+                state.PreparedReward = null;
+            }
+            Observe(data, Snapshot(previous + 1), 200, 1);
+            Require(data.Inventory.GetCount(HatId) == previous, "live unopened unit was exposed prematurely");
+            var oldProgress = state.SequenceProgressCheckpoint;
+            Restart(data);
+            state = State(data);
+            Require(state.PreparedReward == null && state.GeneratorActivation?.DeferredReward == null
+                    && state.SequenceProgressCheckpoint == oldProgress && state.ScheduleSeconds == 150
+                    && state.LastClaimSeconds == 100 && data.Chips == 10000,
+                "startup recovery charged, advanced, reset time or kept a reservation");
+            Observe(data, Snapshot(previous + 1), 201, 2);
+            Require(data.Inventory.GetCount(HatId) == previous + 1
+                    && data.GetRecoveredItemCounts().GetValueOrDefault(HatId) == 1,
+                "startup did not recover exactly the existing Steam unit");
+            data.ConfirmRecoveredItems();
+            Restart(data);
+            state = State(data);
+            Observe(data, Snapshot(previous + 1), 202, 3);
+            Require(!data.HasRecoveredItems && data.Inventory.GetCount(HatId) == previous + 1,
+                "second startup hid or duplicated a recovered unit/notice");
+            var service = (BlindBoxService)Field(data, "_blindBoxService");
+            Require(service.GetGeneratorActivationOrder(state).Count == 0
+                    && !service.TryGetPreparationCandidate(state, out _, out _),
+                "recovered opportunity requested another outfit before its drink");
+            state.ScheduleSeconds += 10000;
+            service.MaintainPresentation(state);
+            if (deferred && !loop)
+            {
+                Require(state.LockedPresentation?.ScheduleId == 1006
+                        && state.LockedPresentation.Kind == LockedBlindBoxPresentationKind.ScheduledLocal,
+                    "future deferred reward skipped the preceding local drink");
+                service.ConsumeOpenedPresentation(state);
+                service.CompleteClaimedPresentation(state, 1006, true);
+                state.ScheduleSeconds += 10000;
+                service.MaintainPresentation(state);
+            }
+            Require(state.LockedPresentation?.ScheduleId == scheduleId
+                    && state.LockedPresentation.Kind == LockedBlindBoxPresentationKind.Fallback,
+                "recovered outfit was reused instead of its configured drink fallback");
+            var price = service.ResolvePrice(schedule,
+                LubanData.Tables.TbBlindBox.Get(state.LockedPresentation!.BlindBoxId), true).ActualCost;
+            Set(data, "_saveDataMode", SettingsManager.SaveDataMode.DebugAllItems);
+            var result = service.TryOpenNext(data.TotalPlaySeconds, state)!;
+            Require(result.Item.ItemType == EItemType.Refreshment, "recovery fallback selected an outfit");
+            Call(data, "FinalizeLocalBlindBoxOpen", result);
+            var countBefore = data.Inventory.GetCount(result.Item.Id);
+            // Interrupted drink reveal completes once, with no second charge or spare opportunity.
+            Restart(data);
+            Restart(data);
+            Set(data, "_saveDataMode", SettingsManager.SaveDataMode.LocalSave);
+            state = State(data);
+            Require(data.Chips == 10000 - price && data.Inventory.GetCount(result.Item.Id) == countBefore + 1
+                    && !BlindBoxService.HasRecoveryFallback(state, scheduleId)
+                    && (loop || state.SequenceProgressCheckpoint == 7000),
+                "drink claim/restart changed price, duplicated reward or failed to advance exactly once");
+            if (loop)
+            {
+                state.ScheduleSeconds += 10000;
+                Require(service.TryGetPreparationCandidate(state, out _, out _),
+                    "one recovered loop opportunity permanently disabled loop drops");
+            }
+        }
+        VerifyLockedAndInterruptedStartup();
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Startup recovery: 12 prepared/deferred/stack/loop cases, drink charge, future step, and repeated restart passed.");
+    }
+
+    private static void VerifyLockedAndInterruptedStartup()
+    {
+        foreach (var late in new[] { false, true })
+        {
+            using var scope = new Sandbox(1);
+            var data = scope.Data;
+            var state = State(data);
+            state.SequenceProgressInitialized = true;
+            state.SequenceProgressCheckpoint = late ? 6000 : 0;
+            state.SequenceIndex = late ? 6 : 0;
+            Call(data, "CompletePreparedReward", state,
+                new PendingBlindBoxPreparation { ScheduleId = 1001, BlindBoxId = 1001, IsLate = late }, Snapshot(2)[0]);
+            state.LockedPresentation = new() { ScheduleId = 1001, BlindBoxId = 1001,
+                Kind = late ? LockedBlindBoxPresentationKind.LateSteam : LockedBlindBoxPresentationKind.PreparedSteam,
+                PreparedPlatformInstanceId = HatInstance };
+            Restart(data);
+            state = State(data);
+            Require(state.LockedPresentation?.Kind == LockedBlindBoxPresentationKind.Fallback,
+                "ready locked outfit did not convert immediately");
+            var service = (BlindBoxService)Field(data, "_blindBoxService");
+            var completed = service.ConsumeOpenedPresentation(state);
+            service.CompleteClaimedPresentation(state, 1001, completed);
+            Require(late ? !completed && state.SequenceProgressCheckpoint == 6000
+                         : completed && state.SequenceProgressCheckpoint == 1000,
+                "late recovery fallback completed or rewound an unrelated schedule");
+        }
+        using var interrupted = new Sandbox(1);
+        var game = interrupted.Data;
+        Observe(game, Snapshot(1), 100, 0);
+        var s = State(game);
+        s.SequenceIndex = 1;
+        s.SequenceProgressInitialized = true;
+        s.InventoryAccounting!.Confirm(Snapshot(2)[0]);
+        game.GetType().GetProperty(nameof(GameData.PendingBlindBoxReward))!.SetValue(game,
+            new PendingBlindBoxReward { ScheduleId = 1001, BlindBoxId = 1001, ItemId = HatId,
+                IsPlatformInventoryReward = true, PlatformInstanceId = HatInstance, PlatformQuantityAfterGrant = 2 });
+        Set(game, "_saveDataMode", SettingsManager.SaveDataMode.DebugAllItems);
+        var chips = game.Chips;
+        Restart(game);
+        Set(game, "_saveDataMode", SettingsManager.SaveDataMode.LocalSave);
+        Require(game.PendingBlindBoxReward == null && game.Inventory.GetCount(HatId) == 2
+                && State(game).RecoveryFallbackScheduleIds == null && game.Chips == chips,
+            "paid interrupted reveal replayed, charged again or created an extra drink");
+        game.ConfirmRecoveredItems();
+        Restart(game);
+        Observe(game, Snapshot(2), 200, 1);
+        Require(game.Inventory.GetCount(HatId) == 2 && !game.HasRecoveredItems,
+            "interrupted paid reward repeated after restart");
+    }
+
+    private static void VerifyRestartedUnknownRequests()
+    {
+        foreach (var activation in new[] { false, true })
+        {
+            using var scope = new Sandbox(1);
+            var data = scope.Data;
+            Observe(data, Snapshot(1), 100, 0);
+            var s = State(data);
+            if (activation)
+                s.GeneratorActivation = new() { PendingActivation = new() { ScheduleId = 1001,
+                    BlindBoxId = 1001, GeneratorItemDefId = 700101,
+                    InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } } };
+            else
+                s.PendingPreparation = new() { ScheduleId = 1001, BlindBoxId = 1001, GeneratorItemDefId = 700101,
+                    InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } };
+            Restart(data);
+            Observe(data, Snapshot(2), 200, 1);
+            s = State(data);
+            Require(s.PreparedReward == null && s.GeneratorActivation?.DeferredReward == null
+                    && s.PendingPreparation == null && s.GeneratorActivation?.PendingActivation == null
+                    && data.Inventory.GetCount(HatId) == 2 && data.HasRecoveredItems
+                    && BlindBoxService.HasRecoveryFallback(s, 1001),
+                "request surviving process exit created another hidden reveal");
+        }
+    }
+
+    private static void VerifyVisibleUnitsCannotBeReassigned()
+    {
+        using var scope = new Sandbox(1);
+        var data = scope.Data;
+        Observe(data, Snapshot(1), 100, 0);
+        var s = State(data);
+        s.PendingPreparation = new() { ScheduleId = 1001, BlindBoxId = 1001, GeneratorItemDefId = 700101,
+            InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 1 } };
+        Observe(data, Snapshot(2, other: true), 200, 1); // Ambiguous: both delivered through recovery.
+        Require(data.Inventory.GetCount(HatId) == 2 && data.HasRecoveredItems, "ambiguous gain did not recover");
+        data.ConfirmRecoveredItems();
+        Call(data, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700101, true, "late callback", Snapshot(2)));
+        Observe(data, Snapshot(2, other: true), 201, 2);
+        Require(s.PreparedReward == null && data.Inventory.GetCount(HatId) == 2 && !data.HasRecoveredItems,
+            "late callback hid a unit already delivered by LinkTree/recovery/another source");
+        s.PendingPreparation = new() { ScheduleId = 1001, BlindBoxId = 1001, GeneratorItemDefId = 700101,
+            InventoryQuantitiesBeforeRequest = new() { [HatInstance] = 2, [9002] = 1 } };
+        Call(data, "OnPlatformPlaytimeDropCompleted", new PlatformPlaytimeDropResult(700101, true, "new copy", Snapshot(3)));
+        Observe(data, Snapshot(3, other: true), 300, 3);
+        Require(s.PreparedReward?.PlatformQuantityAfterGrant == 3 && data.Inventory.GetCount(HatId) == 2,
+            "protection against repeated units blocked a genuinely new same-item copy");
+    }
+
+    private static void VerifyStartupAccountBackup()
+    {
+        var arg = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--startup-recovery-save="));
+        if (arg == null) return;
+        var source = System.IO.File.ReadAllText(arg.Split('=', 2)[1]);
+        var profile = JsonSerializer.Deserialize<SaveProfile>(source)!;
+        using var scope = new Sandbox(0);
+        var data = scope.Data;
+        data.Inventory.LoadState(profile.OwnedItemCounts, profile.EquippedItemIdsByType, profile.NewItemIds ?? [], false);
+        Set(data, "_blindBoxLocalTestRuntimeState", profile.BlindBoxRuntimeState);
+        var before = JsonSerializer.Serialize(data.Inventory.GetOwnedItemCounts());
+        Call(data, "LoadRecoveredItemsState", profile);
+        Require(JsonSerializer.Serialize(data.Inventory.GetOwnedItemCounts()) == before
+                && data.Inventory.GetCount(2029) == 2 && data.Inventory.GetCount(7008) == 2,
+            "startup changed existing desktop duplicate ownership");
+        Require(System.IO.File.ReadAllText(arg.Split('=', 2)[1]) == source, "test changed source account backup");
+        // Replay the laptop's logged early grant using a detached desktop profile as
+        // the ownership base. The diagnostic export has logs, not the laptop's raw save.
+        var replay = JsonSerializer.Deserialize<SaveProfile>(source)!;
+        replay.OwnedItemCounts.Remove(6010);
+        replay.RecoveredItemCounts = new();
+        replay.PendingBlindBoxReward = null;
+        replay.BlindBoxRuntimeState.PendingPreparation = null;
+        replay.BlindBoxRuntimeState.SequenceIndex = 5;
+        replay.BlindBoxRuntimeState.SequenceProgressCheckpoint = 5000;
+        replay.BlindBoxRuntimeState.GeneratorActivation ??= new();
+        replay.BlindBoxRuntimeState.GeneratorActivation.DeferredReward = new()
+        {
+            ScheduleId = 1007, BlindBoxId = LubanData.Tables.TbBlindBoxSchedule.Get(1007).BlindBoxId,
+            ItemId = 6010, SteamItemDefId = 106010, PlatformInstanceId = 499498854399247227,
+            PlatformQuantityAfterGrant = 1,
+        };
+        using var laptopScope = new Sandbox(0);
+        var laptop = laptopScope.Data;
+        laptop.Inventory.LoadState(replay.OwnedItemCounts, replay.EquippedItemIdsByType, replay.NewItemIds ?? [], false);
+        Set(laptop, "_blindBoxLocalTestRuntimeState", replay.BlindBoxRuntimeState);
+        Call(laptop, "LoadRecoveredItemsState", replay);
+        var stock = replay.BlindBoxRuntimeState.InventoryAccounting!.Items();
+        Observe(laptop, stock, uint.MaxValue, replay.TotalPlaySeconds);
+        Require(laptop.Inventory.GetCount(6010) == 1 && laptop.GetRecoveredItemCounts().GetValueOrDefault(6010) == 1
+                && laptop.Inventory.GetCount(2029) == 2 && laptop.Inventory.GetCount(7008) == 2
+                && State(laptop).SequenceProgressCheckpoint == 5000
+                && BlindBoxService.HasRecoveryFallback(State(laptop), 1007),
+            "logged laptop reward remained hidden, duplicated or skipped the pending drink");
+        foreach (var (id, count) in replay.OwnedItemCounts)
+            Require(laptop.Inventory.GetCount(id) == count, "logged laptop replay changed unrelated ownership");
+        laptop.ConfirmRecoveredItems();
+        Restart(laptop);
+        Observe(laptop, stock, uint.MaxValue, replay.TotalPlaySeconds + 1);
+        Require(!laptop.HasRecoveredItems && laptop.Inventory.GetCount(6010) == 1,
+            "logged laptop replay did not remain stable after acknowledgement/restart");
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Read-only desktop account backup retained all ownership and both duplicate pairs.");
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Laptop diagnostic replay released the exact table unit, kept step 1006, and reserved step 1007 for a drink.");
+    }
+
+    private static void VerifyRecoverySaveCompatibility()
+    {
+        var profile = new SaveProfile { BlindBoxRuntimeState = new()
+        {
+            PendingPreparation = new(), GeneratorActivation = new() { PendingActivation = new() },
+            LockedPresentation = new(),
+        } };
+        var method = typeof(SaveIntegrity).GetMethod("GetCanonicalBytes", BindingFlags.Static | BindingFlags.NonPublic)!;
+        string Canonical() => System.Text.Encoding.UTF8.GetString((byte[])method.Invoke(null, [profile, true])!);
+        var original = Canonical();
+        Require(!original.Contains("RecoverOnConfirmation") && !original.Contains("RecoveryFallbackScheduleIds")
+                && !original.Contains("PreserveScheduleOnClaim"), "default recovery fields changed old save signatures");
+        profile.BlindBoxRuntimeState.RecoveryFallbackScheduleIds = [1007];
+        profile.BlindBoxRuntimeState.PendingPreparation!.RecoverOnConfirmation = true;
+        profile.BlindBoxRuntimeState.GeneratorActivation!.PendingActivation!.RecoverOnConfirmation = true;
+        profile.BlindBoxRuntimeState.LockedPresentation!.PreserveScheduleOnClaim = true;
+        var signed = Canonical();
+        Require(signed.Contains("RecoveryFallbackScheduleIds") && signed.Contains("RecoverOnConfirmation")
+                && signed.Contains("PreserveScheduleOnClaim") && signed != original,
+            "new recovery state was omitted from the save integrity payload");
+        GD.Print("[BlindBoxInventoryRegressionSmoke] Optional recovery fields preserve legacy signature payloads and new state is signed.");
     }
 
     private static void VerifyEmptyAndUnknownCallbacks()
@@ -177,6 +466,12 @@ internal static class BlindBoxInventoryRegressionSmoke
                     DeferredReward = new() { ScheduleId = 1004, BlindBoxId = 1001, ItemId = HatId,
                         SteamItemDefId = LubanData.Tables.TbItem.Get(HatId).SteamItemDefId, PlatformInstanceId = HatInstance } } } }
             : JsonSerializer.Deserialize<SaveProfile>(System.IO.File.ReadAllText(fixtureArg.Split('=', 2)[1]))!;
+        if (fixtureArg == null)
+        {
+            using var defaults = new Sandbox(1);
+            original.OwnedItemCounts = defaults.Data.Inventory.GetOwnedItemCounts();
+            original.EquippedItemIdsByType = defaults.Data.Inventory.GetEquippedIdsByTypeName();
+        }
         var originalJson = JsonSerializer.Serialize(original);
         Require(!originalJson.Contains("PlatformQuantityAfterGrant") && !originalJson.Contains("InventoryAccounting"),
             "new default fields changed the legacy save's serialized integrity payload");

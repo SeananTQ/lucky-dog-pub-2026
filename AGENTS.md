@@ -194,7 +194,7 @@ lucky-dog-rise/
 - `outfit_presets_v1.json` 保存 9 个槽位，每个槽位独立按更新时间合并，删除使用墓碑避免旧设备复活预设。保存和应用均排除 Arm；应用前必须校验道具存在、类型匹配且当前 Steam 账号拥有全部道具。
 - 新建或重建本地存档时，装扮预设完成云端合并且 Steam Inventory 可信后，按槽位顺序应用首个非空且当前账号可用的预设。完全没有可用预设时保留默认装扮并结束本次恢复；已有本地存档的正常启动不得自动覆盖当前装扮。
 - V15 存档含 `Version`、`Chips`、`TotalPlaySeconds`、`OwnedItemCounts`、`EquippedItemIdsByType`、`NewItemIds`、`BlindBoxRuntimeState`、`PendingBlindBoxReward`、`PendingBlindBoxCompletionReceiptItemDefId`、`CreatedAt`、`UpdatedAt`；盲盒运行态包含未决准备、已确认待揭晓奖励和已锁定展示来源。
-- 当前不保存单局牌局状态（手牌、弃牌/保留、牌堆等）。盲盒开盒中断状态会保存并恢复，包括当前盲盒、奖励、RevealStep 与奖励是否已展示。
+- 当前不保存单局牌局状态（手牌、弃牌/保留、牌堆等）。已开始的盲盒表演中断后，下次启动直接结算原奖励并通过找回展示，不续播升级动画、不重复扣费。尚未开盒的已确认装扮在启动后通过可信库存同步找回，原展示机会保留倒计时并改为饮品 Fallback；找回不直接推进调度。不得按 Item ID 去重或将已交付的同一份物品重新隐藏、演出；具体规则见[盲盒系统设计](docs/game-design/盲盒系统设计.md#启动时恢复尚未开盒的装扮)。
 - 盲盒倒计时每秒刷新 UI，但不应因此每秒写存档。普通存档变化使用 0.75 秒防抖，持续游玩时间每 60 秒保存一次快照；开盒资格消耗、奖励入账和待揭晓状态变化等关键节点立即保存。
 
 ## 术语约定

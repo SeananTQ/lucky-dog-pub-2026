@@ -74,7 +74,9 @@ public partial class SingleInstanceGuard : Node
         // The read-only configuration test must not acquire the game's mutex or
         // replace its published account identity when launched with F6.
         if (OS.GetCmdlineArgs().Any(argument => argument.Replace('\\', '/').EndsWith(
-                "/LootConfigurationValidation.tscn", StringComparison.OrdinalIgnoreCase))
+                "/LootConfigurationValidation.tscn", StringComparison.OrdinalIgnoreCase)
+                || argument.Replace('\\', '/').EndsWith(
+                    "/BlindBoxRegressionSmoke.tscn", StringComparison.OrdinalIgnoreCase))
             || OS.GetCmdlineUserArgs().Contains("--loot-validation-headless"))
             return;
 #endif
