@@ -27,6 +27,7 @@ public partial class DemoLinkTreeSmoke
         var service = (SteamGamePlatformService)RuntimeHelpers.GetUninitializedObject(serviceType);
         Set(service, "_ownedInventoryItemDefIds", new HashSet<int>());
         Set(service, "_inventoryItems", Array.Empty<PlatformInventoryItem>());
+        Set(service, "_inventoryResultCache", new PlatformInventoryResultCache());
         var requestType = serviceType.GetNestedType("InventoryRequest", System.Reflection.BindingFlags.NonPublic)!;
         var kindType = serviceType.GetNestedType("InventoryRequestKind", System.Reflection.BindingFlags.NonPublic)!;
         object Request(string kind, int promo = 0, int receipt = 0) =>
@@ -42,10 +43,10 @@ public partial class DemoLinkTreeSmoke
         service.PromoItemGrantCompleted += results.Add;
         Call(service, "ApplyPromoGrantResult",
             Request("AddPromoItem", gift.SteamClaimBundleItemDefId, gift.SteamReceiptItemDefId),
-            (object)new SteamItemDetails_t[] { new() });
+            (object)new SteamItemDetails_t[] { new() }, 100u);
         Check(results.Count == 0 && service.IsPromoGrantPending,
             "Zero-value Promo result skipped the full inventory check");
-        Call(service, "ApplyFullInventory", (object)Array.Empty<SteamItemDetails_t>());
+        Call(service, "ApplyFullInventory", (object)Array.Empty<SteamItemDetails_t>(), 101u);
         Check(results.Count == 1 && results[0].Succeeded && !results[0].ReceiptOwned
             && results[0].ChangedItems.Count == 0 && !service.IsPromoGrantPending,
             "Zero-value Promo result became a transport failure instead of a successful no-grant response");

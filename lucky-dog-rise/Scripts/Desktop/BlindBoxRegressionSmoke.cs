@@ -32,6 +32,7 @@ internal static class BlindBoxRegressionSmoke
             VerifyFallbackAdvanceAndLateReward(service);
             VerifyPreparedRewardInventoryVisibilityGrace();
             VerifySaveSnapshotIsolation();
+            BlindBoxInventoryRegressionSmoke.Run();
             GD.Print("[BlindBoxRegressionSmoke] Passed channel schedules, Demo pricing and non-repeating pools, linked progress, fallback/late rewards, save isolation, and compatibility checks.");
         }
         finally

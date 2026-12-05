@@ -37,6 +37,7 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
     private readonly HashSet<int> _ownedInventoryItemDefIds = new();
     private readonly HashSet<int> _loggedPlaytimeGeneratorItemDefIds = new();
     private PlatformInventoryItem[] _inventoryItems = [];
+    private readonly PlatformInventoryResultCache _inventoryResultCache = new();
 #if !DEMO_BUILD && !RECORDING_BUILD
     private Rooms.SteamRoomService _roomService;
     private readonly Rooms.SteamRoomInviteInbox _roomInvitations;
@@ -746,12 +747,13 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 return;
             }
 
+            var resultTimestamp = SteamInventory.GetResultTimestamp(handle);
             if (request.Kind == InventoryRequestKind.FullInventory)
-                ApplyFullInventory(items);
+                ApplyFullInventory(items, resultTimestamp);
             else if (request.Kind == InventoryRequestKind.AddPromoItem)
-                ApplyPromoGrantResult(request, items);
+                ApplyPromoGrantResult(request, items, resultTimestamp);
             else if (request.Kind == InventoryRequestKind.TriggerPlaytimeDrop)
-                ApplyPlaytimeDropResult(request, items);
+                ApplyPlaytimeDropResult(request, items, resultTimestamp);
         }
         finally
         {
@@ -759,22 +761,39 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
         }
     }
 
-    private void ApplyFullInventory(IReadOnlyCollection<SteamItemDetails_t> items)
+    private void RefreshCachedInventoryItems()
     {
-        _inventoryItems = items
-            .Where(item => item.m_unQuantity > 0)
-            .Select(ToPlatformInventoryItem)
-            .ToArray();
+        _inventoryItems = _inventoryResultCache.Items;
         _ownedInventoryItemDefIds.Clear();
         foreach (var item in _inventoryItems)
             _ownedInventoryItemDefIds.Add(item.ItemDefId);
+    }
 
+    private void PublishInventorySnapshot()
+    {
         IsInventoryReady = true;
         InventorySnapshotChanged(new PlatformInventorySnapshot(
             true,
-            $"Steam 库存同步完成：{items.Count} 个实例/堆叠。",
+            $"Steam 库存同步完成：{_inventoryItems.Length} 个实例/堆叠。",
             new HashSet<int>(_ownedInventoryItemDefIds),
             _inventoryItems.ToArray()));
+    }
+
+    private void ApplyFullInventory(IReadOnlyCollection<SteamItemDetails_t> items, uint resultTimestamp)
+    {
+        var preservedConfirmation = _inventoryResultCache.ApplyFull(
+            items.Select(ToPlatformInventoryItem).ToArray(), resultTimestamp);
+        RefreshCachedInventoryItems();
+        if (preservedConfirmation)
+        {
+            DiagnosticLog.Record("platform_inventory_stale_result_merged", new Dictionary<string, object>
+            {
+                ["resultTimestamp"] = resultTimestamp,
+                ["returnedInstances"] = items.Count,
+                ["effectiveInstances"] = _inventoryItems.Length,
+            });
+        }
+        PublishInventorySnapshot();
 
         if (_promoItemAwaitingInventoryVerification is { } promoRequest)
         {
@@ -796,9 +815,14 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
 
     private void ApplyPlaytimeDropResult(
         InventoryRequest request,
-        IReadOnlyCollection<SteamItemDetails_t> items)
+        IReadOnlyCollection<SteamItemDetails_t> items,
+        uint resultTimestamp)
     {
-        var changedItems = items.Select(ToPlatformInventoryItem).ToArray();
+        var changedItems = items
+            .Where(item => item.m_unQuantity > 0 && (int)item.m_iDefinition > 0 && (ulong)item.m_itemId > 0)
+            .Select(ToPlatformInventoryItem).ToArray();
+        _inventoryResultCache.ApplyGrant(changedItems, resultTimestamp);
+        RefreshCachedInventoryItems();
         PlaytimeDropCompleted(new PlatformPlaytimeDropResult(
             request.ItemDefId,
             true,
@@ -806,12 +830,17 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 ? $"Steam 已处理 PlaytimeGenerator {request.ItemDefId}，返回 {changedItems.Length} 个库存变化。"
                 : $"Steam 已处理 PlaytimeGenerator {request.ItemDefId}，本次没有返回物品。",
             changedItems));
+        // Attribute the result first: GameData must reserve its unrevealed unit
+        // before the merged inventory can expose it to normal bag reconciliation.
+        if (changedItems.Length > 0)
+            PublishInventorySnapshot();
         // An empty TriggerItemDrop result does not guarantee that the cached full inventory is
         // current. Always reconcile once so the business layer can attribute instance deltas.
         RequestFullInventory();
     }
 
-    private void ApplyPromoGrantResult(InventoryRequest request, IReadOnlyCollection<SteamItemDetails_t> items)
+    private void ApplyPromoGrantResult(
+        InventoryRequest request, IReadOnlyCollection<SteamItemDetails_t> items, uint resultTimestamp)
     {
         // Steam can return a zero-value row for a successful request with no grant.
         // It is not a changed item and must not turn the later empty inventory check
@@ -820,11 +849,12 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
             .Where(item => item.m_unQuantity > 0 && (int)item.m_iDefinition > 0 && (ulong)item.m_itemId > 0)
             .Select(ToPlatformInventoryItem)
             .ToArray();
+        _inventoryResultCache.ApplyGrant(changedItems, resultTimestamp);
+        RefreshCachedInventoryItems();
         var receiptOwned = changedItems.Any(item =>
             item.ItemDefId == request.OutputItemDefId && item.Quantity > 0);
         if (receiptOwned)
         {
-            _ownedInventoryItemDefIds.Add(request.OutputItemDefId);
             PromoItemGrantCompleted(new PlatformPromoItemGrantResult(
                 request.ItemDefId,
                 request.OutputItemDefId,
@@ -832,6 +862,8 @@ public sealed class SteamGamePlatformService : IGamePlatformService, IPlatformAc
                 true,
                 $"Steam 已通过 Promo ItemDef={request.ItemDefId} 发放回执 ItemDef={request.OutputItemDefId}。",
                 changedItems));
+            // Let LinkTree register its known acquisition before publishing ownership.
+            PublishInventorySnapshot();
             RequestFullInventory();
             return;
         }
