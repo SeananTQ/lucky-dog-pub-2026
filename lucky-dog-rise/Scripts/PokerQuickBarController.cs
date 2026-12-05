@@ -78,13 +78,14 @@ public partial class PokerQuickBarController : CanvasLayer
 
     public void SetSoloGuideVisible(bool visible) => _tutorialButton.Visible = visible;
 
-    // The room presenter supplies the localized tooltip and icon. Solo/Demo
+    // The room presenter supplies the localized label, tooltip and icon. Solo/Demo
     // scenes retain no dependency on room resources and keep this slot hidden.
-    public void SetChatEntry(bool visible, bool enabled, Texture2D icon, string tooltip)
+    public void SetChatEntry(bool visible, bool enabled, Texture2D icon, string label, string tooltip)
     {
         _chatButton.Visible = visible;
         _chatButton.Disabled = !enabled;
         _chatButton.Icon = icon;
+        _chatButton.Text = label;
         _chatButton.TooltipText = tooltip;
     }
 

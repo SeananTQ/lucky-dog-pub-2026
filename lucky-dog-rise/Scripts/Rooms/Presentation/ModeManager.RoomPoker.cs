@@ -41,7 +41,8 @@ public partial class ModeManager
         if (visible) _roomPokerChatIcon ??= GD.Load<Texture2D>("res://Assets/UI/Icon/Icon_RoomChat.svg");
         _gameManager.SetRoomChatEntry(visible, RoomPokerChatBaseAllowed
             && _desktopRoomClient?.ChatAllowed == true && _gameManager.CanUseRoomChatShortcut,
-            _roomPokerChatIcon, InGameRoomPreview.ChatText(_desktopRoomClient?.ChatAllowed == true
+            _roomPokerChatIcon, InGameRoomPreview.ChatText("Rooms_ChatLabel"),
+            InGameRoomPreview.ChatText(_desktopRoomClient?.ChatAllowed == true
                 ? "Rooms_ChatOpen" : "Rooms_ChatDisabled"));
     }
 

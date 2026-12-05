@@ -286,8 +286,8 @@ public partial class GameManager : Node2D
     public Vector2 RoomChatAnchorPosition => _roomChatAnchor.GlobalPosition;
     // Welcome is acknowledged by FunctionActivated before the requested action.
     public bool CanUseRoomChatShortcut => !UiInteractionOccupancy.IsOccupied(this, _pokerWelcome);
-    public void SetRoomChatEntry(bool visible, bool enabled, Texture2D icon, string tooltip) =>
-        _quickBar.SetChatEntry(visible, enabled, icon, tooltip);
+    public void SetRoomChatEntry(bool visible, bool enabled, Texture2D icon, string label, string tooltip) =>
+        _quickBar.SetChatEntry(visible, enabled, icon, label, tooltip);
 
     public void SetPokerQuickBarUsed(bool used)
     {
