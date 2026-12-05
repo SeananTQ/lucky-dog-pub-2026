@@ -1,0 +1,34 @@
+FAQ | Participation Gifts, Saves & Multiplayer
+
+Here are answers to some common questions about Lucky Dog Rise. This FAQ will be updated as more questions come in.
+
+I played the demo. Is there a participation gift in the full game?
+
+Sign in with the same Steam account you used to play the demo. In the full game's system panel, open the Gifts tab and select the Demo participation gift. Steam will check your eligibility.
+The bundle contains 17 items, including the Classic Graduation Cap and the Autumn 2026 Celebration Champagne Bottle. Each account can claim it once in the full game. This is a participation gift, rather than a transfer of your entire demo save.
+
+Where can Playtest participants claim their gift?
+
+Select the Playtest participant gift in the Gifts tab. Eligible accounts can claim the Playtest Pioneer Wrench as a keepsake from testing the game. Each account can claim it once in the full game.
+The two gifts have separate eligibility checks. If you qualify for both, you can claim both. You can select a gift to check your eligibility even if its entry does not have a green indicator.
+
+Can I keep my cosmetics and progress when I switch computers?
+
+Use the same Steam account, stay connected to Steam, and enable Steam Cloud for the game.
+Your Steam cosmetics, chips, and completed introductory blind-box progress can be restored across computers. Drink quantities and saved outfit presets also support syncing.
+This does not transfer every part of your save. For example, an ongoing solo card game, the remaining rounds of a drink effect, and some local settings do not transfer. Before switching computers, exit the game normally and allow Steam to finish syncing.
+
+How can my dog play with my friends' dogs?
+
+In the full game's system panel, open the Multiplayer tab, create a room, and share its room code with your friends. They can enter the code on the same tab to join. You can also use the room list or random join option to meet other players' dogs.
+The demo's Multiplayer tab is a preview. Creating and joining actual rooms requires the full game.
+
+Can I give cosmetics to friends or sell them on the Steam Market?
+
+Cosmetic trading, gifting, and Steam Community Market sales are not available yet. I'm currently discussing the requirements for enabling these features with Steam. I'll share further news in a community announcement.
+
+Where should I report a problem?
+
+First, check the discussions for an existing report of the same issue. If there isn't one, start a new thread and include your game version, whether you are playing the full game or the demo, what happened, and whether it happens again. Screenshots or videos are helpful too.
+You don't need to have every detail ready. A clear description is a useful starting point.
+Bug report guide: https://steamcommunity.com/app/2583700/discussions/0/594062684485409967/
