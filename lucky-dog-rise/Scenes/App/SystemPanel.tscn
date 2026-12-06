@@ -389,6 +389,21 @@ autowrap_mode = 3
 layout_mode = 2
 size_flags_vertical = 4
 
+[node name="AutoHideRow" type="HBoxContainer" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent" unique_id=1556867986]
+layout_mode = 2
+
+[node name="AutoHideLabel" type="Label" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoHideRow" unique_id=634754942]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Settings_AutoHidePanelOnFocusLoss"
+label_settings = ExtResource("9_option_label")
+autowrap_mode = 3
+
+[node name="AutoHideToggle" type="CheckButton" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoHideRow" unique_id=1581395181]
+layout_mode = 2
+size_flags_vertical = 4
+
 [node name="GeneralSep" type="HSeparator" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent" unique_id=1721861634]
 layout_mode = 2
 
@@ -524,21 +539,6 @@ label_settings = ExtResource("9_option_label")
 autowrap_mode = 3
 
 [node name="AutoHideCounterToggle" type="CheckButton" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoHideCounterRow" unique_id=2048000135]
-layout_mode = 2
-size_flags_vertical = 4
-
-[node name="AutoHideRow" type="HBoxContainer" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent" unique_id=1556867986]
-layout_mode = 2
-
-[node name="AutoHideLabel" type="Label" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoHideRow" unique_id=634754942]
-custom_minimum_size = Vector2(300, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Settings_AutoHidePanelOnFocusLoss"
-label_settings = ExtResource("9_option_label")
-autowrap_mode = 3
-
-[node name="AutoHideToggle" type="CheckButton" parent="Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoHideRow" unique_id=1581395181]
 layout_mode = 2
 size_flags_vertical = 4
 
