@@ -3621,7 +3621,7 @@ public partial class SystemPanelController : CanvasLayer
             GD.PushError($"[Diagnostics] Export failed: {exception}");
             _exportDiagnosticsStatusLabel.Modulate = new Color(0.82f, 0.25f, 0.25f);
             _exportDiagnosticsStatusLabel.Text = L10n.Tr(L10nKey.Settings_ExportDiagnosticsFailed);
-            _exportDiagnosticsStatusLabel.TooltipText = exception.Message;
+            _exportDiagnosticsStatusLabel.TooltipText = L10nKey.Settings_ExportDiagnosticsFailed;
             _exportDiagnosticsStatusLabel.Visible = true;
             return string.Empty;
         }
