@@ -121,3 +121,6 @@ lucky-item-loot-editor/output/
 
 # Store dialogue generated media and translation review packages
 /store-media/store-dialogue/
+
+# 正式发售宣传素材仅保留在本地
+/store-media/release-1.0/
