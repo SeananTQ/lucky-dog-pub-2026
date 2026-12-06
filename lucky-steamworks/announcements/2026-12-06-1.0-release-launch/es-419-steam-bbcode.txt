@@ -1,0 +1,36 @@
+Title:
+¡Lucky Dog Rise ya está disponible! Trae a tu perro y haz nuevos amigos
+
+Subtitle:
+La vida en tu escritorio es mejor en compañía. ¡Lleva a tu perro a visitar a tus amigos!
+
+Summary:
+¡Lucky Dog Rise ya llegó! Colecciona cosméticos, juega póker y visita salas con tu perro. Si jugaste la Demo o el Playtest, revisa tus regalos en la pestaña Regalos.
+
+Body:
+[h2]¡Hoy llega un perrito a tu escritorio![/h2]
+[p]¡[b][i]Lucky Dog Rise[/i][/b] ya está disponible![/p]
+[p]Desde la demo hasta el lanzamiento de la versión completa, gracias a todos los que le dieron un hogar a un perro, participaron en el Playtest o compartieron sugerencias. Tu perro está listo para acompañarte mientras trabajas o estudias y, ahora, también para conocer a los perros de otros jugadores.[/p]
+
+[h2]Tu propio perro, en tu escritorio[/h2]
+[p]Al teclear y hacer clic con el mouse, consigues fichas. Úsalas para abrir cajas sorpresa y coleccionar perros de distintos aspectos y una variedad de cosméticos, hasta armar poco a poco un estilo que te encante.[/p]
+[p]Cuando quieras descansar, acércate a la mesa para jugar unas rondas tranquilas de póker con tu perro a tu lado.[/p]
+
+[h2]Trae a tu perro a conocer nuevos amigos[/h2]
+[p][b]¡La versión completa incluye salas multijugador![/b][/p]
+[p]Crea una sala y comparte el código con tus amigos para que sus perros pasen un rato juntos en sus escritorios. También puedes entrar a otras salas y ver qué llevan hoy los perros de los demás.[/p]
+[p]Disfruta de una compañía tranquila mientras te concentras o lleva a tu perro de visita cuando tengas ganas de socializar.[/p]
+
+[h2]Un regalito para quienes regresan[/h2]
+[p]Si jugaste la Demo o el Playtest, inicia sesión con la misma cuenta de Steam y abre la pestaña Regalos de la versión completa para comprobar si cumples los requisitos y reclamar los regalos de participación correspondientes:[/p]
+[list]
+[*][b]Regalo por participar en la Demo:[/b] Un paquete de cosméticos para quienes nos acompañaron en la demo. Su contenido puede cambiar con futuros eventos.[/*]
+[*][b]Regalo por participar en el Playtest:[/b] La llave inglesa de pionero del Playtest, un recuerdo para quienes ayudaron a probar el juego y a hacer ajustes por el camino.[/*]
+[/list]
+[p]Si participaste tanto en la Demo como en el Playtest y cumples los requisitos de cada uno, puedes reclamar ambos regalos.[/p]
+
+[h2]Por muchos más momentos juntos[/h2]
+[p]El lanzamiento es un nuevo comienzo. Seguiré agregando cosméticos para tu perro y mejorando el juego.[/p]
+[p]En las preguntas frecuentes de los foros de la Comunidad de Steam encontrarás respuestas sobre los regalos de participación, las partidas guardadas y el multijugador. Si tienes algún problema, cuéntamelo ahí también.[/p]
+[p][url="https://steamcommunity.com/app/2583700/discussions/0/594062684485409967/"]Guía para reportar errores[/url][/p]
+[p]Gracias por hacerle un rinconcito a este perro en tu escritorio.[/p]

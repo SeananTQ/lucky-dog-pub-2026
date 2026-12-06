@@ -1,0 +1,36 @@
+Title:
+Lucky Dog Rise já chegou! Traga seu cachorro e faça novos amigos
+
+Subtitle:
+A vida na sua área de trabalho é melhor com companhia. Leve seu cachorro para visitar os amigos!
+
+Summary:
+Lucky Dog Rise chegou! Colecione cosméticos, jogue pôquer e visite salas com seu cachorro. Jogou a Demo ou o Playtest? Confira seus presentes na aba Presentes.
+
+Body:
+[h2]Hoje, um cachorrinho vem morar na sua área de trabalho![/h2]
+[p][b][i]Lucky Dog Rise[/i][/b] já está disponível![/p]
+[p]Da demo ao lançamento da versão completa, obrigado a todos que acolheram um cachorro, participaram do Playtest ou compartilharam sugestões. Seu cachorro está pronto para fazer companhia enquanto você trabalha ou estuda e, agora, também para conhecer os cachorros de outros jogadores.[/p]
+
+[h2]Um cachorro só seu, na sua área de trabalho[/h2]
+[p]Ao digitar e clicar com o mouse, você ganha fichas. Use-as em caixas-surpresa para colecionar cachorros com diferentes visuais e uma variedade de cosméticos, montando aos poucos um visual que você adore.[/p]
+[p]Na hora de fazer uma pausa, vá até a mesa para jogar algumas rodadas tranquilas de pôquer com seu cachorro ao lado.[/p]
+
+[h2]Traga seu cachorro para conhecer novos amigos[/h2]
+[p][b]A versão completa tem salas multijogador![/b][/p]
+[p]Crie uma sala e compartilhe o código com seus amigos para que seus cachorros passem um tempo juntos nas suas áreas de trabalho. Você também pode entrar em outras salas e ver o que os cachorros dos outros jogadores estão usando hoje.[/p]
+[p]Aproveite uma companhia tranquila enquanto se concentra ou leve seu cachorro para uma visita quando quiser socializar.[/p]
+
+[h2]Um presentinho para quem está de volta[/h2]
+[p]Se você jogou a Demo ou o Playtest, entre com a mesma conta Steam e abra a aba Presentes na versão completa para conferir se atende aos requisitos e resgatar os presentes de participação correspondentes:[/p]
+[list]
+[*][b]Presente de participação na Demo:[/b] Um pacote de cosméticos para quem esteve com a gente na demo. O conteúdo pode mudar em eventos futuros.[/*]
+[*][b]Presente de participação no Playtest:[/b] A chave inglesa de pioneiro do Playtest, uma lembrança para quem ajudou a testar o jogo e a fazer os ajustes pelo caminho.[/*]
+[/list]
+[p]Se você participou tanto da Demo quanto do Playtest e atende aos requisitos de cada um, pode resgatar os dois presentes.[/p]
+
+[h2]Que venham mais momentos juntos[/h2]
+[p]O lançamento é um novo começo. Vou continuar adicionando cosméticos para seu cachorro e melhorando o jogo.[/p]
+[p]Você encontra respostas sobre os presentes de participação, os jogos salvos e o multijogador nas perguntas frequentes dos fóruns da Comunidade Steam. Se tiver algum problema, me conte por lá também.[/p]
+[p][url="https://steamcommunity.com/app/2583700/discussions/0/594062684485409967/"]Guia para relatar bugs[/url][/p]
+[p]Obrigado por reservar um cantinho da sua área de trabalho para este cachorro.[/p]

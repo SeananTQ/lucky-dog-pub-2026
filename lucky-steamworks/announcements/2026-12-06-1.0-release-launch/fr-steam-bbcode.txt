@@ -1,0 +1,36 @@
+Title:
+Lucky Dog Rise est disponible ! Emmenez votre chien et faites des rencontres
+
+Subtitle:
+La vie sur votre bureau est plus douce en bonne compagnie. Emmenez votre chien rendre visite à des amis !
+
+Summary:
+Lucky Dog Rise est là ! Collectionnez des cosmétiques, jouez au poker et visitez des salons avec votre chien. Demo ou Playtest déjà essayé ? Consultez l’onglet Cadeaux.
+
+Body:
+[h2]Un petit chien s’installe sur votre bureau aujourd’hui ![/h2]
+[p][b][i]Lucky Dog Rise[/i][/b] est disponible ![/p]
+[p]De la démo à la sortie du jeu complet, merci à toutes celles et ceux qui ont accueilli un chien, participé au Playtest ou partagé leurs suggestions. Votre chien est prêt à vous tenir compagnie pendant que vous travaillez ou étudiez, et désormais à rencontrer les chiens d’autres joueurs.[/p]
+
+[h2]Un chien rien qu’à vous, sur votre bureau[/h2]
+[p]Vos frappes au clavier et vos clics de souris vous font gagner des jetons. Dépensez-les dans des boîtes surprises pour collectionner des chiens aux apparences variées et toutes sortes de cosmétiques, et composer peu à peu un style qui vous plaît.[/p]
+[p]Quand vient l’heure de faire une pause, retrouvez votre chien à la table de jeu pour quelques parties de poker en toute détente.[/p]
+
+[h2]Emmenez votre chien faire de nouvelles rencontres[/h2]
+[p][b]Les salons multijoueurs sont disponibles dans le jeu complet ![/b][/p]
+[p]Créez un salon et partagez son code avec vos amis pour que vos chiens passent du temps ensemble sur vos bureaux. Vous pouvez aussi rejoindre d’autres salons et découvrir ce que portent les chiens des autres joueurs aujourd’hui.[/p]
+[p]Profitez d’une présence tranquille pendant que vous vous concentrez, ou emmenez votre chien faire une visite quand vous avez envie de compagnie.[/p]
+
+[h2]Un petit cadeau pour les amis de retour[/h2]
+[p]Si vous avez joué à la Demo ou au Playtest, connectez-vous avec le même compte Steam et ouvrez l’onglet Cadeaux du jeu complet pour vérifier votre éligibilité et récupérer les cadeaux de participation correspondants :[/p]
+[list]
+[*][b]Cadeau de participation à la Demo :[/b] Un lot de cosmétiques pour les amis qui nous ont rejoints dans la démo. Son contenu pourra changer au fil des événements à venir.[/*]
+[*][b]Cadeau de participation au Playtest :[/b] La clé à molette du pionnier du Playtest, un souvenir pour celles et ceux qui ont aidé à tester le jeu et à le peaufiner en chemin.[/*]
+[/list]
+[p]Si vous avez participé à la Demo et au Playtest et remplissez les conditions de chacun, vous pouvez récupérer les deux cadeaux.[/p]
+
+[h2]À tous les moments qu’il nous reste à partager[/h2]
+[p]La sortie est un nouveau départ. Je continuerai à ajouter des cosmétiques pour votre chien et à améliorer le jeu.[/p]
+[p]Vous trouverez des réponses aux questions courantes sur les cadeaux de participation, les sauvegardes et le multijoueur dans la FAQ des discussions de la communauté Steam. Si vous rencontrez un problème, faites-m’en part là-bas également.[/p]
+[p][url="https://steamcommunity.com/app/2583700/discussions/0/594062684485409967/"]Guide de signalement des bugs[/url][/p]
+[p]Merci d’avoir fait une petite place à ce chien sur votre bureau.[/p]

@@ -1,0 +1,36 @@
+Title:
+Lucky Dog Rise já chegou! Traz o teu cão e faz novos amigos
+
+Subtitle:
+A vida no teu ambiente de trabalho é melhor com companhia. Leva o teu cão a visitar os amigos!
+
+Summary:
+Lucky Dog Rise chegou! Coleciona cosméticos, joga póquer e visita salas com o teu cão. Jogaste a Demo ou o Playtest? Consulta as tuas ofertas no separador Ofertas.
+
+Body:
+[h2]Hoje, um cãozinho vem viver no teu ambiente de trabalho![/h2]
+[p][b][i]Lucky Dog Rise[/i][/b] já está disponível![/p]
+[p]Da demo ao lançamento da versão completa, obrigado a todos os que acolheram um cão, participaram no Playtest ou partilharam sugestões. O teu cão está pronto para te fazer companhia enquanto trabalhas ou estudas e, agora, também para conhecer os cães de outros jogadores.[/p]
+
+[h2]Um cão só teu, no teu ambiente de trabalho[/h2]
+[p]Ao escreveres no teclado e clicares com o rato, ganhas fichas. Usa-as em caixas-surpresa para colecionar cães com diferentes visuais e uma variedade de cosméticos, criando aos poucos um estilo de que gostes.[/p]
+[p]Quando for altura de fazer uma pausa, vai até à mesa para jogar umas rondas descontraídas de póquer com o teu cão ao lado.[/p]
+
+[h2]Traz o teu cão para conhecer novos amigos[/h2]
+[p][b]A versão completa tem salas multijogador![/b][/p]
+[p]Cria uma sala e partilha o código com os teus amigos para os vossos cães passarem algum tempo juntos nos vossos ambientes de trabalho. Também podes entrar noutras salas e ver o que os cães dos outros jogadores estão a usar hoje.[/p]
+[p]Desfruta de uma companhia tranquila enquanto te concentras ou leva o teu cão de visita quando te apetecer conviver.[/p]
+
+[h2]Uma pequena oferta para quem regressa[/h2]
+[p]Se jogaste a Demo ou o Playtest, inicia sessão com a mesma conta Steam e abre o separador Ofertas na versão completa para verificares se cumpres os requisitos e resgatares as ofertas de participação correspondentes:[/p]
+[list]
+[*][b]Oferta de participação na Demo:[/b] Um conjunto de cosméticos para quem nos acompanhou na demo. O conteúdo pode mudar em eventos futuros.[/*]
+[*][b]Oferta de participação no Playtest:[/b] A chave inglesa de pioneiro do Playtest, uma recordação para quem ajudou a testar o jogo e a fazer ajustes pelo caminho.[/*]
+[/list]
+[p]Se participaste tanto na Demo como no Playtest e cumpres os requisitos de cada um, podes resgatar ambas as ofertas.[/p]
+
+[h2]Que venham mais momentos juntos[/h2]
+[p]O lançamento é um novo começo. Vou continuar a adicionar cosméticos para o teu cão e a melhorar o jogo.[/p]
+[p]Encontras respostas sobre as ofertas de participação, os jogos guardados e o multijogador nas perguntas frequentes dos fóruns da Comunidade Steam. Se tiveres algum problema, conta-me por lá também.[/p]
+[p][url="https://steamcommunity.com/app/2583700/discussions/0/594062684485409967/"]Guia para comunicar erros[/url][/p]
+[p]Obrigado por reservares um cantinho do teu ambiente de trabalho para este cão.[/p]
