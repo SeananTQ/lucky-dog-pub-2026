@@ -419,6 +419,8 @@ ModeManager 持有设置面板实例，负责连接信号：
 
 ## 构建与发布
 
+- 1.0 上线相关工作先阅读并维护 [1.0 正式上线准备工作](docs/guide/1.0正式上线准备工作.md)，统一查看已完成、已验收和遗留问题；详细验证仍保留在各专项文档。
+
 - 构建渠道为 `Dev / Playtest / PlaytestRecording / Demo / Release`。Dev 用于编辑器日常开发；Demo 的产品含义遵循上文“Demo 版本与渠道约定”；Playtest/Release 使用渠道隔离、加密 PCK、存档 HMAC 和 C# 混淆。
 - Codex 隔离终端构建时，先指定 Godot SDK 的 NuGet 缓存目录：
   ```powershell
