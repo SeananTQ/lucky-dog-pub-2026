@@ -1,7 +1,7 @@
 ---
 status: approved
 last_editor: Codex
-last_edit: 2026-12-02
+last_edit: 2026-12-06
 ---
 
 # Demo 庆典收集活动说明
@@ -58,7 +58,7 @@ stateDiagram-v2
 3. 已领取完成奖励时，从常驻小狗与商店入口模块开始（场景节点沿用 `WishlistCallToActionModule` 名称）。
 4. 其他情况从页面顶部开始。
 
-路线图末尾提供“回到顶部”按钮，使用 `SecondaryButton` 样式，并以 `0.35s Cubic Out` 平滑滚动到页面顶部。
+发售后的试玩版庆典页不再展示旧路线图及其“回到顶部”按钮；页面下方保留试玩版说明，向玩家解释当前可体验的内容、正式版差异和参与礼物。
 
 ## 收藏品视觉
 

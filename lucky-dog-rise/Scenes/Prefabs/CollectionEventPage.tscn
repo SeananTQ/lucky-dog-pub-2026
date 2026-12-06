@@ -44,7 +44,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="CollectionEventPage" type="VBoxContainer" unique_id=2127149765 node_paths=PackedStringArray("_collectionModuleAnchor", "_grandPrizeLeft", "_grandPrizeCenter", "_grandPrizeRight", "_collectionGrid", "_victoryRewardModule", "_victoryRewardNameplate", "_victoryRewardNameplateBackground", "_victoryRewardButton", "_victoryRewardTitle", "_victoryRewardDetail", "_wishlistCallToActionModule", "_wishlistCallToActionBannerButton", "_wishlistCallToActionButton", "_wishlistShareButton", "_wishlistCallToActionMessage", "_roadmapBody", "_backToTopButton", "_debugToolsModule", "_celebrationTestButton", "_nameplateStateTestButton")]
+[node name="CollectionEventPage" type="VBoxContainer" unique_id=2127149765 node_paths=PackedStringArray("_collectionModuleAnchor", "_grandPrizeLeft", "_grandPrizeCenter", "_grandPrizeRight", "_collectionGrid", "_victoryRewardModule", "_victoryRewardNameplate", "_victoryRewardNameplateBackground", "_victoryRewardButton", "_victoryRewardTitle", "_victoryRewardDetail", "_wishlistCallToActionModule", "_wishlistCallToActionBannerButton", "_wishlistCallToActionButton", "_wishlistShareButton", "_wishlistCallToActionMessage", "_debugToolsModule", "_celebrationTestButton", "_nameplateStateTestButton")]
 custom_minimum_size = Vector2(0, 500)
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
@@ -65,8 +65,6 @@ _wishlistCallToActionBannerButton = NodePath("WishlistCallToActionModule/ModuleH
 _wishlistCallToActionButton = NodePath("WishlistCallToActionModule/WishlistButton")
 _wishlistShareButton = NodePath("WishlistCallToActionModule/ShareButton")
 _wishlistCallToActionMessage = NodePath("WishlistCallToActionModule/Balloon/CopyMargins/Message")
-_roadmapBody = NodePath("RoadmapSpacing/RoadmapModule/Margins/Content/Body")
-_backToTopButton = NodePath("BackToTopModule/Margins/BackToTopButton")
 _debugToolsModule = NodePath("DebugToolsModule")
 _celebrationTestButton = NodePath("DebugToolsModule/Center/ButtonRow/CelebrationTestButton")
 _nameplateStateTestButton = NodePath("DebugToolsModule/Center/ButtonRow/NameplateStateTestButton")
@@ -528,78 +526,6 @@ theme_override_fonts/font = SubResource("FontVariation_activity_body")
 theme_override_font_sizes/font_size = 12
 text = "CollectionEvent_ActivityInfoBody"
 autowrap_mode = 3
-
-[node name="RoadmapSpacing" type="MarginContainer" parent="." unique_id=609000067]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_top = 8
-
-[node name="RoadmapModule" type="PanelContainer" parent="RoadmapSpacing" unique_id=991945769]
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_activity_info")
-
-[node name="Margins" type="MarginContainer" parent="RoadmapSpacing/RoadmapModule" unique_id=1008797005]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
-
-[node name="Content" type="VBoxContainer" parent="RoadmapSpacing/RoadmapModule/Margins" unique_id=804487590]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 7
-
-[node name="Title" type="Label" parent="RoadmapSpacing/RoadmapModule/Margins/Content" unique_id=522936729]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.807843, 0.87451, 0.878431, 1)
-theme_override_fonts/font = SubResource("FontVariation_victory_detail")
-theme_override_font_sizes/font_size = 16
-text = "CollectionEvent_RoadmapTitle"
-autowrap_mode = 3
-
-[node name="Body" type="RichTextLabel" parent="RoadmapSpacing/RoadmapModule/Margins/Content" unique_id=230809269]
-custom_minimum_size = Vector2(240, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.619608, 0.698039, 0.709804, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
-theme_override_constants/line_separation = 3
-theme_override_constants/shadow_outline_size = 0
-theme_override_constants/shadow_offset_x = 0
-theme_override_constants/shadow_offset_y = 0
-theme_override_constants/outline_size = 0
-theme_override_fonts/normal_font = SubResource("FontVariation_activity_body")
-theme_override_fonts/bold_font = SubResource("FontVariation_victory_detail")
-theme_override_font_sizes/normal_font_size = 12
-theme_override_font_sizes/bold_font_size = 13
-bbcode_enabled = true
-text = "CollectionEvent_RoadmapBody"
-fit_content = true
-scroll_active = false
-
-[node name="BackToTopModule" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(0, 64)
-layout_mode = 2
-mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_scroll_preview")
-
-[node name="Margins" type="MarginContainer" parent="BackToTopModule"]
-layout_mode = 2
-theme_override_constants/margin_left = 18
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 18
-theme_override_constants/margin_bottom = 10
-
-[node name="BackToTopButton" type="Button" parent="BackToTopModule/Margins"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-theme_type_variation = &"SecondaryButton"
-text = "CollectionEvent_BackToTop"
 
 [node name="DebugToolsModule" type="PanelContainer" parent="." unique_id=58497082]
 visible = false

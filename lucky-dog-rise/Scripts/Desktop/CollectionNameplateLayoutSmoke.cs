@@ -126,7 +126,7 @@ public partial class CollectionNameplateLayoutSmoke : Node
                 Require(Math.Abs(snapshot.Size.Y - wish.Position.Y
                     - wish.GetNode<Control>("ShyDog").GetRect().End.Y) < 0.1f,
                     "Screenshot does not end at the shy dog");
-                Require(!snapshot.HasNode("DebugToolsModule") && !snapshot.HasNode("RoadmapSpacing"),
+                Require(!snapshot.HasNode("DebugToolsModule") && !snapshot.HasNode("ActivityInfoModule"),
                     "Screenshot includes unrelated content");
                 VerifyVisualOnly(snapshot);
             }

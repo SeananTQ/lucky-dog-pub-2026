@@ -74,8 +74,6 @@ public partial class CollectionEventPageController : VBoxContainer
     [Export] private Button _wishlistCallToActionButton = null!;
     [Export] private Button _wishlistShareButton = null!;
     [Export] private Label _wishlistCallToActionMessage = null!;
-    [Export] private RichTextLabel _roadmapBody = null!;
-    [Export] private Button _backToTopButton = null!;
     [Export] private Control _debugToolsModule = null!;
     [Export] private Button _celebrationTestButton = null!;
     [Export] private Button _nameplateStateTestButton = null!;
@@ -104,7 +102,6 @@ public partial class CollectionEventPageController : VBoxContainer
     public event Action VictoryRewardClaimRequested;
     public event Action VictoryRewardClaimed;
     public event Action CelebrationTestRequested;
-    public event Action BackToTopRequested;
 
     public string EventId => _definition?.EventId ?? string.Empty;
 
@@ -129,7 +126,6 @@ public partial class CollectionEventPageController : VBoxContainer
         _wishlistCallToActionBannerButton.Pressed += OpenWishlistCallToAction;
         _wishlistCallToActionButton.Pressed += OpenPurchaseCallToAction;
         _wishlistShareButton.Pressed += OnWishlistSharePressed;
-        _backToTopButton.Pressed += () => BackToTopRequested?.Invoke();
         _debugToolsModule.Visible = OS.IsDebugBuild();
         if (_debugToolsModule.Visible)
         {
@@ -283,9 +279,6 @@ public partial class CollectionEventPageController : VBoxContainer
         _wishlistCallToActionMessage.Text = L10n.Tr(L10nKey.CollectionEvent_WishlistShyRequest);
         _wishlistCallToActionButton.Text = L10n.Tr(L10nKey.PurchaseCallToAction_StoreButton);
         _wishlistShareButton.Text = L10n.Tr(_screenshotResultKey ?? L10nKey.CollectionEvent_SaveScreenshot);
-        _roadmapBody.Text = FormatRoadmapBody(L10n.Tr(L10nKey.CollectionEvent_RoadmapBody));
-        _backToTopButton.Text = L10n.Tr(L10nKey.CollectionEvent_BackToTop);
-
         if (_gameData == null || _definition == null)
             return;
 
@@ -301,21 +294,6 @@ public partial class CollectionEventPageController : VBoxContainer
             cell.SetVisualState(state);
         }
         RefreshVictoryRewardPresentation(revealedIds, victoryClaimed);
-    }
-
-    private static string FormatRoadmapBody(string text)
-    {
-        var lines = text.Replace("\r\n", "\n", StringComparison.Ordinal).Split('\n');
-        for (var i = 0; i < lines.Length; i++)
-        {
-            if (lines[i].Contains(" | ", StringComparison.Ordinal)
-                || lines[i].Contains('｜'))
-            {
-                lines[i] = $"[color=#CEE0E0][font_size=13][b]{lines[i]}[/b][/font_size][/color]";
-            }
-        }
-
-        return string.Join('\n', lines);
     }
 
     private void OnInventoryChanged()
