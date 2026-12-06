@@ -12,6 +12,71 @@ internal static class RoomSettingsPageChecks
     internal static readonly string[] Locales = { "zh_CN", "zh_TW", "ja", "es_ES", "es_419", "pt_BR", "pt_PT",
         "fr", "de", "da", "id", "nb", "sv", "nl", "vi", "ms", "ko", "ru", "uk", "en" };
 
+    public static async Task RunSettingsLocalization(Node parent)
+    {
+        string originalLocale = TranslationServer.GetLocale();
+        var scene = GD.Load<PackedScene>("res://Scenes/App/SystemPanel.tscn");
+        try
+        {
+            // Apply the startup locale BEFORE creating controls. No SystemPanelController
+            // lifecycle or language-change handler may repair their text in this check.
+            foreach (string startupLocale in new[] { "uk" }.Concat(Locales.Where(value => value != "uk")))
+            {
+                L10n.SetLocale(startupLocale, save: false);
+                var panel = scene.Instantiate();
+                var content = panel.GetNode<Control>("Panel/RootVBox/Scroll/ContentVBox/SettingsContent");
+                var title = content.GetNode<Label>("OnlineSettingsLabel");
+                var row = content.GetNode<Control>("AutoChatRow");
+                var label = row.GetNode<Label>("Label");
+                // Use the actual scene controls without starting the game/settings services.
+                content.RemoveChild(title);
+                content.RemoveChild(row);
+                panel.Free();
+                parent.AddChild(title);
+                parent.AddChild(row);
+                try
+                {
+                    async Task Verify(string phase)
+                    {
+                        Check(title.Text == L10nKey.Settings_OnlineFeatures
+                            && label.Text == L10nKey.Settings_DogAutoChat
+                            && row.TooltipText == L10nKey.Settings_DogAutoChatHint,
+                            $"{phase}: settings scene keeps translation keys, not literal text");
+                        Check(row.Tr(row.TooltipText) == L10n.Tr(L10nKey.Settings_DogAutoChatHint)
+                            && row.Tr(row.TooltipText) != row.TooltipText,
+                            $"{phase}: tooltip resolves from the main catalog");
+                        foreach (var actual in new[] { title, label })
+                        {
+                            string expected = L10n.Tr(actual.Text);
+                            Check(expected != actual.Text && actual.AutoTranslateMode != Node.AutoTranslateModeEnum.Disabled,
+                                $"{phase}: automatic translation is enabled and the main catalog has the label");
+                            // Compare shaped widths, not just lookup results: Label.Text itself
+                            // deliberately retains the key when Godot translates it for display.
+                            actual.CustomMinimumSize = Vector2.Zero;
+                            actual.AutowrapMode = TextServer.AutowrapMode.Off;
+                            var reference = (Label)actual.Duplicate();
+                            reference.AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled;
+                            reference.Text = expected;
+                            parent.AddChild(reference);
+                            await parent.ToSignal(parent.GetTree(), SceneTree.SignalName.ProcessFrame);
+                            Check(actual.GetMinimumSize().IsEqualApprox(reference.GetMinimumSize()),
+                                $"{phase}: {actual.Text} renders the translated text");
+                            reference.Free();
+                        }
+                    }
+                    await Verify($"startup {startupLocale}");
+                    L10n.SetLocale(startupLocale == "en" ? "uk" : "en", save: false);
+                    await Verify($"switch away from {startupLocale}");
+                    L10n.SetLocale(startupLocale, save: false);
+                    await Verify($"switch back to {startupLocale}");
+                }
+                finally { title.Free(); row.Free(); }
+            }
+            GD.Print("[SettingsLocalizationChecks] PASS startup before scene creation and live language switching in 20 locales; main catalog labels and tooltip, no panel refresh handler.");
+        }
+        finally { L10n.SetLocale(originalLocale, save: false); }
+    }
+
     public static async Task RunFeedback(Node parent)
     {
         var service = new Service();
@@ -227,8 +292,7 @@ internal static class RoomSettingsPageChecks
             {
                 L10n.SetLocale(nextLocale, save: false);
                 await Frame();
-                foreach (string key in new[] { "Rooms_Settings_OnlineFeatures", "Rooms_Settings_DogAutoChat",
-                    "Rooms_Settings_DogAutoChatHint", "Rooms_AutoChat_Win", "Rooms_AutoChat_Tie",
+                foreach (string key in new[] { "Rooms_AutoChat_Win", "Rooms_AutoChat_Tie",
                     "Rooms_AutoChat_CloseLoss", "Rooms_AutoChat_NextHand", "Rooms_Poker_HighCard" })
                     Check(InGameRoomPreview.ChatText(key) != key && InGameRoomPreview.ChatText(key) == L10n.Tr(key),
                         $"{nextLocale} independent room text lookup matches the registered catalog: {key}");

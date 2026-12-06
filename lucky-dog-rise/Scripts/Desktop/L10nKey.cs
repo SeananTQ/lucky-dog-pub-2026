@@ -62,6 +62,9 @@ public static class L10nKey
     public const string Settings_SnapToWindowsTaskbar = nameof(Settings_SnapToWindowsTaskbar);
     public const string Settings_PrivacyAndSafety = nameof(Settings_PrivacyAndSafety);
     public const string Settings_StreamerSafeMode = nameof(Settings_StreamerSafeMode);
+    public const string Settings_OnlineFeatures = nameof(Settings_OnlineFeatures);
+    public const string Settings_DogAutoChat = nameof(Settings_DogAutoChat);
+    public const string Settings_DogAutoChatHint = nameof(Settings_DogAutoChatHint);
     public const string Settings_Display = nameof(Settings_Display);
     public const string Settings_CounterDisplay = nameof(Settings_CounterDisplay);
     public const string Settings_CounterDisplay_Clock = nameof(Settings_CounterDisplay_Clock);

@@ -48,7 +48,6 @@ public partial class SystemPanelController : CanvasLayer
     [Export] private Label _onlineSettingsLabel = null!;
     [Export] private HSeparator _onlineSettingsSeparator = null!;
     [Export] private HBoxContainer _autoChatRow = null!;
-    [Export] private Label _autoChatLabel = null!;
     [Export] private CheckButton _autoChatToggle = null!;
     [Export] private CheckButton _disableGlobalMouseListeningToggle = null!;
     [Export] private CheckButton _mischiefPokerEntryToggle = null!;
@@ -3866,11 +3865,6 @@ public partial class SystemPanelController : CanvasLayer
     private void RefreshLocalizedOptionText()
     {
         if (_roomTab != null) _roomTab.TooltipText = RoomUiText.Translate("Rooms_Online");
-#if !DEMO_BUILD && !RECORDING_BUILD
-        _onlineSettingsLabel.Text = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_OnlineFeatures");
-        _autoChatLabel.Text = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_DogAutoChat");
-        _autoChatRow.TooltipText = Rooms.InGameRoomPreview.ChatText("Rooms_Settings_DogAutoChatHint");
-#endif
         if (_languageOption == null)
             return;
 

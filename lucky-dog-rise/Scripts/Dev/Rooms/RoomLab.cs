@@ -90,6 +90,7 @@ public partial class RoomLab : Control
             return;
         }
         if (OS.GetCmdlineUserArgs().Contains("--rooms-smoke")
+            || OS.GetCmdlineUserArgs().Contains("--settings-localization-smoke")
             || OS.GetCmdlineUserArgs().Contains("--rooms-input-menu-smoke")
             || OS.GetCmdlineUserArgs().Contains("--rooms-feedback-smoke")
             || OS.GetCmdlineUserArgs().Contains("--rooms-membership-smoke")
@@ -594,6 +595,12 @@ public partial class RoomLab : Control
     {
         try
         {
+            if (OS.GetCmdlineUserArgs().Contains("--settings-localization-smoke"))
+            {
+                await RoomSettingsPageChecks.RunSettingsLocalization(this);
+                GetTree().Quit();
+                return;
+            }
             if (OS.GetCmdlineUserArgs().Contains("--rooms-membership-smoke"))
             {
                 await CheckMembershipAnimations();
@@ -635,6 +642,7 @@ public partial class RoomLab : Control
             await SteamRoomPageChecks.Run(this);
             await RoomReconnectPageChecks.Run(this);
             await RoomAccessPageChecks.Run(this);
+            await RoomSettingsPageChecks.RunSettingsLocalization(this);
             await RoomSettingsPageChecks.Run(this);
             await RoomSettingsPageChecks.RunInputMenus(this);
             await RoomGameChangePageChecks.Run(this);
