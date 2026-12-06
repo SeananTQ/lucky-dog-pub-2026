@@ -10,7 +10,10 @@ public partial class BlindBoxRegressionSmokeRunner : Node
     {
         try
         {
-            BlindBoxRegressionSmoke.Run();
+            if (Array.Exists(OS.GetCmdlineUserArgs(), argument => argument == "--developer-launcher-smoke"))
+                DeveloperLauncherRegressionSmoke.Run(this);
+            else
+                BlindBoxRegressionSmoke.Run();
             GetTree().Quit();
         }
         catch (Exception error)

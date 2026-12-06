@@ -15,6 +15,7 @@ public enum DebugGameplayChannel
     Standard,
     Demo,
     Recording,
+    Release,
 }
 
 public readonly record struct DebugLaunchSelection(
@@ -44,6 +45,9 @@ public partial class DeveloperLauncherController : CanvasLayer
         _gameplayChannelOption.AddItem(
             "常规 Debug / Playtest",
             (int)DebugGameplayChannel.Standard);
+        _gameplayChannelOption.AddItem(
+            "Release 正式版调试（独立本地存档）",
+            (int)DebugGameplayChannel.Release);
         _gameplayChannelOption.AddItem(
             "Demo 调试渠道（独立存档）",
             (int)DebugGameplayChannel.Demo);
@@ -90,6 +94,8 @@ public partial class DeveloperLauncherController : CanvasLayer
             ? "Demo 调试渠道使用独立持久化存档，并关闭 Playtest 库存、Cloud、统计与成就连接；盲盒使用 3001–3016 调度。"
             : environment == DebugRuntimeEnvironment.SteamMock
             ? "Steam 模拟环境使用独立内存沙箱，不创建真实 Steam 会话，也不写入真实存档。"
+            : gameplayChannel == DebugGameplayChannel.Release
+            ? "连接正式版 Steam（2583700）的真实库存与房间；使用独立调试存档，保留 Debug 工具。"
             : "综合调试环境使用当前真实 Steam 与本地存档，并保留完整 Debug 工具。";
         CallDeferred(nameof(NotifyLayoutChanged));
     }

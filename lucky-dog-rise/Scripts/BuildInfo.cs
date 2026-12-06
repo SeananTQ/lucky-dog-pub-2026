@@ -49,6 +49,7 @@ public static class BuildInfo
         DebugGameplayChannel.Standard;
     public static bool IsDebugDemo => SelectedDebugGameplayChannel == DebugGameplayChannel.Demo;
     public static bool IsDebugRecording => SelectedDebugGameplayChannel == DebugGameplayChannel.Recording;
+    public static bool IsDebugRelease => SelectedDebugGameplayChannel == DebugGameplayChannel.Release;
 
     public static void ConfigureDebugGameplayChannel(DebugGameplayChannel channel)
     {
@@ -76,7 +77,11 @@ public static class BuildInfo
         }
     }
     public static string ValidationError { get; private set; } = string.Empty;
-    public static uint ExpectedSteamAppId => Channel switch
+    public static uint ExpectedSteamAppId =>
+#if DEBUG
+        IsDebugRelease ? ReleaseSteamAppId :
+#endif
+        Channel switch
     {
         BuildChannel.Playtest => PlaytestSteamAppId,
         BuildChannel.PlaytestRecording => 0,
@@ -87,6 +92,10 @@ public static class BuildInfo
 
     public static bool IncludesCurrentChannel(EBuildChannelMask channelMask)
     {
+#if DEBUG
+        if (IsDebugRelease)
+            return (channelMask & EBuildChannelMask.Release) != 0;
+#endif
         if (Channel == BuildChannel.Dev)
             return true;
 
@@ -106,6 +115,10 @@ public static class BuildInfo
         get
         {
             var version = ProjectSettings.GetSetting("application/config/version", "0.0.0").AsString();
+#if DEBUG
+            if (IsDebugRelease)
+                return $"{version} Dev / Release ({BuildCommit})";
+#endif
             return $"{version} {Channel} ({BuildCommit})";
         }
     }

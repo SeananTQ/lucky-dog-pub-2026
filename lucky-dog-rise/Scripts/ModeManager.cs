@@ -732,6 +732,12 @@ public partial class ModeManager : Control
         try
         {
 #if DEBUG
+            if (_debugGameplayChannel == DebugGameplayChannel.Release
+                && string.Equals(_platformService.AccountProvider, "steam", StringComparison.Ordinal))
+            {
+                storageContext = AccountStorageContext.ForSteamReleaseDebug(_platformService.AccountId);
+                return true;
+            }
             if (_debugGameplayChannel == DebugGameplayChannel.Demo)
             {
                 storageContext = AccountStorageContext.ForDemoDebug(

@@ -63,6 +63,15 @@ public sealed class SteamworksRuntime : IDisposable
 
             _initialized = true;
             AppId = SteamUtils.GetAppID().m_AppId;
+#if DEBUG
+            if (BuildInfo.IsDebugRelease && AppId != BuildInfo.ReleaseSteamAppId)
+            {
+                StatusMessage = $"Release debug requires AppID {BuildInfo.ReleaseSteamAppId}, but Steam returned {AppId}. Connection stopped.";
+                InitializationFailure = SteamInitializationFailureKind.AppIdRejected;
+                Shutdown();
+                return false;
+            }
+#endif
             PersonaName = SteamFriends.GetPersonaName();
             SteamId = SteamUser.GetSteamID().m_SteamID;
             StatusMessage = "Steamworks 初始化成功。";
@@ -173,8 +182,12 @@ public sealed class SteamworksRuntime : IDisposable
         }
     }
 
-    private static uint ApplyDevelopmentAppId()
+    internal static uint ApplyDevelopmentAppId()
     {
+#if DEBUG
+        if (BuildInfo.IsDebugRelease)
+            return ApplyAppIdEnvironment(BuildInfo.ReleaseSteamAppId);
+#endif
         // Deliberately avoid Steam's reserved steam_appid.txt filename. Steam may
         // inject its overlay as soon as that file is visible beside a process,
         // before the Debug launcher has selected a real or mocked environment.
@@ -194,6 +207,11 @@ public sealed class SteamworksRuntime : IDisposable
         // explicitly only when the real Steam runtime is initialized.
         // Steam-launched builds do not ship this file and receive these variables
         // from the Steam client instead.
+        return ApplyAppIdEnvironment(appId);
+    }
+
+    private static uint ApplyAppIdEnvironment(uint appId)
+    {
         System.Environment.SetEnvironmentVariable("SteamAppId", appId.ToString());
         System.Environment.SetEnvironmentVariable("SteamGameId", appId.ToString());
         GD.Print($"[Steamworks] Applied local development AppID: {appId}");

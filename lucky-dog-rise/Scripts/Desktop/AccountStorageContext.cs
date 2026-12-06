@@ -12,11 +12,13 @@ namespace LuckyDogRise;
 /// </summary>
 public sealed class AccountStorageContext
 {
-    private AccountStorageContext(string provider, string accountId)
+    private AccountStorageContext(string provider, string accountId, bool releaseDebug = false)
     {
         Provider = NormalizeComponent(provider, nameof(provider));
         AccountId = NormalizeComponent(accountId, nameof(accountId));
-        RootPath = $"user://accounts/{Provider}/{AccountId}";
+        RootPath = releaseDebug
+            ? $"user://debug-release/accounts/{Provider}/{AccountId}"
+            : $"user://accounts/{Provider}/{AccountId}";
     }
 
     public string Provider { get; }
@@ -49,6 +51,15 @@ public sealed class AccountStorageContext
 
     public static AccountStorageContext ForDevelopment(string name) =>
         new("dev", name);
+
+#if DEBUG
+    public static AccountStorageContext ForSteamReleaseDebug(string steamId)
+    {
+        var identity = ForSteam(steamId);
+        // Keep Steam ownership intact, but never reuse the Playtest developer save.
+        return new AccountStorageContext(identity.Provider, identity.AccountId, releaseDebug: true);
+    }
+#endif
 
     public static AccountStorageContext ForRecording(string name) =>
         new("recording", name);
