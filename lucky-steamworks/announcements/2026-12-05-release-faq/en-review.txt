@@ -27,6 +27,12 @@ Can I give cosmetics to friends or sell them on the Steam Market?
 
 Cosmetic trading, gifting, and Steam Community Market sales are not available yet. I'm currently discussing the requirements for enabling these features with Steam. I'll share further news in a community announcement.
 
+How do I give my dog a transparent background in OBS when streaming or recording?
+
+On Windows, launch Lucky Dog Rise and switch to desktop pet mode. In OBS, add or select a Game Capture source and open its Properties. Set Mode to Capture specific window, select the game window, and enable Allow Transparency.
+
+If the area around your dog still looks black, add an Image source and place it below Game Capture in the Sources list. If you can see the image around your dog, transparency is working.
+
 Where should I report a problem?
 
 First, check the discussions for an existing report of the same issue. If there isn't one, start a new thread and include your game version, whether you are playing the full game or the demo, what happened, and whether it happens again. Screenshots or videos are helpful too.
