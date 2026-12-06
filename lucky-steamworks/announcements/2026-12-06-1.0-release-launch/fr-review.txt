@@ -1,11 +1,11 @@
 Title:
-Lucky Dog Rise est disponible ! Emmenez votre chien et faites des rencontres
+Lucky Dog Rise est disponible ! Faites-vous de nouveaux amis avec votre chien !
 
 Subtitle:
 La vie sur votre bureau est plus douce en bonne compagnie. Emmenez votre chien rendre visite à des amis !
 
 Summary:
-Lucky Dog Rise est là ! Collectionnez des cosmétiques, jouez au poker et visitez des salons avec votre chien. Demo ou Playtest déjà essayé ? Consultez l’onglet Cadeaux.
+Lucky Dog Rise est là ! Collectionnez des cosmétiques, jouez au poker et visitez des salons avec votre chien. Démo ou Playtest déjà essayé ? Consultez l’onglet Cadeaux.
 
 Body:
 Un petit chien s’installe sur votre bureau aujourd’hui !
@@ -22,10 +22,10 @@ Créez un salon et partagez son code avec vos amis pour que vos chiens passent d
 Profitez d’une présence tranquille pendant que vous vous concentrez, ou emmenez votre chien faire une visite quand vous avez envie de compagnie.
 
 Un petit cadeau pour les amis de retour
-Si vous avez joué à la Demo ou au Playtest, connectez-vous avec le même compte Steam et ouvrez l’onglet Cadeaux du jeu complet pour vérifier votre éligibilité et récupérer les cadeaux de participation correspondants :
-- Cadeau de participation à la Demo : Un lot de cosmétiques pour les amis qui nous ont rejoints dans la démo. Son contenu pourra changer au fil des événements à venir.
+Si vous avez joué à la démo ou au Playtest, connectez-vous avec le même compte Steam et ouvrez l’onglet Cadeaux du jeu complet pour vérifier votre éligibilité et récupérer les cadeaux de participation correspondants :
+- Cadeau de participation à la démo : Un lot de cosmétiques pour les amis qui nous ont rejoints dans la démo. Son contenu pourra changer au fil des événements à venir.
 - Cadeau de participation au Playtest : La clé à molette du pionnier du Playtest, un souvenir pour celles et ceux qui ont aidé à tester le jeu et à le peaufiner en chemin.
-Si vous avez participé à la Demo et au Playtest et remplissez les conditions de chacun, vous pouvez récupérer les deux cadeaux.
+Si vous avez participé à la démo et au Playtest et remplissez les conditions de chacun, vous pouvez récupérer les deux cadeaux.
 
 À tous les moments qu’il nous reste à partager
 La sortie est un nouveau départ. Je continuerai à ajouter des cosmétiques pour votre chien et à améliorer le jeu.
