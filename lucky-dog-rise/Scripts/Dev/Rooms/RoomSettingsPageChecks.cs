@@ -25,12 +25,17 @@ internal static class RoomSettingsPageChecks
                 L10n.SetLocale(startupLocale, save: false);
                 var panel = scene.Instantiate();
                 var content = panel.GetNode<Control>("Panel/RootVBox/Scroll/ContentVBox/SettingsContent");
-                var title = content.GetNode<Label>("OnlineSettingsLabel");
-                var row = content.GetNode<Control>("AutoChatRow");
+                var pokerSettings = content.GetNode<Control>("MischiefPokerSettings");
+                Check(!pokerSettings.Visible && BuildCapabilities.CanConfigureMischiefPoker,
+                    "poker settings default hidden in the scene and are available to the Dev controller");
+                Check(!content.HasNode("AutoChatRow") && !content.HasNode("OnlineSettingsLabel"),
+                    "poker-only preferences are not exposed as general online settings");
+                var title = content.GetNode<Label>("MischiefPokerSettings/Title");
+                var row = content.GetNode<Control>("MischiefPokerSettings/AutoChatRow");
                 var label = row.GetNode<Label>("Label");
                 // Use the actual scene controls without starting the game/settings services.
-                content.RemoveChild(title);
-                content.RemoveChild(row);
+                title.GetParent().RemoveChild(title);
+                row.GetParent().RemoveChild(row);
                 panel.Free();
                 parent.AddChild(title);
                 parent.AddChild(row);
@@ -38,7 +43,7 @@ internal static class RoomSettingsPageChecks
                 {
                     async Task Verify(string phase)
                     {
-                        Check(title.Text == L10nKey.Settings_OnlineFeatures
+                        Check(title.Text == L10nKey.Settings_MischiefPokerDev
                             && label.Text == L10nKey.Settings_DogAutoChat
                             && row.TooltipText == L10nKey.Settings_DogAutoChatHint,
                             $"{phase}: settings scene keeps translation keys, not literal text");

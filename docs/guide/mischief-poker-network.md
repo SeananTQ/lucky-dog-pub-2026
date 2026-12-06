@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-11-23
+last_edit: 2026-12-06
 status: draft
 ---
 
@@ -168,7 +168,7 @@ dotnet run --project tests/MischiefPoker/MischiefPoker.csproj --no-restore
 
 ### Mock 结算聊天
 
-以下是当前已实现的测试能力，与正式“自动闲聊”个人设置分开控制。产品规则统一见[需求框架：自动闲聊](../game-design/Steam房间功能需求框架.md#自动闲聊)；其中“一局／本场／重开”采用[玩法术语](../game-design/捣乱德州玩法设计.md#基础设定与术语)。
+以下是当前已实现的测试能力，与捣乱德州的 Dev 自动闲聊设置分开控制。产品规则统一见[需求框架：自动闲聊](../game-design/Steam房间功能需求框架.md#自动闲聊)；其中“一局／本场／重开”采用[玩法术语](../game-design/捣乱德州玩法设计.md#基础设定与术语)。
 
 - 两名模拟真人仍可保持当前回合直接 PASS 的行为；额外模拟每局结算后的聊天，用来观察气泡与手牌、牌手面板、公共牌和其他小狗的遮挡，帮助主人决定摆放位置。
 - 结算公开后，每名模拟玩家每局最多发送一条短句。胜者按实际牌型说话；败者在“哎呀，就差一点！”、“下把再来！”和保持安静之间变化。用局号和模拟玩家编号确定变化，便于重复检查；不能固定宣称不存在的牌型或提前泄露胜负。并列赢家按实际并列结果处理。
@@ -176,9 +176,11 @@ dotnet run --project tests/MischiefPoker/MischiefPoker.csproj --no-restore
 - 按房间、牌桌与局号去重；重置 Mock、离房、换房或结束旧牌桌时清理待发送内容，不让旧局消息出现在新房间。
 - 入口仍归独立的“联机扑克”Mock 页；该需求不代表正式 Steam 玩家由客户端代发消息，也不表示正式陪伴小狗已经具备聊天功能。独立页提供“模拟玩家结算后聊天”开关，默认开启。关闭再打开不会让同一局已发送的消息重复发送。
 
-### 正式自动闲聊
+### 捣乱德州自动闲聊
 
-- `SettingsManager` 的 `system/auto_chat` 保存本机偏好，默认开启；系统设置“联机功能”分组提供“小狗自动闲聊”开关。设置与台词由 `InGameRoomText.csv` 提供 20 种语言，`ChatText` 可在尚未打开联机页时按当前语言取词，并处理 Godot 将 `es_419` 导入为 `es` 的资源名。牌型复用主表，“高牌”使用房间专用词条；不增加接管状态提示。个人设置只控制本人，Mock 其他模拟玩家仍由其独立开关控制。
+- 普通 Playtest／Release 玩家受邀参加捣乱德州时，自动闲聊固定默认开启，不显示设置入口，也不读取旧的 `system/auto_chat=false`。成功手动发言后的本场接管规则不变。
+- 支持联机的 Dev 环境在设置页显示独立的“捣乱德州（开发调试）”分组，包含“小狗自动闲聊”开关；不与未来的普通联机设置混用，也不依赖发起开关是否开启。`BuildCapabilities.CanConfigureMischiefPoker` 统一控制分组可见性与配置读写权限；`LoadMischiefPokerAutoChat`／`SaveMischiefPokerAutoChat` 使用 `debug/mischief_poker_auto_chat`，仅 Dev 兼容旧本机偏好。Demo／录屏隐藏此分组。
+- 设置文字使用主语言表 `LocalizationText.csv` 和场景翻译 Key；Dev 分组外语标题沿用玩法英文名与 Dev 标记。自动台词继续由 `InGameRoomText.csv` 提供 20 种语言，牌型复用主表，“高牌”使用房间专用词条。个人设置只控制本人，Mock 其他模拟玩家仍由其独立开关控制。
 - `PokerAutoChat` 根据房间、正式牌桌 ID 和局号管理去重与接管，不改牌局状态、筹码或小狗表情。普通续局、暂停／继续、离座／入座、桌宠往返保持同一牌桌 ID；重开才恢复新场。离房或玩法结束清理临时状态。显式关后再开释放接管，但当前结算不重播。
 - `RoomPokerLobbyView` 每帧更新本机闲聊策略，不依赖系统面板是否展开。每局至多发送一句，只使用已公开的本人结算结果，等待本机展示亮牌；未参局者、正在输入、开盒／占用界面、断联、迟到结果与收牌阶段都不能补发旧台词。短句选择与 Mock 复用，败者有两种台词及安静分支。
 - `RoomClient.SendChat` 仅在真正发送成功后发出 `ManualChatSent`；`SendAutomaticChat` 复用同一服务、Steam 过滤与气泡管线，不触发接管。自动发送失败不占用 Steam 发送冷却，自动台词不重试堆积。

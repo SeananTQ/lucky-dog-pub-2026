@@ -19,7 +19,7 @@ internal static class NetworkPokerMainChecks
         var client = page.PreviewClient;
         var panel = main.SettingsPanelObj;
         var lobby = page.PokerLobby;
-        bool previousAutoChat = SettingsManager.LoadAutoChat();
+        bool previousAutoChat = SettingsManager.LoadMischiefPokerAutoChat();
         string previousLocale = TranslationServer.GetLocale();
         int manualMessages = 0, localMessages = 0;
         long lastLocalMessage = 0;
@@ -67,17 +67,17 @@ internal static class NetworkPokerMainChecks
         AudioManager.Instance.SetSfxVolume(0); AudioManager.Instance.StopBgm();
         try
         {
-            var autoChatRow = panel.GetNode<HBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/SettingsContent/AutoChatRow");
+            var autoChatRow = panel.GetNode<HBoxContainer>("Panel/RootVBox/Scroll/ContentVBox/SettingsContent/MischiefPokerSettings/AutoChatRow");
             var autoChatToggle = autoChatRow.GetNode<CheckButton>("Toggle");
             Check(autoChatToggle.ButtonPressed && previousAutoChat, "fresh profile defaults auto chat on");
             autoChatToggle.ButtonPressed = false;
-            Check(!SettingsManager.LoadAutoChat(), "auto chat switch persists off");
+            Check(!SettingsManager.LoadMischiefPokerAutoChat(), "auto chat switch persists off");
             autoChatToggle.ButtonPressed = true;
-            Check(SettingsManager.LoadAutoChat(), "auto chat switch persists on");
+            Check(SettingsManager.LoadMischiefPokerAutoChat(), "auto chat switch persists on");
             L10n.SetLocale("en", save: false);
-            Check(autoChatRow.GetNode<Label>("Label").Text == "Dog auto chat", "English auto chat setting is localized");
+            Check(autoChatRow.GetNode<Label>("Label").Tr(autoChatRow.GetNode<Label>("Label").Text) == "Dog auto chat", "English auto chat setting is localized");
             L10n.SetLocale("zh_CN", save: false);
-            Check(autoChatRow.GetNode<Label>("Label").Text == "小狗自动闲聊", "Chinese auto chat setting is localized");
+            Check(autoChatRow.GetNode<Label>("Label").Tr(autoChatRow.GetNode<Label>("Label").Text) == "小狗自动闲聊", "Chinese auto chat setting is localized");
             L10n.SetLocale(previousLocale, save: false);
             main.RoomRequestPokerForSmoke();
             await Until(() => main.HasNode("PlayRoot/SubViewportContainer/SubViewport/Main"), "solo view initialized");
@@ -221,7 +221,7 @@ internal static class NetworkPokerMainChecks
             await Until(() => manualMessages == 1 && !chat.Editing, "queued human message is sent after automatic cooldown", 3);
             await Until(() => client.Bubbles.TryGetValue(client.Id, out var ownMessage) && ownMessage.Text == "我来聊",
                 "successful manual send receives its asynchronous local echo");
-            Check(SettingsManager.LoadAutoChat(), "manual takeover leaves the personal setting enabled");
+            Check(SettingsManager.LoadMischiefPokerAutoChat(), "manual takeover leaves the personal setting enabled");
             await Until(() => page.MockClientForSmoke(2).Bubbles.TryGetValue(client.Id, out var seen) && seen.Text == "我来聊",
                 "remote receiver accepts the manual message under existing rate limits");
             chat.SubmitForSmoke("又一句");
@@ -542,7 +542,7 @@ internal static class NetworkPokerMainChecks
         {
             client.ManualChatSent -= OnManualMessage;
             client.Changed -= OnRoomChanged;
-            SettingsManager.SaveAutoChat(previousAutoChat);
+            SettingsManager.SaveMischiefPokerAutoChat(previousAutoChat);
             L10n.SetLocale(previousLocale, save: false);
             AudioManager.Instance.SetSfxVolume(0); AudioManager.Instance.StopBgm();
             await Wait(0.2);

@@ -52,16 +52,36 @@ public static class SettingsManager
     private const string KeyLocale = "locale";
 #if !DEMO_BUILD && !RECORDING_BUILD
     private const string KeyRoomCodeHidden = "room_code_hidden";
-    private const string KeyAutoChat = "auto_chat";
-    public static event System.Action<bool> AutoChatChanged;
+#if DEBUG
+    public static event System.Action<bool> MischiefPokerAutoChatChanged;
+#else
+    public static event System.Action<bool> MischiefPokerAutoChatChanged { add { } remove { } }
+#endif
 
-    public static bool LoadAutoChat() => (bool)Load().GetValue(SectionSystem, KeyAutoChat, true);
-    public static void SaveAutoChat(bool enabled)
+    public static bool LoadMischiefPokerAutoChat()
     {
+#if DEBUG
+        if (BuildCapabilities.CanConfigureMischiefPoker)
+        {
+            var config = Load();
+            // Preserve the developer's old preference only in the Dev environment.
+            return (bool)config.GetValue(SectionDebug, "mischief_poker_auto_chat",
+                config.GetValue(SectionSystem, "auto_chat", true));
+        }
+#endif
+        // Invited retail players always start with auto chat enabled.
+        return true;
+    }
+
+    public static void SaveMischiefPokerAutoChat(bool enabled)
+    {
+#if DEBUG
+        if (!BuildCapabilities.CanConfigureMischiefPoker) return;
         var config = Load();
-        config.SetValue(SectionSystem, KeyAutoChat, enabled);
+        config.SetValue(SectionDebug, "mischief_poker_auto_chat", enabled);
         config.Save(Path);
-        AutoChatChanged?.Invoke(enabled);
+        MischiefPokerAutoChatChanged?.Invoke(enabled);
+#endif
     }
 #endif
     public enum DisplayMode

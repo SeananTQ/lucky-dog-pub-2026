@@ -36,8 +36,8 @@ public partial class RoomPokerLobbyView : VBoxContainer
     private void OnManualChatSent() => _autoChat.ManualMessageSent(Session?.Context?.Room, Session?.State);
     public override void _Ready()
     {
-        _autoChat.SetEnabled(SettingsManager.LoadAutoChat());
-        SettingsManager.AutoChatChanged += _autoChat.SetEnabled;
+        _autoChat.SetEnabled(SettingsManager.LoadMischiefPokerAutoChat());
+        SettingsManager.MischiefPokerAutoChatChanged += _autoChat.SetEnabled;
         _start.Pressed += ActivateLocal;
         _restart.Pressed += RestartLocal;
     }
@@ -182,7 +182,7 @@ public partial class RoomPokerLobbyView : VBoxContainer
     }
     public override void _ExitTree()
     {
-        SettingsManager.AutoChatChanged -= _autoChat.SetEnabled;
+        SettingsManager.MischiefPokerAutoChatChanged -= _autoChat.SetEnabled;
         if (_client != null) _client.ManualChatSent -= OnManualChatSent;
         _autoChat.Reset(); Session?.Dispose(); Session = null;
     }

@@ -266,6 +266,18 @@ public static class BuildCapabilities
         }
     }
     public static bool PlatformStatistics => !IsDemoRuntime && !BuildInfo.IsRecording;
+    // Development settings are separate from permission to initiate a test match.
+    public static bool CanConfigureMischiefPoker
+    {
+        get
+        {
+#if DEBUG && !DEMO_BUILD && !RECORDING_BUILD
+            return SteamRooms;
+#else
+            return false;
+#endif
+        }
+    }
     // Initiation only. Invited retail players still run the full room game,
     // including readiness, recovery and management after becoming the owner.
     public static bool CanInitiateMischiefPoker
