@@ -1,6 +1,6 @@
 ---
 last_editor: Codex
-last_edit: 2026-12-04
+last_edit: 2026-12-07
 status: draft
 ---
 
@@ -202,6 +202,8 @@ Steam 的 `promo` 属性原文。支持复杂规则，因此使用字符串而�
 是否只允许通过指定 ItemDef 的 `AddPromoItem` 或 `AddPromoItems` 发放。LinkTree 永久回执与领取 Bundle 填写 `TRUE`，避免被通用 `GrantPromoItems` 意外领取。
 
 ### Steam 社区可见性
+
+2026-12-07 Steam 客服已确认：原 ItemDef 后续开启 `marketable=true` 并设置 `game_only=false`，既有库存实例也会采用新设置，不需要重发；`tradable` 可保持 `false`。更新后需确认外观缓存刷新。Playtest/Demo 不能执行市场上架，真实上架与成交须使用主游戏 AppID，并满足经济可见性和账号资格要求。主人决定市场功能上线后再做；客服结论、未实测边界及隔离测试方案见 [Steam 物品市场流通与描述策略](../future-features/steam-item-market-and-description-strategy.md#steam-客服确认)。
 
 `Tradable`
 

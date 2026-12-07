@@ -37,6 +37,7 @@
 
 ## 容易混淆的操作
 
+- 社区市场功能安排在正式上线后开发。客服已确认旧库存实例可以随原 ItemDef 开放市场，无须删除重发；真实上架与购买只能在主游戏 AppID 测试，Playtest 只用于标志等检查。修改市场标志后还需确认外观缓存刷新，具体条件与测试方案见 [市场客服确认记录](../../docs/future-features/steam-item-market-and-description-strategy.md#steam-客服确认)。
 - 配表和 Luban 导出、转换器生成、Steam 后台上传是三个独立步骤。本地预览正常不代表后台已有定义。
 - ItemDef 上传与 SteamPipe 游戏程序上传分别进行；本流程不设置游戏 Build Live，也不调整 Playtest 的 Playable 或公开报名状态。游戏资源或本地表有变化时，客户端包的更新仍按打包流程另行处理。
 - Playtest 与 Release 是两个独立 AppID，需要分别选择对应文件上传。生成了 Release 文件不表示已发布到正式游戏。
