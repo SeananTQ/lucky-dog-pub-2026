@@ -12,14 +12,14 @@
     "equipmentSlotConfig": "lucky-dog-rise/Data/Json/tbequipmentslotconfig.json"
   },
   "sourceItemDefCount": 96,
-  "sourceGameItemCount": 163,
+  "sourceGameItemCount": 165,
   "sourceBlindBoxCount": 8,
   "sourceBlindBoxScheduleCount": 29,
   "sourceBlindBoxRarityRateCount": 43,
   "sourceBlindBoxItemWeightCount": 285,
   "exportedItemDefCountByChannel": {
-    "playtest": 246,
-    "release": 199
+    "playtest": 248,
+    "release": 201
   },
   "checkedLinkTreeReferenceCount": 6,
   "checkedBlindBoxReferenceCount": 2,

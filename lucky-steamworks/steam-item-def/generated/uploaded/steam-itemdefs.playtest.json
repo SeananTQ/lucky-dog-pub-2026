@@ -1022,6 +1022,30 @@
       "tags": "rarity:mythic"
     },
     {
+      "itemdefid": 102050,
+      "type": "item",
+      "name": "Classic Party Hat",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:epic"
+    },
+    {
+      "itemdefid": 102051,
+      "type": "item",
+      "name": "Cotton Candy Party Hat",
+      "granted_manually": false,
+      "tradable": false,
+      "marketable": false,
+      "game_only": true,
+      "auto_stack": false,
+      "hidden": false,
+      "tags": "rarity:legendary"
+    },
+    {
       "itemdefid": 104001,
       "type": "item",
       "name": "Type 1",
